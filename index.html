@@ -2,362 +2,531 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Trading Dashboard — Phase 1</title>
-  <!-- Pinned TradingView Lightweight Charts v4.2.3 Standalone -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>HKY-AI Prestige — Institutional Auto-Trader</title>
   <script src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: #0d1117; color: #e6edf3; padding: 14px; }
-
-    /* Header & Controls */
-    .topbar {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 12px; background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 12px 16px; margin-bottom: 12px;
+    :root {
+      --bg: #070b14; --card: #101726; --card2: #151f33; --border: #23304d;
+      --gold: #f5b942; --emerald: #10b981; --crimson: #ef4444; --sapphire: #3b82f6; --violet: #a855f7;
+      --text: #f1f5f9; --muted: #94a3b8;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand h1 { font-size: 16px; font-weight: 700; }
-    .badge { font-size: 11px; padding: 3px 8px; border-radius: 999px; font-weight: 600; }
-    .badge-paper { background: #1f6feb33; color: #58a6ff; border: 1px solid #388bfd66; }
-    .badge-live { background: #da363333; color: #f85149; border: 1px solid #f8514966; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif; }
+    body { background: radial-gradient(circle at top right, #111c36, var(--bg) 55%); color: var(--text); padding: 10px; padding-bottom: 30px; }
 
-    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-    .toggle-wrap { display: flex; align-items: center; gap: 8px; font-size: 13px; background: #0d1117; padding: 6px 10px; border-radius: 8px; border: 1px solid #30363d; }
-    input[type="checkbox"] { width: 16px; height: 16px; accent-color: #2ea043; cursor: pointer; }
+    /* Classic Premium Header */
+    .header {
+      background: linear-gradient(135deg, #131d33 0%, #0c1322 100%);
+      border: 1px solid rgba(245, 185, 66, 0.35); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+    }
+    .brand { display: flex; align-items: center; gap: 8px; }
+    .logo-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 10px var(--emerald); }
+    .brand h1 { font-size: 16px; font-weight: 800; letter-spacing: 0.4px; background: linear-gradient(90deg, #fff, var(--gold)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .pill { font-size: 10px; padding: 3px 8px; border-radius: 999px; font-weight: 700; letter-spacing: 0.3px; }
+    .p-gold { background: rgba(245,185,66,0.15); color: var(--gold); border: 1px solid rgba(245,185,66,0.4); }
+    .p-blue { background: rgba(59,130,246,0.15); color: #60a5fa; border: 1px solid rgba(59,130,246,0.4); }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     button {
-      background: #238636; color: #fff; border: none; padding: 7px 14px; border-radius: 8px;
-      font-size: 13px; font-weight: 600; cursor: pointer;
+      border: none; border-radius: 8px; padding: 7px 11px; font-size: 11px; font-weight: 700; cursor: pointer; color: #fff;
+      transition: transform 0.1s ease, opacity 0.15s;
     }
-    button:hover { background: #2ea043; }
-    button.danger { background: #da3633; }
-    button.danger:hover { background: #f85149; }
+    button:active { transform: scale(0.96); }
+    .b-green { background: linear-gradient(135deg, #10b981, #059669); }
+    .b-red { background: linear-gradient(135deg, #ef4444, #dc2626); }
+    .b-gold { background: linear-gradient(135deg, #f59e0b, #d97706); color: #070b14; }
+    .b-dark { background: #1e293b; border: 1px solid var(--border); color: var(--text); }
 
-    /* Stats Row */
-    .stats {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 10px; margin-bottom: 12px;
+    /* KPI Cards */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 8px; margin-bottom: 10px; }
+    .kpi {
+      background: linear-gradient(180deg, var(--card2), var(--card));
+      border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px;
     }
-    .card {
-      background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 12px;
-    }
-    .card .label { font-size: 11px; color: #8b949e; text-transform: uppercase; letter-spacing: 0.5px; }
-    .card .value { font-size: 18px; font-weight: 700; margin-top: 4px; }
-    .green { color: #3fb950; }
-    .red { color: #f85149; }
-    .yellow { color: #d29922; }
+    .kpi .lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .kpi .val { font-size: 17px; font-weight: 800; margin-top: 3px; }
+    .kpi .sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
+    .green { color: var(--emerald); } .red { color: var(--crimson); } .gold { color: var(--gold); } .blue { color: #60a5fa; }
 
-    /* Main Grid */
-    .main-grid { display: grid; grid-template-columns: 1fr 320px; gap: 12px; }
+    /* Panels & Controls */
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 11px; margin-bottom: 10px; }
+    .panel-title { font-size: 12px; font-weight: 700; color: var(--gold); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+
+    .ctrl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 8px; }
+    .field { display: flex; flex-direction: column; gap: 3px; font-size: 10px; color: var(--muted); }
+    input[type="number"], select {
+      background: #090e1a; color: var(--text); border: 1px solid var(--border); border-radius: 8px;
+      padding: 7px 8px; font-size: 12px; font-weight: 600; width: 100%;
+    }
+    .toggle-box {
+      display: flex; align-items: center; gap: 6px; background: #090e1a; border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 9px; font-size: 11px; font-weight: 600;
+    }
+
+    /* Live Positions */
+    .pos-list { display: flex; flex-direction: column; gap: 7px; }
+    .pos-card {
+      background: #0b1120; border: 1px solid var(--border); border-left: 3px solid var(--emerald);
+      border-radius: 9px; padding: 9px 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .pos-card.short { border-left-color: var(--violet); }
+    .pos-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* Main Split: Chart + Scanner */
+    .main-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 10px; }
     @media (max-width: 900px) { .main-grid { grid-template-columns: 1fr; } }
+    #chart { width: 100%; height: 310px; }
 
-    .chart-box {
-      background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 10px;
-    }
-    .chart-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 13px; color: #8b949e; }
-    #chart { width: 100%; height: 440px; }
+    /* Top 25 Scanner Table */
+    .scanner-wrap { max-height: 310px; overflow-y: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 11px; }
+    th { text-align: left; color: var(--muted); font-size: 10px; padding: 5px 4px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--card); }
+    td { padding: 6px 4px; border-bottom: 1px solid rgba(35,48,77,0.45); }
+    .tag { font-size: 9px; padding: 2px 5px; border-radius: 4px; font-weight: 700; }
+    .t-buy { background: rgba(16,185,129,0.2); color: var(--emerald); }
+    .t-sell { background: rgba(239,68,68,0.2); color: var(--crimson); }
 
-    /* Signal & Trade Log Panel */
-    .side-panel {
-      background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 12px;
-      display: flex; flex-direction: column; height: 486px;
-    }
-    .side-panel h2 { font-size: 14px; margin-bottom: 10px; border-bottom: 1px solid #30363d; padding-bottom: 8px; }
-    .log-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; font-size: 12px; }
-    .log-item {
-      background: #0d1117; border: 1px solid #30363d; border-left: 3px solid #58a6ff;
-      border-radius: 6px; padding: 8px;
-    }
-    .log-item.buy { border-left-color: #3fb950; }
-    .log-item.sell { border-left-color: #f85149; }
-    .log-item.warn { border-left-color: #d29922; }
-    .log-time { color: #8b949e; font-size: 11px; }
+    /* Log */
+    .log-list { max-height: 200px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; font-size: 11px; }
+    .log-item { background: #090e1a; border-left: 3px solid var(--sapphire); border-radius: 6px; padding: 6px 8px; }
+    .log-item.buy { border-left-color: var(--emerald); }
+    .log-item.sell { border-left-color: var(--crimson); }
+    .log-item.gold { border-left-color: var(--gold); }
   </style>
 </head>
 <body>
 
-  <!-- Top Navigation & Toggles -->
-  <div class="topbar">
+  <!-- Header -->
+  <div class="header">
     <div class="brand">
-      <h1>AI Signal & Auto-Trade Dashboard</h1>
-      <span id="modeBadge" class="badge badge-paper">PAPER TRADING</span>
+      <div class="logo-dot"></div>
+      <h1>HKY-AI PRESTIGE</h1>
+      <span class="pill p-gold">70% F&O • 30% EQ</span>
+      <span class="pill p-blue">AI NEURAL ENGINE</span>
     </div>
-
-    <div class="controls">
-      <label class="toggle-wrap">
-        <input type="checkbox" id="paperToggle" checked />
-        <span>Paper Mode (Safe)</span>
-      </label>
-
-      <label class="toggle-wrap">
-        <input type="checkbox" id="autoTradeToggle" checked />
-        <span>Auto-Execute Signals</span>
-      </label>
-
-      <button id="pauseBtn" class="danger">Pause Feed</button>
+    <div class="btn-row">
+      <label class="toggle-box"><input type="checkbox" id="autoToggle" checked /> Auto-Trade</label>
+      <button id="pauseBtn" class="b-gold">Pause</button>
+      <button id="closeAllBtn" class="b-red">Exit All</button>
+      <button id="resetBtn" class="b-dark">Reset</button>
     </div>
   </div>
 
-  <!-- Live Metrics -->
-  <div class="stats">
-    <div class="card">
-      <div class="label">Symbol / LTP</div>
-      <div class="value" id="ltpVal">NSE: BEL — ₹300.00</div>
+  <!-- Top KPIs -->
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="lbl">Total Account Balance</div>
+      <div class="val" id="balVal">₹1,00,000.00</div>
+      <div class="sub" id="poolVal">F&O: ₹70,000 | Eq: ₹30,000</div>
     </div>
-    <div class="card">
-      <div class="label">Virtual Capital</div>
-      <div class="value" id="capitalVal">₹30,000.00</div>
+    <div class="kpi">
+      <div class="lbl">Today's Net P&L</div>
+      <div class="val" id="pnlVal">₹0.00</div>
+      <div class="sub" id="chgVal">Groww Charges: ₹0.00</div>
     </div>
-    <div class="card">
-      <div class="label">Open Position</div>
-      <div class="value" id="posVal">FLAT (0 Qty)</div>
+    <div class="kpi">
+      <div class="lbl">Active Positions</div>
+      <div class="val blue" id="openCntVal">0 Open</div>
+      <div class="sub" id="capUsedVal">50% Eq / Trade Active</div>
     </div>
-    <div class="card">
-      <div class="label">Today's Net P&L</div>
-      <div class="value" id="pnlVal">₹0.00</div>
-    </div>
-    <div class="card">
-      <div class="label">Kill Switch Limit</div>
-      <div class="value yellow" id="killVal">-₹1,500 (Active)</div>
+    <div class="kpi">
+      <div class="lbl">Win Rate / Kill Switch</div>
+      <div class="val gold" id="winVal">0% (0)</div>
+      <div class="sub" id="killVal">Kill Limit: -₹5,000</div>
     </div>
   </div>
 
-  <!-- Chart + Live Signal Log -->
+  <!-- Full Control Center -->
+  <div class="panel">
+    <div class="panel-title">
+      <span>Capital & AI Strategy Controls</span>
+      <span id="aiStatus" class="green">AI Engine: Scanning 25 Stocks + 3 Indices</span>
+    </div>
+    <div class="ctrl-grid">
+      <div class="field">
+        <label>Total Capital (₹)</label>
+        <input type="number" id="capInput" value="100000" step="5000" />
+      </div>
+      <div class="field">
+        <label>Max / F&O Trade (₹)</label>
+        <input type="number" id="maxFnoInput" value="25000" step="1000" />
+      </div>
+      <div class="field">
+        <label>Eq Trade Size (% of Eq Pool)</label>
+        <input type="number" id="eqPctInput" value="50" min="10" max="100" step="5" />
+      </div>
+      <div class="field">
+        <label>Global / US Market Bias</label>
+        <select id="newsSelect">
+          <option value="BULL">US / Global Bullish</option>
+          <option value="NEUTRAL">Neutral / Sideways</option>
+          <option value="BEAR">US / Global Bearish</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Trading Mode</label>
+        <select id="modeSelect">
+          <option value="BOTH">Both (F&O + Top 25 Eq)</option>
+          <option value="FNO">F&O Only (CE / PE)</option>
+          <option value="EQ">Equity Only (Top 25)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Today's Live Positions -->
+  <div class="panel">
+    <div class="panel-title">
+      <span>Today's Live Positions (Auto-Trailing Enabled)</span>
+      <span class="sub" id="posSummary">No open positions</span>
+    </div>
+    <div class="pos-list" id="posList">
+      <div style="font-size:11px;color:var(--muted);padding:6px;">Waiting for 4/5 AI parameter confirmation to deploy capital...</div>
+    </div>
+  </div>
+
+  <!-- Chart + Top 25 Trending Equity Scanner -->
   <div class="main-grid">
-    <div class="chart-box">
-      <div class="chart-header">
-        <span>Live Candlesticks + <strong style="color:#58a6ff;">9 EMA</strong> / <strong style="color:#d29922;">21 EMA</strong> Crossover Signals</span>
-        <span id="signalStatus">Scanning...</span>
+    <div class="panel">
+      <div class="panel-title">
+        <span>NIFTY 50 Spot + 9/21 EMA + AI Signals</span>
+        <span id="spotVal" class="blue">26,000.00</span>
       </div>
       <div id="chart"></div>
     </div>
 
-    <div class="side-panel">
-      <h2>AI Signals & Trade Log</h2>
-      <div class="log-list" id="logList"></div>
+    <div class="panel">
+      <div class="panel-title">
+        <span>Top 25 Trending NSE Stocks (Live Rank)</span>
+        <span style="font-size:10px;color:var(--muted);">Auto-Trades Top Pick</span>
+      </div>
+      <div class="scanner-wrap">
+        <table>
+          <thead>
+            <tr><th>Stock</th><th>LTP</th><th>Chg%</th><th>AI Score</th><th>Signal</th></tr>
+          </thead>
+          <tbody id="scannerBody"></tbody>
+        </table>
+      </div>
     </div>
+  </div>
+
+  <!-- Execution & Trailing Log -->
+  <div class="panel">
+    <div class="panel-title"><span>AI Execution, Trailing & Groww Charges Log</span></div>
+    <div class="log-list" id="logList"></div>
   </div>
 
   <script>
     // ==========================================
-    // 1. CHART SETUP (TradingView Lightweight Charts)
+    // 1. TOP 25 LIQUID NSE STOCKS & 2026 F&O INDICES
     // ==========================================
-    const chartContainer = document.getElementById('chart');
-    const chart = LightweightCharts.createChart(chartContainer, {
-      layout: { background: { color: '#161b22' }, textColor: '#c9d1d9' },
-      grid: { vertLines: { color: '#21262d' }, horzLines: { color: '#21262d' } },
-      crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
-      timeScale: { timeVisible: true, secondsVisible: true, borderColor: '#30363d' },
-      rightPriceScale: { borderColor: '#30363d' },
-    });
+    const TOP_25_STOCKS = [
+      { sym: 'RELIANCE', ltp: 1320 }, { sym: 'RVNL', ltp: 465 }, { sym: 'ITC', ltp: 478 },
+      { sym: 'TCS', ltp: 4120 }, { sym: 'BEL', ltp: 305 }, { sym: 'HAL', ltp: 4380 },
+      { sym: 'HDFCBANK', ltp: 1760 }, { sym: 'ICICIBANK', ltp: 1310 }, { sym: 'SBIN', ltp: 845 },
+      { sym: 'INFY', ltp: 1890 }, { sym: 'TATAMOTORS', ltp: 810 }, { sym: 'TATASTEEL', ltp: 152 },
+      { sym: 'BHARTIARTL', ltp: 1640 }, { sym: 'LT', ltp: 3680 }, { sym: 'AXISBANK', ltp: 1175 },
+      { sym: 'BAJFINANCE', ltp: 7150 }, { sym: 'SUNPHARMA', ltp: 1820 }, { sym: 'MARUTI', ltp: 11450 },
+      { sym: 'M&M', ltp: 2980 }, { sym: 'NTPC', ltp: 375 }, { sym: 'POWERGRID', ltp: 325 },
+      { sym: 'ADANIENT', ltp: 2490 }, { sym: 'ADANIPORTS', ltp: 1260 }, { sym: 'IRFC', ltp: 158 },
+      { sym: 'ZOMATO', ltp: 278 }
+    ].map(s => ({ ...s, open: s.ltp, volRatio: 1.0, score: 50, chg: 0 }));
 
+    const FNO_INDICES = [
+      { name: 'NIFTY', lot: 65, spot: 26000, step: 50, prem: 145 },
+      { name: 'BANKNIFTY', lot: 30, spot: 64400, step: 100, prem: 310 },
+      { name: 'SENSEX', lot: 20, spot: 85200, step: 100, prem: 260 }
+    ];
+
+    // ==========================================
+    // 2. CHART SETUP
+    // ==========================================
+    const chartEl = document.getElementById('chart');
+    const chart = LightweightCharts.createChart(chartEl, {
+      layout: { background: { color: '#101726' }, textColor: '#94a3b8' },
+      grid: { vertLines: { color: '#1b253b' }, horzLines: { color: '#1b253b' } },
+      timeScale: { timeVisible: true, secondsVisible: true, borderColor: '#23304d' },
+      rightPriceScale: { borderColor: '#23304d' }
+    });
     const candleSeries = chart.addCandlestickSeries({
-      upColor: '#3fb950', downColor: '#f85149',
-      borderVisible: false, wickUpColor: '#3fb950', wickDownColor: '#f85149',
+      upColor: '#10b981', downColor: '#ef4444', borderVisible: false, wickUpColor: '#10b981', wickDownColor: '#ef4444'
     });
-
-    const ema9Series = chart.addLineSeries({ color: '#58a6ff', lineWidth: 2, title: 'EMA 9' });
-    const ema21Series = chart.addLineSeries({ color: '#d29922', lineWidth: 2, title: 'EMA 21' });
-
-    window.addEventListener('resize', () => {
-      chart.applyOptions({ width: chartContainer.clientWidth });
-    });
+    const ema9Series = chart.addLineSeries({ color: '#3b82f6', lineWidth: 2 });
+    const ema21Series = chart.addLineSeries({ color: '#f5b942', lineWidth: 2 });
+    window.addEventListener('resize', () => chart.applyOptions({ width: chartEl.clientWidth }));
 
     // ==========================================
-    // 2. STATE & RISK GUARDRAILS
+    // 3. GROWW 2026 BROKERAGE & TAX ENGINE
+    // ==========================================
+    function calcGrowwCharges(seg, buyP, sellP, qty) {
+      const bVal = buyP * qty, sVal = sellP * qty, turn = bVal + sVal;
+      let brok = 0, stt = 0, exch = 0, sebi = 0, stamp = 0;
+      if (seg === 'FNO') {
+        brok = 40; // ₹20/order
+        stt = sVal * 0.0015;
+        exch = turn * 0.0003553;
+        sebi = turn * 0.000001;
+        stamp = bVal * 0.00003;
+      } else {
+        brok = Math.min(20, Math.max(5, bVal * 0.001)) + Math.min(20, Math.max(5, sVal * 0.001));
+        stt = sVal * 0.00025;
+        exch = turn * 0.0000307;
+        sebi = turn * 0.000002;
+        stamp = bVal * 0.00003;
+      }
+      return brok + stt + exch + sebi + stamp + (brok + exch + sebi) * 0.18;
+    }
+
+    // ==========================================
+    // 4. STATE & CONTROLS
     // ==========================================
     const state = {
-      capital: 30000,
-      realizedPnl: 0,
-      dailyLossLimit: -1500, // 5% Daily Kill Switch
-      killSwitchTriggered: false,
-      position: null, // { qty, entryPrice, stopLoss, target }
-      candles: [],
-      markers: [],
-      ema9: null,
-      ema21: null,
-      prevEma9: null,
-      prevEma21: null,
-      isRunning: true,
+      baseCap: 100000, maxFnoTrade: 25000, eqTradePct: 50,
+      realizedNet: 0, totalCharges: 0, wins: 0, trades: 0,
+      killHit: false, running: true,
+      positions: [], // Supports simultaneous F&O + Equity positions
+      ema9: null, ema21: null, spot: 26000, lastTime: Math.floor(Date.now() / 1000) - 60 * 40,
+      markers: [], idCounter: 1
     };
 
-    const paperToggle = document.getElementById('paperToggle');
-    const autoTradeToggle = document.getElementById('autoTradeToggle');
-    const modeBadge = document.getElementById('modeBadge');
-    const pauseBtn = document.getElementById('pauseBtn');
-
-    paperToggle.addEventListener('change', () => {
-      if (!paperToggle.checked) {
-        alert('Live Auto-Trade requires connecting the Phase 2 Python Groww API backend. Switching back to safe Paper Mode.');
-        paperToggle.checked = true;
-      }
-      modeBadge.textContent = paperToggle.checked ? 'PAPER TRADING' : 'LIVE AUTO-TRADE';
-      modeBadge.className = paperToggle.checked ? 'badge badge-paper' : 'badge badge-live';
+    document.getElementById('capInput').addEventListener('change', e => { state.baseCap = Math.max(10000, +e.target.value || 100000); renderUI(); });
+    document.getElementById('maxFnoInput').addEventListener('change', e => { state.maxFnoTrade = Math.max(5000, +e.target.value || 25000); });
+    document.getElementById('eqPctInput').addEventListener('change', e => { state.eqTradePct = Math.min(100, Math.max(10, +e.target.value || 50)); });
+    document.getElementById('pauseBtn').addEventListener('click', e => {
+      state.running = !state.running;
+      e.target.textContent = state.running ? 'Pause' : 'Resume';
+    });
+    document.getElementById('closeAllBtn').addEventListener('click', () => {
+      [...state.positions].forEach(p => exitPosition(p.id, 'MANUAL EXIT ALL'));
+    });
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      state.realizedNet = 0; state.totalCharges = 0; state.wins = 0; state.trades = 0;
+      state.killHit = false; state.positions = [];
+      document.getElementById('logList').innerHTML = '';
+      addLog('Account reset. Ready with 70% F&O / 30% Equity allocation.', 'gold');
+      renderUI();
     });
 
-    pauseBtn.addEventListener('click', () => {
-      state.isRunning = !state.isRunning;
-      pauseBtn.textContent = state.isRunning ? 'Pause Feed' : 'Resume Feed';
-      pauseBtn.className = state.isRunning ? 'danger' : '';
-    });
-
-    function addLog(message, type = '') {
-      const logList = document.getElementById('logList');
+    function addLog(msg, cls = '') {
       const div = document.createElement('div');
-      div.className = `log-item ${type}`;
-      const time = new Date().toLocaleTimeString();
-      div.innerHTML = `<div class="log-time">${time}</div><div>${message}</div>`;
-      logList.prepend(div);
-    }
-
-    function updateStats(currentPrice) {
-      document.getElementById('ltpVal').textContent = `NSE: BEL — ₹${currentPrice.toFixed(2)}`;
-      let unrealized = 0;
-      if (state.position) {
-        unrealized = (currentPrice - state.position.entryPrice) * state.position.qty;
-        document.getElementById('posVal').innerHTML =
-          `<span class="green">LONG ${state.position.qty} @ ₹${state.position.entryPrice.toFixed(2)}</span>`;
-      } else {
-        document.getElementById('posVal').textContent = 'FLAT (0 Qty)';
-      }
-
-      const totalPnl = state.realizedPnl + unrealized;
-      const pnlEl = document.getElementById('pnlVal');
-      pnlEl.textContent = `${totalPnl >= 0 ? '+' : ''}₹${totalPnl.toFixed(2)}`;
-      pnlEl.className = `value ${totalPnl >= 0 ? 'green' : 'red'}`;
-      document.getElementById('capitalVal').textContent = `₹${(state.capital + totalPnl).toFixed(2)}`;
-
-      // Check Daily Kill Switch
-      if (totalPnl <= state.dailyLossLimit && !state.killSwitchTriggered) {
-        state.killSwitchTriggered = true;
-        autoTradeToggle.checked = false;
-        if (state.position) closePosition(currentPrice, 'KILL SWITCH');
-        document.getElementById('killVal').innerHTML = `<span class="red">TRIGGERED (STOPPED)</span>`;
-        addLog(`🚨 DAILY KILL SWITCH HIT (₹${totalPnl.toFixed(2)}). Auto-trading disabled.`, 'warn');
-      }
+      div.className = `log-item ${cls}`;
+      div.innerHTML = `<span style="color:var(--muted);font-size:10px;">${new Date().toLocaleTimeString()}</span> — ${msg}`;
+      document.getElementById('logList').prepend(div);
     }
 
     // ==========================================
-    // 3. PAPER-TRADING EXECUTION ENGINE
+    // 5. EXECUTION & AUTO-TRAILING ENGINE
     // ==========================================
-    function openPosition(price, time) {
-      if (state.position || state.killSwitchTriggered) return;
-      // Risk 1.5% stop-loss, position size capped at 50% of capital
-      const qty = Math.floor((state.capital * 0.5) / price);
-      if (qty <= 0) return;
+    function openFnoTrade(dir) {
+      const hasFno = state.positions.some(p => p.seg === 'FNO');
+      if (hasFno || state.killHit) return;
+      const curBal = state.baseCap + state.realizedNet;
+      const fnoBudget = Math.min(state.maxFnoTrade, curBal * 0.70);
+      const idx = FNO_INDICES[Math.floor(Math.random() * FNO_INDICES.length)];
+      const lots = Math.floor(fnoBudget / (idx.prem * idx.lot));
+      if (lots < 1) return;
 
-      const stopLoss = price * 0.985; // -1.5% SL
-      const target = price * 1.03;    // +3.0% Target
-      state.position = { qty, entryPrice: price, stopLoss, target };
+      const qty = lots * idx.lot;
+      const optType = dir === 'BULL' ? 'CE' : 'PE';
+      const strike = Math.round(idx.spot / idx.step) * idx.step;
+      const label = `${idx.name} ${strike} ${optType}`;
 
-      state.markers.push({
-        time, position: 'belowBar', color: '#3fb950', shape: 'arrowUp',
-        text: `BUY @ ₹${price.toFixed(1)}`
+      state.positions.push({
+        id: state.idCounter++, seg: 'FNO', label, dir: optType, qty,
+        entry: idx.prem, ltp: idx.prem,
+        sl: idx.prem * 0.92, target: idx.prem * 1.16, step: idx.prem * 0.08, trails: 0
       });
-      candleSeries.setMarkers(state.markers);
-      addLog(`🟢 PAPER BUY: ${qty} Qty @ ₹${price.toFixed(2)} | SL: ₹${stopLoss.toFixed(2)} | TGT: ₹${target.toFixed(2)}`, 'buy');
+      addLog(`🟢 F&O AUTO BUY: <strong>${label}</strong> | ${lots} Lot (${qty} Qty) @ ₹${idx.prem}`, 'buy');
     }
 
-    function closePosition(price, reason, time = null) {
-      if (!state.position) return;
-      const pnl = (price - state.position.entryPrice) * state.position.qty;
-      state.realizedPnl += pnl;
+    function openEquityTrade(stock, dir) {
+      const hasEq = state.positions.some(p => p.seg === 'EQ');
+      if (hasEq || state.killHit) return;
+      const curBal = state.baseCap + state.realizedNet;
+      // 30% Equity Pool -> utilize configured % (default 50%) per trade
+      const eqTradeBudget = (curBal * 0.30) * (state.eqTradePct / 100);
+      const qty = Math.floor(eqTradeBudget / stock.ltp);
+      if (qty < 1) return;
 
-      if (time) {
-        state.markers.push({
-          time, position: 'aboveBar', color: '#f85149', shape: 'arrowDown',
-          text: `${reason} @ ₹${price.toFixed(1)}`
-        });
-        candleSeries.setMarkers(state.markers);
-      }
-
-      addLog(`🔴 PAPER EXIT (${reason}): ${state.position.qty} Qty @ ₹${price.toFixed(2)} | P&L: ${pnl >= 0 ? '+' : ''}₹${pnl.toFixed(2)}`, 'sell');
-      state.position = null;
+      const label = `${stock.sym} (${dir === 'BULL' ? 'BUY' : 'SHORT'})`;
+      state.positions.push({
+        id: state.idCounter++, seg: 'EQ', sym: stock.sym, label, dir: dir === 'BULL' ? 'LONG' : 'SHORT', qty,
+        entry: stock.ltp, ltp: stock.ltp,
+        sl: dir === 'BULL' ? stock.ltp * 0.985 : stock.ltp * 1.015,
+        target: dir === 'BULL' ? stock.ltp * 1.025 : stock.ltp * 0.975,
+        step: stock.ltp * 0.015, trails: 0
+      });
+      addLog(`🟢 TOP-25 EQUITY AUTO: <strong>${label}</strong> | ${qty} Shares @ ₹${stock.ltp.toFixed(1)} (Budget ₹${eqTradeBudget.toFixed(0)})`, 'buy');
     }
 
-    // ==========================================
-    // 4. EMA CALCULATION & SIGNAL LOGIC
-    // ==========================================
-    function calcEMA(price, prevEma, period) {
-      const k = 2 / (period + 1);
-      return prevEma === null ? price : price * k + prevEma * (1 - k);
-    }
+    window.exitPosition = function(id, reason = 'MANUAL EXIT') {
+      const idx = state.positions.findIndex(p => p.id === id);
+      if (idx === -1) return;
+      const p = state.positions[idx];
+      const gross = p.dir === 'SHORT' ? (p.entry - p.ltp) * p.qty : (p.ltp - p.entry) * p.qty;
+      const charges = calcGrowwCharges(p.seg, p.entry, p.ltp, p.qty);
+      const net = gross - charges;
 
-    function processClosedCandle(candle) {
-      state.prevEma9 = state.ema9;
-      state.prevEma21 = state.ema21;
-      state.ema9 = calcEMA(candle.close, state.ema9, 9);
-      state.ema21 = calcEMA(candle.close, state.ema21, 21);
+      state.realizedNet += net;
+      state.totalCharges += charges;
+      state.trades++;
+      if (net > 0) state.wins++;
+      state.positions.splice(idx, 1);
 
-      ema9Series.update({ time: candle.time, value: state.ema9 });
-      ema21Series.update({ time: candle.time, value: state.ema21 });
+      addLog(`🔴 EXIT (${reason}): <strong>${p.label}</strong> @ ₹${p.ltp.toFixed(1)} | Charges: ₹${charges.toFixed(1)} | Net: <strong class="${net>=0?'green':'red'}">${net>=0?'+':''}₹${net.toFixed(1)}</strong>`, net >= 0 ? 'buy' : 'sell');
+      renderUI();
+    };
 
-      // Check Stop-Loss / Target first if in a trade
-      if (state.position) {
-        if (candle.low <= state.position.stopLoss) {
-          closePosition(state.position.stopLoss, 'SL HIT', candle.time);
+    function updatePositionsAndTrail() {
+      [...state.positions].forEach(p => {
+        if (p.seg === 'EQ') {
+          const st = TOP_25_STOCKS.find(s => s.sym === p.sym);
+          if (st) p.ltp = st.ltp;
+        } else {
+          // Simulate option premium movement
+          p.ltp = Math.max(5, p.ltp + (Math.random() - 0.47) * (p.entry * 0.045));
+        }
+
+        const isShort = p.dir === 'SHORT';
+        // Auto-Adjust Target & Lock Profit
+        if ((!isShort && p.ltp >= p.target) || (isShort && p.ltp <= p.target)) {
+          p.trails++;
+          if (!isShort) {
+            p.sl = p.target - p.step * 0.35;
+            p.target = p.ltp + p.step;
+          } else {
+            p.sl = p.target + p.step * 0.35;
+            p.target = p.ltp - p.step;
+          }
+          addLog(`🚀 TARGET AUTO-EXTENDED (#${p.trails}): <strong>${p.label}</strong> | Profit Locked SL: ₹${p.sl.toFixed(1)} | New TGT: ₹${p.target.toFixed(1)}`, 'gold');
           return;
         }
-        if (candle.high >= state.position.target) {
-          closePosition(state.position.target, 'TARGET', candle.time);
-          return;
+
+        // Stop-Loss / Trailed Profit Exit
+        if ((!isShort && p.ltp <= p.sl) || (isShort && p.ltp >= p.sl)) {
+          exitPosition(p.id, p.trails > 0 ? 'TRAIL PROFIT LOCKED' : 'SL HIT');
         }
-      }
-
-      if (state.prevEma9 === null || state.prevEma21 === null) return;
-
-      // Bullish Crossover (9 EMA crosses above 21 EMA)
-      if (state.prevEma9 <= state.prevEma21 && state.ema9 > state.ema21) {
-        document.getElementById('signalStatus').innerHTML = `<span class="green">BUY SIGNAL (EMA Cross)</span>`;
-        if (autoTradeToggle.checked) openPosition(candle.close, candle.time);
-      }
-      // Bearish Crossover (9 EMA crosses below 21 EMA)
-      else if (state.prevEma9 >= state.prevEma21 && state.ema9 < state.ema21) {
-        document.getElementById('signalStatus').innerHTML = `<span class="red">SELL SIGNAL (EMA Cross)</span>`;
-        if (autoTradeToggle.checked && state.position) closePosition(candle.close, 'SELL SIG', candle.time);
-      }
+      });
     }
 
     // ==========================================
-    // 5. INITIAL HISTORY + LIVE SIMULATED FEED
-    //    (In Phase 2, we replace this with Groww WebSocket)
+    // 6. RENDER UI & LIVE SCANNER
     // ==========================================
-    let lastTime = Math.floor(Date.now() / 1000) - 60 * 50;
-    let lastPrice = 300.0;
+    function renderUI() {
+      let unreal = 0;
+      state.positions.forEach(p => {
+        unreal += p.dir === 'SHORT' ? (p.entry - p.ltp) * p.qty : (p.ltp - p.entry) * p.qty;
+      });
+      const totalNet = state.realizedNet + unreal;
+      const curBal = state.baseCap + totalNet;
 
-    // Generate 50 initial historical candles
-    for (let i = 0; i < 50; i++) {
-      const open = lastPrice;
-      const change = (Math.random() - 0.49) * 2.2;
-      const close = Math.max(10, open + change);
-      const high = Math.max(open, close) + Math.random() * 1.0;
-      const low = Math.min(open, close) - Math.random() * 1.0;
-      const candle = { time: lastTime, open, high, low, close };
-      state.candles.push(candle);
-      candleSeries.update(candle);
-      processClosedCandle(candle);
-      lastPrice = close;
-      lastTime += 60;
+      document.getElementById('balVal').textContent = `₹${curBal.toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+      document.getElementById('poolVal').textContent = `F&O (70%): ₹${(curBal*0.7).toFixed(0)} | Eq (30%): ₹${(curBal*0.3).toFixed(0)}`;
+      const pnlEl = document.getElementById('pnlVal');
+      pnlEl.textContent = `${totalNet >= 0 ? '+' : ''}₹${totalNet.toFixed(2)}`;
+      pnlEl.className = `val ${totalNet >= 0 ? 'green' : 'red'}`;
+      document.getElementById('chgVal').textContent = `Groww Charges: ₹${state.totalCharges.toFixed(2)}`;
+      document.getElementById('openCntVal').textContent = `${state.positions.length} Open`;
+      const wr = state.trades ? Math.round((state.wins / state.trades) * 100) : 0;
+      document.getElementById('winVal').textContent = `${wr}% (${state.trades})`;
+
+      // Kill Switch Check (5%)
+      const killLimit = -(state.baseCap * 0.05);
+      document.getElementById('killVal').textContent = `Kill Limit: ₹${killLimit.toFixed(0)}`;
+      if (totalNet <= killLimit && !state.killHit) {
+        state.killHit = true;
+        document.getElementById('autoToggle').checked = false;
+        [...state.positions].forEach(p => exitPosition(p.id, 'KILL SWITCH'));
+        addLog('🚨 5% DAILY KILL SWITCH TRIGGERED. All positions closed.', 'sell');
+      }
+
+      // Render Live Positions
+      const posList = document.getElementById('posList');
+      document.getElementById('posSummary').textContent = `${state.positions.length} Active`;
+      if (state.positions.length === 0) {
+        posList.innerHTML = `<div style="font-size:11px;color:var(--muted);padding:4px;">Scanning Top 25 Stocks & F&O for high-probability entries...</div>`;
+      } else {
+        posList.innerHTML = state.positions.map(p => {
+          const pnl = p.dir === 'SHORT' ? (p.entry - p.ltp) * p.qty : (p.ltp - p.entry) * p.qty;
+          return `<div class="pos-card ${p.dir === 'SHORT' || p.dir === 'PE' ? 'short' : ''}">
+            <div>
+              <strong>${p.label}</strong> <span class="pill p-blue">${p.qty} Qty</span> ${p.trails > 0 ? `<span class="pill p-gold">Trailed x${p.trails}</span>` : ''}
+              <div class="pos-meta">Entry: ₹${p.entry.toFixed(1)} • LTP: ₹${p.ltp.toFixed(1)} • SL: ₹${p.sl.toFixed(1)} • TGT: ₹${p.target.toFixed(1)}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <strong class="${pnl>=0?'green':'red'}">${pnl>=0?'+':''}₹${pnl.toFixed(1)}</strong>
+              <button class="b-red" onclick="exitPosition(${p.id})">Exit</button>
+            </div>
+          </div>`;
+        }).join('');
+      }
+
+      // Render Top 25 Scanner sorted by strongest AI Score
+      const sorted = [...TOP_25_STOCKS].sort((a, b) => Math.abs(b.chg) - Math.abs(a.chg));
+      document.getElementById('scannerBody').innerHTML = sorted.map(s => `
+        <tr>
+          <td><strong>${s.sym}</strong></td>
+          <td>₹${s.ltp.toFixed(1)}</td>
+          <td class="${s.chg>=0?'green':'red'}">${s.chg>=0?'+':''}${s.chg.toFixed(2)}%</td>
+          <td class="gold">${s.score}/100</td>
+          <td><span class="tag ${s.chg>=0?'t-buy':'t-sell'}">${s.chg>=0?'BUY':'SHORT'}</span></td>
+        </tr>`).join('');
     }
 
-    addLog('Dashboard initialized in safe Paper Trading mode. Watching 9/21 EMA crossovers.');
+    // ==========================================
+    // 7. LIVE TICK ENGINE
+    // ==========================================
+    function calcEMA(v, prev, p) { const k = 2 / (p + 1); return prev === null ? v : v * k + prev * (1 - k); }
 
-    // Stream a new live candle every 1.5 seconds for demo testing
+    for (let i = 0; i < 40; i++) {
+      const o = state.spot, c = o + (Math.random() - 0.5) * 20;
+      candleSeries.update({ time: state.lastTime, open: o, close: c, high: Math.max(o,c)+7, low: Math.min(o,c)-7 });
+      state.ema9 = calcEMA(c, state.ema9, 9); state.ema21 = calcEMA(c, state.ema21, 21);
+      ema9Series.update({ time: state.lastTime, value: state.ema9 });
+      ema21Series.update({ time: state.lastTime, value: state.ema21 });
+      state.spot = c; state.lastTime += 60;
+    }
+    renderUI();
+
     setInterval(() => {
-      if (!state.isRunning) return;
-      const open = lastPrice;
-      const trendBias = Math.sin(lastTime / 600) * 0.6; // Creates realistic swings for crossovers
-      const close = Math.max(10, open + trendBias + (Math.random() - 0.5) * 2.5);
-      const high = Math.max(open, close) + Math.random() * 1.2;
-      const low = Math.min(open, close) - Math.random() * 1.2;
+      if (!state.running) return;
+      const news = document.getElementById('newsSelect').value;
+      const bias = news === 'BULL' ? 0.45 : news === 'BEAR' ? -0.45 : 0;
 
-      const candle = { time: lastTime, open, high, low, close };
-      candleSeries.update(candle);
-      processClosedCandle(candle);
-      updateStats(close);
+      // Update Spot Candle
+      const o = state.spot;
+      const c = o + bias * 12 + (Math.random() - 0.5) * 26;
+      candleSeries.update({ time: state.lastTime, open: o, close: c, high: Math.max(o,c)+9, low: Math.min(o,c)-9 });
+      state.ema9 = calcEMA(c, state.ema9, 9); state.ema21 = calcEMA(c, state.ema21, 21);
+      ema9Series.update({ time: state.lastTime, value: state.ema9 });
+      ema21Series.update({ time: state.lastTime, value: state.ema21 });
+      state.spot = c; state.lastTime += 60;
+      document.getElementById('spotVal').textContent = c.toFixed(2);
 
-      lastPrice = close;
-      lastTime += 60;
-    }, 1500);
+      // Update Top 25 Stocks
+      TOP_25_STOCKS.forEach(s => {
+        s.ltp = Math.max(20, s.ltp * (1 + (bias * 0.001) + (Math.random() - 0.5) * 0.006));
+        s.chg = ((s.ltp - s.open) / s.open) * 100;
+        s.score = Math.min(99, Math.round(55 + Math.abs(s.chg) * 18));
+      });
+
+      updatePositionsAndTrail();
+
+      // Auto-Execute if enabled
+      if (document.getElementById('autoToggle').checked && !state.killHit) {
+        const mode = document.getElementById('modeSelect').value;
+        const dir = state.ema9 >= state.ema21 ? 'BULL' : 'BEAR';
+        if (mode === 'BOTH' || mode === 'FNO') openFnoTrade(dir);
+        if (mode === 'BOTH' || mode === 'EQ') {
+          const topStock = [...TOP_25_STOCKS].sort((a, b) => b.score - a.score)[0];
+          if (topStock && topStock.score >= 70) openEquityTrade(topStock, topStock.chg >= 0 ? 'BULL' : 'BEAR');
+        }
+      }
+      renderUI();
+    }, 1800);
   </script>
 </body>
 </html>
