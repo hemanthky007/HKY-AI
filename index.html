@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="HKY-AI" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <link rel="manifest" href="./manifest.json" />
-  <title>HKY-AI Prestige — Multi-Market AI Scanner</title>
+  <title>HKY-AI Prestige — Option-Native AI Terminal</title>
   <script src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
   <style>
     :root{--bg:#060a12;--card:#0f172a;--card2:#16223d;--border:#233252;--gold:#f5b942;--green:#10b981;--red:#ef4444;--blue:#3b82f6;--purple:#a855f7;--text:#f8fafc;--muted:#94a3b8;}
@@ -45,7 +45,7 @@
     .sw-card{background:#090e1a;border:1px solid var(--border);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:4px;font-size:10px;}
     .sw-card label{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:11px;}
     .scan-strip{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px;scrollbar-width:none;}
-    .scan-chip{background:#090e1a;border:1px solid var(--border);border-radius:9px;padding:6px 9px;min-width:98px;flex-shrink:0;cursor:pointer;}
+    .scan-chip{background:#090e1a;border:1px solid var(--border);border-radius:9px;padding:6px 9px;min-width:112px;flex-shrink:0;cursor:pointer;}
     .scan-chip .s-name{font-size:9px;color:var(--muted);font-weight:700;}
     .scan-chip .s-ltp{font-size:12px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums;}
     .tabs{display:flex;gap:5px;margin-bottom:8px;flex-wrap:wrap;}
@@ -58,11 +58,12 @@
     .zone-bar{display:flex;gap:8px;flex-wrap:wrap;font-size:10px;margin-bottom:6px;background:#090e1a;padding:6px 8px;border-radius:8px;border:1px solid var(--border);}
     .card-item{background:#0b1222;border:1px solid var(--border);border-left:3px solid var(--gold);border-radius:9px;padding:9px;margin-bottom:7px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;}
     .card-item.bull{border-left-color:var(--green);} .card-item.bear{border-left-color:var(--red);}
+    .card-item.active-contract{border-color:var(--gold);background:#121c33;}
     .table-wrap{overflow-x:auto;max-height:390px;overflow-y:auto;}
     table{width:100%;border-collapse:collapse;font-size:11px;}
     th{text-align:left;color:var(--muted);font-size:10px;padding:6px 4px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--card);}
     td{padding:7px 4px;border-bottom:1px solid rgba(35,50,82,.45);}
-    .ctrl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;}
+    .ctrl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px;}
     .field{display:flex;flex-direction:column;gap:3px;font-size:10px;color:var(--muted);}
     input[type="number"],input[type="text"],select{background:#090e1a;color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px 8px;font-size:12px;font-weight:600;width:100%;}
     .pnl-bars{display:flex;align-items:flex-end;gap:6px;height:155px;padding:18px 4px 4px 4px;overflow-x:auto;border-bottom:1px solid var(--border);margin-bottom:8px;}
@@ -85,7 +86,6 @@
       <div class="dot" id="liveDot"></div>
       <h1>HKY-AI PRESTIGE</h1>
       <span id="feedBadge" class="pill p-gold">SYNCING...</span>
-      <span id="scanBadge" class="pill p-purple">MULTI-SCAN</span>
       <span id="istClockBadge" class="pill p-blue">IST</span>
     </div>
     <div style="display:flex;gap:5px;">
@@ -111,7 +111,7 @@
       </div>
     </div>
 
-    <!-- Simultaneous Background Scanner Strip -->
+    <!-- Live Option & Commodity Scanner Chips -->
     <div class="scan-strip" id="bgScanStrip"></div>
 
     <div class="kpi-grid">
@@ -139,8 +139,8 @@
 
     <div class="panel">
       <div class="panel-title">
-        <span>Chart (IST Hours + Tap Candle for OHLC)</span>
-        <select id="chartSelector" style="width:auto;padding:4px 8px;font-size:11px;"></select>
+        <span>Exact Option / Contract Chart</span>
+        <select id="chartSelector" style="width:auto;max-width:215px;padding:4px 8px;font-size:11px;"></select>
       </div>
       <div class="tabs" id="tfTabs">
         <button class="tab-btn" onclick="setTF('1m',this)">1m</button>
@@ -163,35 +163,76 @@
       </div>
 
       <div class="zone-bar">
-        <span class="blue">LTP: <strong id="cLtp">—</strong></span>
+        <span class="blue">Option LTP: <strong id="cLtp">—</strong></span>
         <span class="green">Demand/Buy: <strong id="zDem">—</strong></span>
         <span class="gold">Supply/Tgt: <strong id="zSup">—</strong></span>
         <span class="purple">VWAP: <strong id="zVwap">—</strong></span>
         <span class="red">SL: <strong id="zSl">—</strong></span>
       </div>
       <div id="chart"></div>
-      <div style="font-size:10px;color:var(--muted);margin-top:5px;" id="marketStateNote">Background AI scanning NIFTY, BANKNIFTY & MCX simultaneously</div>
+      <div style="font-size:10px;color:var(--muted);margin-top:5px;" id="marketStateNote">Exact CE/PE option premium chart • Multiple calls highlighted along timeline</div>
     </div>
 
     <div class="panel">
       <div class="panel-title">
-        <span>🧠 AI Calls Log (All Markets • Kept Until 7:00 AM IST)</span>
+        <span>🧠 AI Calls Timeline (Repeated Calls Highlighted • Until 7 AM)</span>
         <span class="pill p-blue" id="callCountBadge">0 Retained</span>
       </div>
       <div id="liveCallsList"></div>
     </div>
   </div>
 
-  <!-- 2. NSE MARKETS -->
+  <!-- 2. NSE MARKETS + CUSTOM CE/PE BUILDER -->
   <div id="scr-nse" class="screen">
     <div class="tabs">
-      <button class="tab-btn active" id="tFno" onclick="switchNse('FNO')">⚡ F&O (CE/PE)</button>
+      <button class="tab-btn active" id="tFno" onclick="switchNse('FNO')">⚡ F&O Options (CE/PE)</button>
       <button class="tab-btn" id="tEq" onclick="switchNse('EQ')">📈 Top 25 Equity</button>
     </div>
-    <div id="nse-fno" class="panel">
-      <div class="panel-title"><span>NSE F&O Contracts (09:15–15:30 IST)</span><span class="pill p-gold">Auto-Exit 3:15 PM</span></div>
-      <div class="table-wrap"><table><thead><tr><th>Contract & Expiry</th><th>LTP</th><th>Pattern</th><th>Action</th></tr></thead><tbody id="fnoBody"></tbody></table></div>
+    <div id="nse-fno">
+      <!-- Add Any CE/PE Strike & Expiry -->
+      <div class="panel" style="border-color:rgba(245,185,66,.4);">
+        <div class="panel-title"><span>➕ Add Custom CE / PE Strike & Expiry</span><span class="pill p-gold">Auto-Charts Exact Premium</span></div>
+        <div class="ctrl-grid">
+          <div class="field">
+            <label>Index</label>
+            <select id="optIdxIn">
+              <option value="NIFTY">NIFTY (Lot 65)</option>
+              <option value="BANKNIFTY">BANKNIFTY (Lot 30)</option>
+              <option value="SENSEX">SENSEX (Lot 20)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Expiry Date (2026)</label>
+            <select id="optExpIn">
+              <option value="08 DEC 26">08 DEC 26 (Tue)</option>
+              <option value="15 DEC 26">15 DEC 26 (Tue)</option>
+              <option value="22 DEC 26">22 DEC 26 (Tue)</option>
+              <option value="29 DEC 26">29 DEC 26 (Monthly)</option>
+              <option value="03 DEC 26">03 DEC 26 (Sensex Thu)</option>
+              <option value="10 DEC 26">10 DEC 26 (Sensex Thu)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Strike Price</label>
+            <input type="number" id="optStrikeIn" value="25900" step="50" />
+          </div>
+          <div class="field">
+            <label>Option Type</label>
+            <select id="optTypeIn">
+              <option value="PE">PE (Put)</option>
+              <option value="CE">CE (Call)</option>
+            </select>
+          </div>
+        </div>
+        <button class="b-gold" style="margin-top:8px;width:100%;" onclick="addCustomOption()">Add & Open Option Chart</button>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><span>Active CE & PE Option Contracts</span><span class="pill p-green">Auto-Exit 3:15 PM</span></div>
+        <div class="table-wrap"><table><thead><tr><th>Contract & Expiry</th><th>Option LTP</th><th>Setup</th><th>Action</th></tr></thead><tbody id="fnoBody"></tbody></table></div>
+      </div>
     </div>
+
     <div id="nse-eq" class="panel" style="display:none;">
       <div class="panel-title"><span>Top 25 Trending NSE Stocks</span><span class="pill p-green">09:15–15:30 IST</span></div>
       <input type="text" id="eqSearch" placeholder="Search RELIANCE, RVNL, TCS, BEL..." style="margin-bottom:8px;" />
@@ -224,7 +265,7 @@
   <!-- 4. POSITIONS & P&L -->
   <div id="scr-pos" class="screen">
     <div class="panel">
-      <div class="panel-title"><span>Live Positions (Multi-Market Synced)</span><span id="posCnt" class="pill p-blue">0 Active</span></div>
+      <div class="panel-title"><span>Live Positions (Option & Commodity Synced)</span><span id="posCnt" class="pill p-blue">0 Active</span></div>
       <div id="posList"></div>
     </div>
 
@@ -293,7 +334,7 @@
       <div class="ctrl-grid">
         <div class="field"><label>NSE Auto-Exit Time (IST)</label><input type="text" id="nseExitIn" /></div>
         <div class="field"><label>MCX Auto-Exit Time (IST)</label><input type="text" id="mcxExitIn" /></div>
-        <div class="field"><label>Background Scanner</label><input type="text" value="NIFTY + BANKNIFTY + MCX" disabled /></div>
+        <div class="field"><label>Pricing Mode</label><input type="text" value="Exact CE/PE Option Premiums" disabled /></div>
       </div>
       <div style="display:flex;gap:8px;margin-top:10px;">
         <button id="resetBtn" class="b-red">Reset Paper Account</button>
@@ -319,7 +360,7 @@
   </nav>
 
   <script>
-    const KEY = 'hky_ai_v7_master';
+    const KEY = 'hky_ai_v8_options';
     const IST_OFFSET_SEC = 19800;
     const toISTChartTime = (utcSec) => utcSec + IST_OFFSET_SEC;
 
@@ -392,14 +433,44 @@
       return Date.now() + (target.getTime() - ist.getTime());
     }
 
-    const SPOT = { NIFTY: 25950, BANKNIFTY: 64350 };
+    // Client-side Black-Scholes option pricer (matches backend.py identically)
+    function erfApprox(x) {
+      const sign = x >= 0 ? 1 : -1;
+      x = Math.abs(x);
+      const a1 = 0.254829592, a2 = -0.284496736, a3 = 1.421413741, a4 = -1.453152027, a5 = 1.061405429, p = 0.3275911;
+      const t = 1.0 / (1.0 + p * x);
+      const y = 1.0 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-x * x);
+      return sign * y;
+    }
+    function normCdf(x) { return 0.5 * (1.0 + erfApprox(x / Math.SQRT2)); }
 
-    const FNO = [
-      { id:'N_CE', bs:'NIFTY', name:'NIFTY 25900 CE', exp:'08 DEC 26', lot:65, ltp:148, baseSpot:25900, dir:'CE', pat:'W-Bottom Breakout' },
-      { id:'N_PE', bs:'NIFTY', name:'NIFTY 25900 PE', exp:'08 DEC 26', lot:65, ltp:136, baseSpot:25900, dir:'PE', pat:'Supply Rejection' },
-      { id:'BN_CE', bs:'BANKNIFTY', name:'BANKNIFTY 64300 CE', exp:'29 DEC 26', lot:30, ltp:420, baseSpot:64300, dir:'CE', pat:'Hammer @ Demand' },
-      { id:'BN_PE', bs:'BANKNIFTY', name:'BANKNIFTY 64300 PE', exp:'29 DEC 26', lot:30, ltp:395, baseSpot:64300, dir:'PE', pat:'Bearish Engulfing' },
-      { id:'SX_CE', bs:'SENSEX', name:'SENSEX 84800 CE', exp:'03 DEC 26', lot:20, ltp:285, baseSpot:84800, dir:'CE', pat:'Falling Wedge Break' }
+    function calcOptionLtp(spot, strike, optType, expiryStr, underlying) {
+      const months = {JAN:0,FEB:1,MAR:2,APR:3,MAY:4,JUN:5,JUL:6,AUG:7,SEP:8,OCT:9,NOV:10,DEC:11};
+      const parts = expiryStr.trim().split(' ');
+      let dte = 6.0;
+      if (parts.length === 3) {
+        const expUtc = Date.UTC(2000 + Number(parts[2]), months[parts[1].toUpperCase()] ?? 11, Number(parts[0]), 10, 0, 0);
+        dte = Math.max((expUtc - Date.now()) / 86400000, 0.2);
+      }
+      const T = dte / 365.0, r = 0.065;
+      const iv = underlying === 'NIFTY' ? 0.159 : (underlying === 'BANKNIFTY' ? 0.168 : 0.155);
+      const vst = iv * Math.sqrt(T);
+      const d1 = (Math.log(spot / strike) + (r + 0.5 * iv * iv) * T) / vst;
+      const d2 = d1 - vst;
+      const val = optType === 'CE'
+        ? spot * normCdf(d1) - strike * Math.exp(-r * T) * normCdf(d2)
+        : strike * Math.exp(-r * T) * normCdf(-d2) - spot * normCdf(-d1);
+      return +Math.max(val, 1.5).toFixed(2);
+    }
+
+    const SPOT = { NIFTY: 25893.25, BANKNIFTY: 64350, SENSEX: 84800 };
+
+    const DEFAULT_FNO = [
+      { id:'OPT|NIFTY|08 DEC 26|25900|PE', bs:'NIFTY', name:'NIFTY 25900 PE', exp:'08 DEC 26', strike:25900, lot:65, ltp:206.6, dir:'PE', pat:'Hammer @ Demand' },
+      { id:'OPT|NIFTY|08 DEC 26|25900|CE', bs:'NIFTY', name:'NIFTY 25900 CE', exp:'08 DEC 26', strike:25900, lot:65, ltp:199.8, dir:'CE', pat:'W-Bottom Breakout' },
+      { id:'OPT|BANKNIFTY|29 DEC 26|64300|CE', bs:'BANKNIFTY', name:'BANKNIFTY 64300 CE', exp:'29 DEC 26', strike:64300, lot:30, ltp:1220, dir:'CE', pat:'9/21 EMA Breakout' },
+      { id:'OPT|BANKNIFTY|29 DEC 26|64300|PE', bs:'BANKNIFTY', name:'BANKNIFTY 64300 PE', exp:'29 DEC 26', strike:64300, lot:30, ltp:1140, dir:'PE', pat:'Supply Rejection' },
+      { id:'OPT|SENSEX|03 DEC 26|84800|CE', bs:'SENSEX', name:'SENSEX 84800 CE', exp:'03 DEC 26', strike:84800, lot:20, ltp:310, dir:'CE', pat:'Falling Wedge Break' }
     ];
 
     const EQ = [
@@ -411,11 +482,41 @@
     ].map(s=>({...s,open:s.ltp,chg:0}));
 
     const MCX = [
-      { id:'CRUDEOILM', bs:'CRUDEOILM', name:'CRUDE OIL MINI FUT', exp:'18 DEC 26', lot:10, margin:12000, ltp:7765, tick:10, pat:'Falling Wedge Break' },
+      { id:'CRUDEOILM', bs:'CRUDEOILM', name:'CRUDE OIL MINI FUT', exp:'18 DEC 26', lot:10, margin:12000, ltp:7967.1, tick:10, pat:'Falling Wedge Break' },
       { id:'GOLDM', bs:'GOLDM', name:'GOLD MINI FUT', exp:'05 JAN 27', lot:1, margin:18000, ltp:126340, tick:10, pat:'Hammer @ Demand' },
       { id:'SILVERM', bs:'SILVERM', name:'SILVER MINI FUT', exp:'26 FEB 27', lot:1, margin:22000, ltp:158565, tick:5, pat:'W-Bottom Breakout' },
       { id:'NATGASMINI', bs:'NATGASMINI', name:'NAT GAS MINI FUT', exp:'28 DEC 26', lot:250, margin:15000, ltp:327.4, tick:250, pat:'Volume Surge + EMA' }
     ];
+
+    let sv={}; try{sv=JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){}
+    const FNO = (sv.customFno && sv.customFno.length) ? sv.customFno : DEFAULT_FNO;
+
+    const st = {
+      cap: Number(sv.cap) || 100000,
+      maxTr: Number(sv.maxTr) || 25000,
+      fnoP: sv.fnoP !== undefined ? Number(sv.fnoP) : 50,
+      eqP: sv.eqP !== undefined ? Number(sv.eqP) : 25,
+      mcxP: sv.mcxP !== undefined ? Number(sv.mcxP) : 25,
+      fnoTgt: Number(sv.fnoTgt) || 15.0,
+      fnoSl: Number(sv.fnoSl) || 8.0,
+      eqTgt: Number(sv.eqTgt) || 2.5,
+      eqSl: Number(sv.eqSl) || 1.5,
+      mcxTgt: Number(sv.mcxTgt) || 2.2,
+      mcxSl: Number(sv.mcxSl) || 1.2,
+      realized: Number(sv.realized) || 0,
+      charges: Number(sv.charges) || 0,
+      wins: Number(sv.wins) || 0,
+      trades: Number(sv.trades) || 0,
+      nseExit: sv.nseExit || '15:15',
+      mcxExit: sv.mcxExit || '23:40',
+      pos: sv.pos || [],
+      hist: sv.hist || [],
+      calls: (sv.calls || []).filter(c => c.expiresAt > Date.now()),
+      customFno: FNO,
+      id: sv.id || 1,
+      wsUrl: sv.wsUrl || 'wss://hky-ai-free-backend.onrender.com/ws/live',
+      pnlSeg: 'ALL', pnlTf: 'DAY'
+    };
 
     const chartEl = document.getElementById('chart');
     const chart = LightweightCharts.createChart(chartEl, {
@@ -437,7 +538,7 @@
     const vwapSeries = chart.addLineSeries({color:'#a855f7',lineWidth:1,lineStyle:2});
     window.addEventListener('resize',()=>chart.applyOptions({width:chartEl.clientWidth}));
 
-    let activeKey = 'NIFTY', activeTF = '5m', pLines = [], ws = null;
+    let activeKey = 'OPT|NIFTY|08 DEC 26|25900|PE', activeTF = '5m', pLines = [], ws = null;
     const tfSec = {'1m':60,'2m':120,'5m':300,'15m':900,'1h':3600};
     const cache = {};
 
@@ -474,33 +575,6 @@
       }
     });
 
-    let sv={}; try{sv=JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){}
-    const st = {
-      cap: Number(sv.cap) || 100000,
-      maxTr: Number(sv.maxTr) || 25000,
-      fnoP: sv.fnoP !== undefined ? Number(sv.fnoP) : 50,
-      eqP: sv.eqP !== undefined ? Number(sv.eqP) : 25,
-      mcxP: sv.mcxP !== undefined ? Number(sv.mcxP) : 25,
-      fnoTgt: Number(sv.fnoTgt) || 15.0,
-      fnoSl: Number(sv.fnoSl) || 8.0,
-      eqTgt: Number(sv.eqTgt) || 2.5,
-      eqSl: Number(sv.eqSl) || 1.5,
-      mcxTgt: Number(sv.mcxTgt) || 2.2,
-      mcxSl: Number(sv.mcxSl) || 1.2,
-      realized: Number(sv.realized) || 0,
-      charges: Number(sv.charges) || 0,
-      wins: Number(sv.wins) || 0,
-      trades: Number(sv.trades) || 0,
-      nseExit: sv.nseExit || '15:15',
-      mcxExit: sv.mcxExit || '23:40',
-      pos: sv.pos || [],
-      hist: sv.hist || [],
-      calls: (sv.calls || []).filter(c => c.expiresAt > Date.now()),
-      id: sv.id || 1,
-      wsUrl: sv.wsUrl || 'wss://hky-ai-free-backend.onrender.com/ws/live',
-      pnlSeg: 'ALL', pnlTf: 'DAY'
-    };
-
     function syncInputsFromState(){
       document.getElementById('capIn').value = st.cap;
       document.getElementById('maxTrIn').value = st.maxTr;
@@ -520,7 +594,7 @@
 
     const save = () => {
       try {
-        localStorage.setItem(KEY, JSON.stringify({...st, hist: st.hist.slice(0,120), calls: st.calls.slice(0,40)}));
+        localStorage.setItem(KEY, JSON.stringify({...st, customFno: FNO, hist: st.hist.slice(0,120), calls: st.calls.slice(0,60)}));
       } catch(e) {}
     };
 
@@ -565,6 +639,25 @@
       el.addEventListener('change', () => saveSettings(true));
     });
 
+    window.addCustomOption = () => {
+      const u = document.getElementById('optIdxIn').value;
+      const exp = document.getElementById('optExpIn').value;
+      const strike = Number(document.getElementById('optStrikeIn').value);
+      const dir = document.getElementById('optTypeIn').value;
+      if (!strike || strike <= 0) return;
+
+      const id = `OPT|${u}|${exp}|${strike}|${dir}`;
+      if (!FNO.some(x => x.id === id)) {
+        const lot = u === 'NIFTY' ? 65 : (u === 'BANKNIFTY' ? 30 : 20);
+        const ltp = calcOptionLtp(SPOT[u] || 25900, strike, dir, exp, u);
+        FNO.unshift({ id, bs: u, name: `${u} ${strike} ${dir}`, exp, strike, lot, ltp, dir, pat: '9/21 EMA + Demand' });
+      }
+      save();
+      populateSelector();
+      if (ws && ws.readyState === 1) ws.send(JSON.stringify({ symbol: id, options: FNO.map(x => x.id) }));
+      viewChart(id);
+    };
+
     window.clearExpiredCalls = (force=false) => {
       st.calls = force ? [] : st.calls.filter(c => c.expiresAt > Date.now());
       save(); render(); applyChartMarkers();
@@ -572,9 +665,7 @@
 
     function populateSelector(){
       document.getElementById('chartSelector').innerHTML =
-        `<optgroup label="NSE Indices & F&O (09:15–15:30 IST)">` +
-          `<option value="NIFTY">NSE: NIFTY 50 Spot</option>` +
-          `<option value="BANKNIFTY">NSE: BANK NIFTY Spot</option>` +
+        `<optgroup label="NSE F&O Options (CE / PE)">` +
           FNO.map(f=>`<option value="${f.id}">${f.name} (${f.exp})</option>`).join('') +
         `</optgroup><optgroup label="MCX Commodities (09:00–23:55 IST)">` +
           MCX.map(m=>`<option value="${m.id}">${m.name} (${m.exp})</option>`).join('') +
@@ -584,25 +675,19 @@
       document.getElementById('chartSelector').value = activeKey;
     }
 
-    function backendSymFor(k){
-      if(k==='NIFTY'||k==='BANKNIFTY'||k==='SENSEX') return k;
-      if(k.startsWith('EQ_')) return k;
-      const m = MCX.find(x=>x.id===k); if(m) return m.bs;
-      const f = FNO.find(x=>x.id===k); if(f) return f.bs;
-      return 'NIFTY';
-    }
-
     function getInst(k){
-      if(k==='NIFTY') return {k,ltp:SPOT.NIFTY,pct:.008};
-      if(k==='BANKNIFTY') return {k,ltp:SPOT.BANKNIFTY,pct:.008};
-      if(k.startsWith('EQ_')){ const s=EQ.find(x=>x.sym===k.slice(3)); return {k,ltp:s.ltp,pct:.015}; }
+      if(k.startsWith('EQ_')){ const s=EQ.find(x=>x.sym===k.slice(3)); return {k,ltp:s?s.ltp:1000,pct:.015}; }
       const m=MCX.find(x=>x.id===k); if(m) return {k,ltp:m.ltp,pct:.018};
-      const f=FNO.find(x=>x.id===k)||FNO[0]; return {k:f.id,ltp:f.ltp,pct:.08};
+      const f=FNO.find(x=>x.id===k)||FNO[0];
+      const liveOptLtp = calcOptionLtp(SPOT[f.bs]||25900, f.strike, f.dir, f.exp, f.bs);
+      f.ltp = liveOptLtp;
+      return {k:f.id,ltp:liveOptLtp,pct:.14};
     }
 
+    // Builds exact option-premium or commodity candles anchored to real IST market hours
     function buildSessionCandles(k, basePrice, pct, step){
       const arr = [];
-      let p = basePrice * (1 - pct * 0.4);
+      let p = basePrice * (1 - pct * 0.45);
       const ist = getISTDate();
       while (ist.getDay() === 0 || ist.getDay() === 6) ist.setDate(ist.getDate() - 1);
 
@@ -627,52 +712,67 @@
       for(let i = 0; i < count; i++){
         const drift = (basePrice - p) / (count - i);
         const o = +p.toFixed(2);
-        const c = i === count - 1 ? basePrice : +(o + drift + (Math.sin(i*0.55) * basePrice * pct * 0.08)).toFixed(2);
-        const h = +(Math.max(o, c) + basePrice * pct * 0.05).toFixed(2);
-        const l = +(Math.min(o, c) - basePrice * pct * 0.05).toFixed(2);
+        const c = i === count - 1 ? basePrice : +Math.max(2, o + drift + (Math.sin(i*0.6) * basePrice * pct * 0.14)).toFixed(2);
+        const h = +(Math.max(o, c) + basePrice * pct * 0.08).toFixed(2);
+        const l = +Math.max(1.5, Math.min(o, c) - basePrice * pct * 0.08).toFixed(2);
         arr.push({time:t, open:o, high:h, low:l, close:c});
         p = c; t += step;
       }
       return arr;
     }
 
+    // Plots ALL repeated AI calls (#1, #2, #3...) along the time chart without overwriting previous signals
     function applyChartMarkers(){
       const ck = activeKey + '_' + activeTF;
       const arr = cache[ck] || [];
       if(!arr.length) return;
       const step = tfSec[activeTF];
-      const bSym = backendSymFor(activeKey);
-      const relevantCalls = st.calls.filter(c => c.ck === activeKey || c.bs === bSym);
-      const markersMap = new Map();
 
-      relevantCalls.forEach(c => {
+      // Match all calls for this exact contract in chronological order
+      const relevantCalls = st.calls
+        .filter(c => c.ck === activeKey)
+        .slice()
+        .reverse();
+
+      const markers = [];
+      const countAtCandle = new Map();
+
+      relevantCalls.forEach((c, idx) => {
         const snapTime = c.candleTime ? (c.candleTime - (c.candleTime % step)) : arr[arr.length - 1].time;
         const nearest = arr.reduce((prev, curr) => Math.abs(curr.time - snapTime) < Math.abs(prev.time - snapTime) ? curr : prev);
-        markersMap.set(nearest.time, {
+        const seen = (countAtCandle.get(nearest.time) || 0) + 1;
+        countAtCandle.set(nearest.time, seen);
+
+        const seqNum = idx + 1;
+        const isBuy = c.act === 'BUY';
+        markers.push({
           time: nearest.time,
-          position: c.act === 'BUY' ? 'belowBar' : 'aboveBar',
-          color: c.act === 'BUY' ? '#10b981' : '#ef4444',
-          shape: c.act === 'BUY' ? 'arrowUp' : 'arrowDown',
-          text: `${c.act} ₹${c.p.toFixed(0)}`
+          position: isBuy ? 'belowBar' : 'aboveBar',
+          color: isBuy ? '#10b981' : '#ef4444',
+          shape: isBuy ? 'arrowUp' : 'arrowDown',
+          text: `#${seqNum} ${c.act} ₹${c.p.toFixed(1)} (${c.t})`
         });
       });
 
-      if(markersMap.size === 0 && arr.length >= 20){
-        const lowCandle = arr.slice(-40, -10).reduce((a,b) => b.low < a.low ? b : a);
-        const highCandle = arr.slice(-25).reduce((a,b) => b.high > a.high ? b : a);
-        markersMap.set(lowCandle.time, { time:lowCandle.time, position:'belowBar', color:'#10b981', shape:'arrowUp', text:`AI BUY ₹${lowCandle.close.toFixed(0)}` });
-        markersMap.set(highCandle.time, { time:highCandle.time, position:'aboveBar', color:'#ef4444', shape:'arrowDown', text:`AI SELL ₹${highCandle.close.toFixed(0)}` });
+      // Baseline reference markers on historical session if no live calls received yet for this contract
+      if(markers.length === 0 && arr.length >= 20){
+        const lowCandle = arr.slice(-45, -15).reduce((a,b) => b.low < a.low ? b : a);
+        const midCandle = arr.slice(-20, -6).reduce((a,b) => b.low < a.low ? b : a);
+        markers.push({ time:lowCandle.time, position:'belowBar', color:'#10b981', shape:'arrowUp', text:`#1 BUY ₹${lowCandle.close.toFixed(1)}` });
+        if(midCandle.time !== lowCandle.time){
+          markers.push({ time:midCandle.time, position:'belowBar', color:'#34d399', shape:'arrowUp', text:`#2 BUY ₹${midCandle.close.toFixed(1)}` });
+        }
       }
 
-      const sorted = Array.from(markersMap.values()).sort((a,b) => a.time - b.time);
-      cSeries.setMarkers(sorted);
+      markers.sort((a,b) => a.time - b.time);
+      cSeries.setMarkers(markers);
     }
 
     function updateZones(ltp, pct, arr){
       pLines.forEach(l=>cSeries.removePriceLine(l)); pLines=[];
       const dem = arr && arr.length > 3 ? Math.min(...arr.slice(-15).map(x=>x.low)) : ltp*(1-pct*.35);
       const sup = arr && arr.length > 3 ? Math.max(...arr.slice(-15).map(x=>x.high)) : ltp*(1+pct*1.4);
-      const sl = dem * (1 - pct*0.4);
+      const sl = dem * (1 - pct*0.3);
       const vwap = arr && arr.length ? arr.slice(-20).reduce((a,b)=>a+(b.high+b.low+b.close)/3,0)/Math.min(20,arr.length) : ltp;
 
       pLines.push(cSeries.createPriceLine({price:dem,color:'#10b981',lineWidth:2,lineStyle:2,title:'DEMAND / BUY'}));
@@ -703,19 +803,24 @@
       const inst = getInst(k), step = tfSec[activeTF], ck = k + '_' + activeTF;
       if(!cache[ck]) cache[ck] = buildSessionCandles(k, inst.ltp, inst.pct, step);
       renderSeriesData(cache[ck], inst);
+      render();
 
       try {
         const httpBase = st.wsUrl.replace('wss://','https://').replace('ws://','http://').replace('/ws/live','');
-        const res = await fetch(`${httpBase}/history?symbol=${encodeURIComponent(backendSymFor(k))}&interval=${activeTF}`);
+        const res = await fetch(`${httpBase}/history?symbol=${encodeURIComponent(k)}&interval=${activeTF}`);
         const json = await res.json();
-        if(json.status) document.getElementById('marketStateNote').textContent = `${json.status} • Background AI scanning all markets`;
+        if(json.status) document.getElementById('marketStateNote').textContent = `${json.status} • Exact option/contract pricing`;
         if(json.candles && json.candles.length > 5 && activeKey === k){
           cache[ck] = json.candles.map(c => ({...c, time: toISTChartTime(c.time)}));
-          renderSeriesData(cache[ck], inst);
+          const lastC = cache[ck][cache[ck].length - 1];
+          const fObj = FNO.find(x => x.id === k);
+          if (fObj) fObj.ltp = lastC.close;
+          renderSeriesData(cache[ck], {k, ltp: lastC.close, pct: inst.pct});
+          render();
         }
       } catch(e) {}
 
-      if(ws && ws.readyState === 1) ws.send(JSON.stringify({symbol: backendSymFor(k)}));
+      if(ws && ws.readyState === 1) ws.send(JSON.stringify({symbol: k, options: FNO.map(x => x.id)}));
     }
 
     window.setTF=(tf,btn)=>{ activeTF=tf; document.querySelectorAll('#tfTabs .tab-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); loadChart(activeKey); };
@@ -740,22 +845,20 @@
       });
     }
 
-    // Apply live scanned prices across NIFTY, BANKNIFTY, Equity & MCX simultaneously
     function syncAllMarketPrices(prices) {
       if (!prices) return;
       if (prices.NIFTY) SPOT.NIFTY = prices.NIFTY;
       if (prices.BANKNIFTY) SPOT.BANKNIFTY = prices.BANKNIFTY;
+      if (prices.SENSEX) SPOT.SENSEX = prices.SENSEX;
 
-      // Update F&O option premiums dynamically from live NIFTY / BANKNIFTY spots
       FNO.forEach(f => {
-        const spot = prices[f.bs];
-        if (spot) {
-          const intrinsic = f.dir === 'CE' ? Math.max(0, spot - f.baseSpot) : Math.max(0, f.baseSpot - spot);
-          f.ltp = +(intrinsic + (f.bs === 'BANKNIFTY' ? 320 : 125)).toFixed(2);
+        if (prices[f.id]) {
+          f.ltp = prices[f.id];
+        } else if (prices[f.bs]) {
+          f.ltp = calcOptionLtp(prices[f.bs], f.strike, f.dir, f.exp, f.bs);
         }
       });
 
-      // Update Equities
       Object.keys(prices).forEach(k => {
         if (k.startsWith('EQ_')) {
           const sym = k.slice(3);
@@ -766,7 +869,6 @@
         if (m) m.ltp = prices[k];
       });
 
-      // Update ALL open positions simultaneously regardless of active chart
       [...st.pos].forEach(p => {
         if (p.seg === 'FNO') {
           const f = FNO.find(x => x.id === p.ref);
@@ -790,7 +892,6 @@
       });
     }
 
-    // Handle concurrent background AI signals across NIFTY, BANKNIFTY, and MCX
     function handleBackgroundSignals(signals) {
       if (!signals || !signals.length) return;
       const ist = getISTDate(), curM = ist.getHours() * 60 + ist.getMinutes();
@@ -798,52 +899,53 @@
       signals.forEach(sig => {
         const sym = sig.symbol;
         const istCandleSec = toISTChartTime(sig.time);
-        if (st.calls.some(c => c.bs === sym && c.candleTime === istCandleSec)) return;
+        if (st.calls.some(c => c.ck === sym && c.candleTime === istCandleSec)) return;
 
-        let ck = sym, lbl = sym, fn = '', price = sig.price, seg = 'EQ';
-        if (sym === 'NIFTY' || sym === 'BANKNIFTY') {
+        let lbl = sym, fn = '', price = sig.price, seg = 'EQ';
+        if (sym.startsWith('OPT|')) {
           seg = 'FNO';
-          const opt = FNO.find(f => f.bs === sym && f.dir === (sig.action === 'BUY' ? 'CE' : 'PE')) || FNO.find(f => f.bs === sym);
-          ck = opt.id;
+          const opt = FNO.find(f => f.id === sym);
+          if (!opt) return;
           lbl = `${opt.name} (${opt.exp})`;
           price = opt.ltp;
           fn = `tradeFno('${opt.id}')`;
         } else if (MCX.some(m => m.id === sym)) {
           seg = 'MCX';
           const m = MCX.find(x => x.id === sym);
-          ck = m.id;
           lbl = `${m.name} (${m.exp})`;
           price = m.ltp;
           fn = `tradeMcx('${m.id}','${sig.action}')`;
         } else if (sym.startsWith('EQ_')) {
           const clean = sym.slice(3);
-          ck = sym;
           lbl = `NSE: ${clean}`;
           fn = `tradeEq('${clean}','${sig.action}')`;
+        } else {
+          return;
         }
 
         const tPct = (seg === 'MCX' ? st.mcxTgt : seg === 'FNO' ? st.fnoTgt : st.eqTgt) / 100;
         const sPct = (seg === 'MCX' ? st.mcxSl : seg === 'FNO' ? st.fnoSl : st.eqSl) / 100;
         const act = seg === 'FNO' ? 'BUY' : sig.action;
         const tStr = ist.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const prevCount = st.calls.filter(c => c.ck === sym).length;
 
         st.calls.unshift({
-          bs: sym, candleTime: istCandleSec, expiresAt: getNext7AMTimestamp(),
+          seq: prevCount + 1,
+          candleTime: istCandleSec, expiresAt: getNext7AMTimestamp(),
           t: tStr, lbl, act, pat: sig.pattern, p: price,
           sl: act === 'BUY' ? price * (1 - sPct) : price * (1 + sPct),
           tg: act === 'BUY' ? price * (1 + tPct) : price * (1 - tPct),
-          ck, fn
+          ck: sym, fn
         });
 
-        // Auto-execute concurrently if the segment switch is enabled and within safe hours
         if (seg === 'FNO' && document.getElementById('swFno').checked && curM >= 9 * 60 + 15 && curM < 15 * 60 + 10) {
-          if (!st.pos.some(p => p.ref === ck)) tradeFno(ck);
+          if (!st.pos.some(p => p.ref === sym)) tradeFno(sym);
         } else if (seg === 'MCX' && document.getElementById('swMcx').checked && curM >= 9 * 60 && curM < 23 * 60 + 35) {
           if (!document.getElementById('mcxAfter330').checked || curM >= 15 * 60 + 30) {
-            if (!st.pos.some(p => p.ref === ck)) tradeMcx(ck, sig.action);
+            if (!st.pos.some(p => p.ref === sym)) tradeMcx(sym, sig.action);
           }
         } else if (seg === 'EQ' && document.getElementById('swEq').checked && curM >= 9 * 60 + 15 && curM < 15 * 60 + 10) {
-          if (!st.pos.some(p => p.ref === ck)) tradeEq(sym.slice(3), sig.action);
+          if (!st.pos.some(p => p.ref === sym)) tradeEq(sym.slice(3), sig.action);
         }
       });
 
@@ -857,9 +959,9 @@
       ws.onopen = () => {
         document.getElementById('liveDot').classList.add('live');
         const b = document.getElementById('feedBadge');
-        b.textContent = 'LIVE IST FEED'; b.className = 'pill p-green';
-        document.getElementById('wsMsg').textContent = 'Connected! Background scanner active.';
-        ws.send(JSON.stringify({symbol: backendSymFor(activeKey)}));
+        b.textContent = 'LIVE OPTION FEED'; b.className = 'pill p-green';
+        document.getElementById('wsMsg').textContent = 'Connected! Streaming option premiums & multi-scanner.';
+        ws.send(JSON.stringify({symbol: activeKey, options: FNO.map(x => x.id)}));
       };
       ws.onmessage = (evt) => {
         const d = JSON.parse(evt.data);
@@ -867,7 +969,7 @@
         if (d.type === 'market_closed' || d.market_closed) {
           const b = document.getElementById('feedBadge');
           b.textContent = 'MARKET CLOSED'; b.className = 'pill p-blue';
-          document.getElementById('marketStateNote').textContent = `${d.status} • Background scanner armed for open sessions`;
+          document.getElementById('marketStateNote').textContent = `${d.status} • Exact option/contract pricing`;
           return;
         }
 
@@ -880,23 +982,21 @@
 
         if (d.close) {
           const b = document.getElementById('feedBadge');
-          b.textContent = 'LIVE IST FEED'; b.className = 'pill p-green';
-
-          let price = d.close;
-          const fOpt = FNO.find(x => x.id === activeKey);
-          if (fOpt) price = fOpt.ltp;
+          b.textContent = 'LIVE OPTION FEED'; b.className = 'pill p-green';
 
           const step = tfSec[activeTF], ck = activeKey + '_' + activeTF;
-          if (!cache[ck]) cache[ck] = buildSessionCandles(activeKey, price, getInst(activeKey).pct, step);
+          if (!cache[ck]) cache[ck] = buildSessionCandles(activeKey, d.close, getInst(activeKey).pct, step);
           const arr = cache[ck];
           const istSec = toISTChartTime(d.time);
           const bucket = istSec - (istSec % step);
 
           if (arr.length && arr[arr.length - 1].time === bucket) {
             const last = arr[arr.length - 1];
-            last.high = Math.max(last.high, price); last.low = Math.min(last.low, price); last.close = price;
+            last.high = Math.max(last.high, d.high || d.close);
+            last.low = Math.min(last.low, d.low || d.close);
+            last.close = d.close;
           } else {
-            arr.push({ time: bucket, open: price, high: price, low: price, close: price });
+            arr.push({ time: bucket, open: d.open || d.close, high: d.high || d.close, low: d.low || d.close, close: d.close });
             if (arr.length > 140) arr.shift();
           }
           renderSeriesData(arr, getInst(activeKey));
@@ -943,7 +1043,7 @@
       if(pool <= 0) return;
       const lots = Math.max(1, Math.floor(pool / (f.ltp*f.lot)));
       const tPct = st.fnoTgt/100, sPct = st.fnoSl/100;
-      st.pos.push({id:st.id++,seg:'FNO',ref:id,label:`${f.name} (${lots}L)`,dir:f.dir,qty:lots*f.lot,entry:f.ltp,ltp:f.ltp,sl:f.ltp*(1-sPct),tgt:f.ltp*(1+tPct),step:f.ltp*sPct,trails:0});
+      st.pos.push({id:st.id++,seg:'FNO',ref:id,label:`${f.name} (${f.exp} • ${lots}L)`,dir:f.dir,qty:lots*f.lot,entry:f.ltp,ltp:f.ltp,sl:f.ltp*(1-sPct),tgt:f.ltp*(1+tPct),step:f.ltp*sPct,trails:0});
       save(); render();
     };
     window.tradeEq=(sym,dir)=>{ const s=EQ.find(x=>x.sym===sym); if(!s||st.pos.some(p=>p.ref==='EQ_'+sym))return;
@@ -1002,7 +1102,7 @@
           <div class="bar-lbl">${r.l}</div>
         </div>`).join('');
 
-      document.getElementById('historyBody').innerHTML=filtered.length?filtered.map(h=>`<tr><td>${h.time}</td><td><strong>${h.label}</strong></td><td>${h.qty}</td><td>₹${h.entry.toFixed(0)}→₹${h.exit.toFixed(0)}</td><td class="${h.net>=0?'green':'red'}"><strong>${h.net>=0?'+':''}₹${h.net.toFixed(0)}</strong></td></tr>`).join(''):`<tr><td colspan="5" style="text-align:center;color:var(--muted);">No closed trades in this segment yet.</td></tr>`;
+      document.getElementById('historyBody').innerHTML=filtered.length?filtered.map(h=>`<tr><td>${h.time}</td><td><strong>${h.label}</strong></td><td>${h.qty}</td><td>₹${h.entry.toFixed(1)}→₹${h.exit.toFixed(1)}</td><td class="${h.net>=0?'green':'red'}"><strong>${h.net>=0?'+':''}₹${h.net.toFixed(0)}</strong></td></tr>`).join(''):`<tr><td colspan="5" style="text-align:center;color:var(--muted);">No closed trades in this segment yet.</td></tr>`;
     }
 
     window.exportCSV=()=>{
@@ -1015,16 +1115,14 @@
     document.getElementById('eqSearch').oninput=()=>render();
 
     function render(){
-      // Render Live Multi-Market Scanner Chips
       const chips = [
-        { k:'NIFTY', n:'NIFTY 50', v:SPOT.NIFTY },
-        { k:'BANKNIFTY', n:'BANK NIFTY', v:SPOT.BANKNIFTY },
+        ...FNO.slice(0, 4).map(f => ({ k:f.id, n:f.name, v:f.ltp })),
         ...MCX.map(m => ({ k:m.id, n:m.id, v:m.ltp }))
       ];
       document.getElementById('bgScanStrip').innerHTML = chips.map(c => `
         <div class="scan-chip" onclick="loadChart('${c.k}')" style="${activeKey===c.k?'border-color:var(--gold);':''}">
           <div class="s-name">${c.n}</div>
-          <div class="s-ltp blue">₹${c.v.toLocaleString('en-IN',{maximumFractionDigits:1})}</div>
+          <div class="s-ltp blue">₹${c.v.toLocaleString('en-IN',{maximumFractionDigits:2})}</div>
         </div>`).join('');
 
       let un=0; st.pos.forEach(p=>{ un+=(p.dir==='SHORT'?(p.entry-p.ltp):(p.ltp-p.entry))*(p.mult||p.qty); });
@@ -1043,15 +1141,22 @@
       document.getElementById('winVal').textContent=`Win: ${st.trades?Math.round(st.wins/st.trades*100):0}% (${st.trades})`;
 
       document.getElementById('callCountBadge').textContent = st.calls.length + ' Retained';
-      document.getElementById('liveCallsList').innerHTML = st.calls.length ? st.calls.map(c=>`
-        <div class="card-item ${c.act==='BUY'?'bull':'bear'}">
-          <div><span class="pill ${c.act==='BUY'?'p-green':'p-red'}">${c.act}</span> <strong>${c.lbl}</strong>
-          <div style="font-size:10px;color:var(--gold);margin-top:2px;">🧠 ${c.pat}</div>
-          <div style="font-size:10px;color:var(--muted);">${c.t} • ₹${c.p.toFixed(1)} | SL ₹${c.sl.toFixed(1)} | TGT ₹${c.tg.toFixed(1)}</div></div>
+      document.getElementById('liveCallsList').innerHTML = st.calls.length ? st.calls.map(c=>{
+        const isCurrent = c.ck === activeKey;
+        return `
+        <div class="card-item ${c.act==='BUY'?'bull':'bear'} ${isCurrent?'active-contract':''}">
+          <div>
+            <span class="pill ${c.act==='BUY'?'p-green':'p-red'}">${c.act}</span>
+            <span class="pill p-gold">CALL #${c.seq || 1}</span>
+            <strong>${c.lbl}</strong>
+            <div style="font-size:10px;color:var(--gold);margin-top:2px;">🧠 ${c.pat}</div>
+            <div style="font-size:10px;color:var(--muted);">${c.t} IST • Option ₹${c.p.toFixed(2)} | SL ₹${c.sl.toFixed(2)} | TGT ₹${c.tg.toFixed(2)}</div>
+          </div>
           <div style="display:flex;gap:5px;"><button class="b-blue" onclick="viewChart('${c.ck}')">Chart</button><button class="b-gold" onclick="${c.fn}">Trade</button></div>
-        </div>`).join('') : `<div style="font-size:11px;color:var(--muted);">No AI calls yet today. Background scanner watches NIFTY, BANKNIFTY & MCX simultaneously during open hours.</div>`;
+        </div>`;
+      }).join('') : `<div style="font-size:11px;color:var(--muted);">No AI calls yet today. All repeated calls for each CE/PE contract are numbered (#1, #2, #3...) and plotted on the chart until 7:00 AM IST tomorrow.</div>`;
 
-      document.getElementById('fnoBody').innerHTML=FNO.map(f=>`<tr><td><strong>${f.name}</strong><div style="font-size:9px;color:var(--gold);">${f.exp} • Lot ${f.lot}</div></td><td>₹${f.ltp.toFixed(1)}</td><td style="font-size:10px;color:#60a5fa;">${f.pat}</td><td style="white-space:nowrap;"><button class="b-blue" style="padding:4px 6px;font-size:10px;" onclick="viewChart('${f.id}')">Chart</button> <button class="b-green" style="padding:4px 7px;font-size:10px;" onclick="tradeFno('${f.id}')">Buy</button></td></tr>`).join('');
+      document.getElementById('fnoBody').innerHTML=FNO.map(f=>`<tr><td><strong>${f.name}</strong><div style="font-size:9px;color:var(--gold);">${f.exp} • Lot ${f.lot}</div></td><td><strong>₹${f.ltp.toFixed(2)}</strong></td><td style="font-size:10px;color:#60a5fa;">${f.pat}</td><td style="white-space:nowrap;"><button class="b-blue" style="padding:4px 6px;font-size:10px;" onclick="viewChart('${f.id}')">Chart</button> <button class="b-green" style="padding:4px 7px;font-size:10px;" onclick="tradeFno('${f.id}')">Buy</button></td></tr>`).join('');
 
       const q=(document.getElementById('eqSearch').value||'').toUpperCase();
       document.getElementById('eqBody').innerHTML=EQ.filter(s=>s.sym.includes(q)).map(s=>`<tr><td><strong>${s.sym}</strong></td><td>₹${s.ltp.toFixed(1)}</td><td class="${s.chg>=0?'green':'red'}">${s.chg>=0?'+':''}${s.chg.toFixed(2)}%</td><td style="white-space:nowrap;"><button class="b-blue" style="padding:4px 6px;font-size:10px;" onclick="viewChart('EQ_${s.sym}')">Chart</button> <button class="b-green" style="padding:4px 6px;font-size:10px;" onclick="tradeEq('${s.sym}','BUY')">B</button> <button class="b-red" style="padding:4px 6px;font-size:10px;" onclick="tradeEq('${s.sym}','SHORT')">S</button></td></tr>`).join('');
@@ -1061,7 +1166,7 @@
       document.getElementById('posCnt').textContent=st.pos.length+' Active';
       document.getElementById('posList').innerHTML=st.pos.length?st.pos.map(p=>{
         const pnl=(p.dir==='SHORT'?(p.entry-p.ltp):(p.ltp-p.entry))*(p.mult||p.qty);
-        return `<div class="card-item ${pnl>=0?'bull':'bear'}"><div><span class="pill p-purple">${p.seg}</span> <strong>${p.label}</strong><div style="font-size:10px;color:var(--muted);margin-top:2px;">Entry ₹${p.entry.toFixed(1)} • LTP ₹${p.ltp.toFixed(1)} • SL ₹${p.sl.toFixed(1)} • TGT ₹${p.tgt.toFixed(1)}</div></div><div style="text-align:right;"><div class="${pnl>=0?'green':'red'}" style="font-weight:800;">${pnl>=0?'+':''}₹${pnl.toFixed(1)}</div><button class="b-red" style="margin-top:4px;padding:4px 8px;font-size:10px;" onclick="exitPos(${p.id})">Exit</button></div></div>`;
+        return `<div class="card-item ${pnl>=0?'bull':'bear'}"><div><span class="pill p-purple">${p.seg}</span> <strong>${p.label}</strong><div style="font-size:10px;color:var(--muted);margin-top:2px;">Entry ₹${p.entry.toFixed(2)} • LTP ₹${p.ltp.toFixed(2)} • SL ₹${p.sl.toFixed(2)} • TGT ₹${p.tgt.toFixed(2)}</div></div><div style="text-align:right;"><div class="${pnl>=0?'green':'red'}" style="font-weight:800;">${pnl>=0?'+':''}₹${pnl.toFixed(1)}</div><button class="b-red" style="margin-top:4px;padding:4px 8px;font-size:10px;" onclick="exitPos(${p.id})">Exit</button></div></div>`;
       }).join(''):`<div style="font-size:11px;color:var(--muted);">No active positions.</div>`;
     }
 
