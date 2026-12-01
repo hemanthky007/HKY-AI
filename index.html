@@ -7,10 +7,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="HKY-AI" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <meta http-equiv="Pragma" content="no-cache" />
-  <meta http-equiv="Expires" content="0" />
   <link rel="manifest" href="./manifest.json" />
-  <title>HKY-AI Prestige — Institutional AI Terminal</title>
+  <title>HKY-AI Prestige — IST Live & Study Terminal</title>
   <script src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
   <style>
     :root{--bg:#060a12;--card:#0f172a;--card2:#16223d;--border:#233252;--gold:#f5b942;--green:#10b981;--red:#ef4444;--blue:#3b82f6;--purple:#a855f7;--text:#f8fafc;--muted:#94a3b8;}
@@ -80,7 +78,7 @@
       <div class="dot" id="liveDot"></div>
       <h1>HKY-AI PRESTIGE</h1>
       <span id="feedBadge" class="pill p-gold">SYNCING...</span>
-      <span id="guardBadge" class="pill p-purple">AUTO-SYNC ON</span>
+      <span id="istClockBadge" class="pill p-blue">IST</span>
     </div>
     <div style="display:flex;gap:5px;">
       <button class="b-dark" onclick="checkForAutoUpdate(true)" title="Sync Now">↻</button>
@@ -130,7 +128,7 @@
 
     <div class="panel">
       <div class="panel-title">
-        <span>Chart + AI Buy/Sell Markers</span>
+        <span>Chart (IST Timezone + AI Markers)</span>
         <select id="chartSelector" style="width:auto;padding:4px 8px;font-size:11px;"></select>
       </div>
       <div class="tabs" id="tfTabs">
@@ -148,6 +146,7 @@
         <span class="red">SL: <strong id="zSl">—</strong></span>
       </div>
       <div id="chart"></div>
+      <div style="font-size:10px;color:var(--muted);margin-top:5px;" id="marketStateNote">Checking Indian market session (IST)...</div>
     </div>
 
     <div class="panel">
@@ -181,7 +180,7 @@
     <div class="panel" style="border-color:rgba(245,185,66,.45);">
       <div class="panel-title">
         <span>🪙 MCX Commodities Terminal</span>
-        <span class="pill p-gold">Auto-Exit 11:15 PM IST</span>
+        <span class="pill p-gold">9:00 AM – 11:55 PM IST</span>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;background:#090e1a;padding:8px;border-radius:8px;">
         <label style="font-size:11px;font-weight:700;display:flex;align-items:center;gap:6px;">
@@ -297,13 +296,15 @@
 
   <script>
     const KEY = 'hky_ai_v7_master';
+    const IST_OFFSET_SEC = 19800; // +5 hours 30 minutes so Lightweight Charts displays exact IST
 
-    // Register Network-First Service Worker
+    // Shift UTC Unix seconds to IST so chart axis & crosshair always match IST
+    const toISTChartTime = (utcSec) => utcSec + IST_OFFSET_SEC;
+
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').then(reg => reg.update()).catch(() => {});
     }
 
-    // Zero-Touch GitHub Auto-Update Watcher (Detects ANY change in index.html automatically)
     async function checkForAutoUpdate(manual = false) {
       try {
         const lastReload = Number(sessionStorage.getItem('hky_last_reload') || 0);
@@ -351,6 +352,13 @@
       const now = new Date();
       return new Date(now.getTime() + (now.getTimezoneOffset() + 330) * 60000);
     }
+    function updateISTClock(){
+      const ist = getISTDate();
+      document.getElementById('istClockBadge').textContent = ist.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:true}) + ' IST';
+    }
+    setInterval(updateISTClock, 5000);
+    updateISTClock();
+
     function getNext7AMTimestamp(){
       const ist = getISTDate();
       const target = new Date(ist);
@@ -416,7 +424,7 @@
       wins: Number(sv.wins) || 0,
       trades: Number(sv.trades) || 0,
       nseExit: sv.nseExit || '15:15',
-      mcxExit: sv.mcxExit || '23:15',
+      mcxExit: sv.mcxExit || '23:40',
       pos: sv.pos || [],
       hist: sv.hist || [],
       calls: (sv.calls || []).filter(c => c.expiresAt > Date.now()),
@@ -468,7 +476,7 @@
       st.mcxTgt = Math.max(0.2, Number(document.getElementById('mcxTgtIn').value) || 2.2);
       st.mcxSl = Math.max(0.2, Number(document.getElementById('mcxSlIn').value) || 1.2);
       st.nseExit = document.getElementById('nseExitIn').value || '15:15';
-      st.mcxExit = document.getElementById('mcxExitIn').value || '23:15';
+      st.mcxExit = document.getElementById('mcxExitIn').value || '23:40';
 
       const sum = st.fnoP + st.eqP + st.mcxP;
       const b = document.getElementById('allocSumBadge');
@@ -523,11 +531,23 @@
       const f=FNO.find(x=>x.id===k)||FNO[0]; return {k:f.id,ltp:f.ltp,pct:.08};
     }
 
-    function buildSessionCandles(basePrice, pct, step){
+    // Anchors fallback candles to the last real market close (3:30 PM NSE or 11:55 PM MCX) in IST
+    function buildSessionCandles(k, basePrice, pct, step){
       const arr = [];
       let p = basePrice * (1 - pct * 0.6);
-      let t = Math.floor(Date.now() / 1000) - step * 60;
-      t = t - (t % step);
+      const ist = getISTDate();
+      const closeAnchor = new Date(ist);
+      if(MCX.some(x=>x.id===k)){
+        closeAnchor.setHours(23, 55, 0, 0);
+        if(ist.getHours() < 9) closeAnchor.setDate(closeAnchor.getDate() - 1);
+      } else {
+        closeAnchor.setHours(15, 30, 0, 0);
+        if(ist.getHours() < 9 || (ist.getHours() === 9 && ist.getMinutes() < 15)) closeAnchor.setDate(closeAnchor.getDate() - 1);
+      }
+      let endSec = toISTChartTime(Math.floor(closeAnchor.getTime() / 1000) - 19800);
+      endSec = endSec - (endSec % step);
+      let t = endSec - step * 59;
+
       for(let i = 0; i < 60; i++){
         const drift = (basePrice - p) / (60 - i);
         const o = p;
@@ -602,15 +622,17 @@
       activeKey = k;
       document.getElementById('chartSelector').value = k;
       const inst = getInst(k), step = tfSec[activeTF], ck = k + '_' + activeTF;
-      if(!cache[ck]) cache[ck] = buildSessionCandles(inst.ltp, inst.pct, step);
+      if(!cache[ck]) cache[ck] = buildSessionCandles(k, inst.ltp, inst.pct, step);
       renderSeriesData(cache[ck], inst);
 
       try {
         const httpBase = st.wsUrl.replace('wss://','https://').replace('ws://','http://').replace('/ws/live','');
         const res = await fetch(`${httpBase}/history?symbol=${encodeURIComponent(backendSymFor(k))}&interval=${activeTF}`);
         const json = await res.json();
+        if(json.status) document.getElementById('marketStateNote').textContent = `${json.status} • Chart times shown in IST`;
         if(json.candles && json.candles.length > 5 && activeKey === k){
-          cache[ck] = json.candles;
+          // Convert every historical candle timestamp to IST (+19800s)
+          cache[ck] = json.candles.map(c => ({...c, time: toISTChartTime(c.time)}));
           renderSeriesData(cache[ck], inst);
         }
       } catch(e) {}
@@ -628,14 +650,14 @@
       const [nh, nm] = st.nseExit.split(':').map(Number);
       const [mh, mm] = st.mcxExit.split(':').map(Number);
       const nseExitMin = (nh||15)*60 + (nm||15);
-      const mcxExitMin = (mh||23)*60 + (mm||15);
+      const mcxExitMin = (mh||23)*60 + (mm||40);
 
       [...st.pos].forEach(p => {
         if((p.seg === 'FNO' || p.seg === 'EQ') && curMin >= nseExitMin && curMin <= 15*60+30){
           exitPos(p.id, 'PRE-CLOSE 3:15PM');
         }
-        if(p.seg === 'MCX' && curMin >= mcxExitMin && curMin <= 23*60+30){
-          exitPos(p.id, 'PRE-CLOSE 11:15PM');
+        if(p.seg === 'MCX' && curMin >= mcxExitMin && curMin <= 23*60+55){
+          exitPos(p.id, 'PRE-CLOSE 11:40PM');
         }
       });
     }
@@ -647,13 +669,25 @@
       ws.onopen = () => {
         document.getElementById('liveDot').classList.add('live');
         const b = document.getElementById('feedBadge');
-        b.textContent = 'LIVE MARKET DATA'; b.className = 'pill p-green';
-        document.getElementById('wsMsg').textContent = 'Connected to Render Live Feed!';
+        b.textContent = 'LIVE IST FEED'; b.className = 'pill p-green';
+        document.getElementById('wsMsg').textContent = 'Connected to Render IST Feed!';
         ws.send(JSON.stringify({symbol: backendSymFor(activeKey)}));
       };
       ws.onmessage = (evt) => {
         const d = JSON.parse(evt.data);
+
+        // Freeze chart cleanly when Indian market (NSE or MCX) is closed
+        if(d.market_closed){
+          const b = document.getElementById('feedBadge');
+          b.textContent = 'MARKET CLOSED'; b.className = 'pill p-blue';
+          document.getElementById('marketStateNote').textContent = `${d.status} • Chart frozen at close (IST)`;
+          return;
+        }
+
         if(!d.close) return;
+        const b = document.getElementById('feedBadge');
+        b.textContent = 'LIVE IST FEED'; b.className = 'pill p-green';
+
         let price = d.close;
         const fOpt = FNO.find(x=>x.id===activeKey);
         if(fOpt){
@@ -669,8 +703,11 @@
         }
 
         const step = tfSec[activeTF], ck = activeKey + '_' + activeTF;
-        if(!cache[ck]) cache[ck] = buildSessionCandles(price, getInst(activeKey).pct, step);
-        const arr = cache[ck], bucket = d.time - (d.time % step);
+        if(!cache[ck]) cache[ck] = buildSessionCandles(activeKey, price, getInst(activeKey).pct, step);
+        const arr = cache[ck];
+        const istSec = toISTChartTime(d.time);
+        const bucket = istSec - (istSec % step);
+
         if(arr.length && arr[arr.length-1].time === bucket){
           const last = arr[arr.length-1];
           last.high = Math.max(last.high, price); last.low = Math.min(last.low, price); last.close = price;
@@ -712,7 +749,7 @@
             applyChartMarkers();
 
             const ist = getISTDate(), curM = ist.getHours()*60 + ist.getMinutes();
-            if(instObj.tick && document.getElementById('swMcx').checked && curM >= 15*60+30 && curM < 23*60+10 && !st.pos.some(p=>p.seg==='MCX')) tradeMcx(instObj.id, act);
+            if(instObj.tick && document.getElementById('swMcx').checked && curM >= 15*60+30 && curM < 23*60+35 && !st.pos.some(p=>p.seg==='MCX')) tradeMcx(instObj.id, act);
             if(instObj.lot && document.getElementById('swFno').checked && curM >= 9*60+15 && curM < 15*60+10 && !st.pos.some(p=>p.seg==='FNO')) tradeFno(instObj.id);
             if(instObj.sym && document.getElementById('swEq').checked && curM >= 9*60+15 && curM < 15*60+10 && !st.pos.some(p=>p.seg==='EQ')) tradeEq(instObj.sym, act);
           }
