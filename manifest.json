@@ -1,0 +1,10 @@
+{
+  "name": "HKY-AI Prestige Terminal",
+  "short_name": "HKY-AI",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#060a12",
+  "theme_color": "#060a12",
+  "orientation": "portrait"
+}
