@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="HKY-AI" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <link rel="manifest" href="./manifest.json" />
-  <title>HKY-AI Prestige — Groww-Style IST Terminal</title>
+  <title>HKY-AI Prestige — Multi-Market AI Scanner</title>
   <script src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
   <style>
     :root{--bg:#060a12;--card:#0f172a;--card2:#16223d;--border:#233252;--gold:#f5b942;--green:#10b981;--red:#ef4444;--blue:#3b82f6;--purple:#a855f7;--text:#f8fafc;--muted:#94a3b8;}
@@ -44,11 +44,15 @@
     .switch-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;}
     .sw-card{background:#090e1a;border:1px solid var(--border);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:4px;font-size:10px;}
     .sw-card label{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:11px;}
+    .scan-strip{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px;scrollbar-width:none;}
+    .scan-chip{background:#090e1a;border:1px solid var(--border);border-radius:9px;padding:6px 9px;min-width:98px;flex-shrink:0;cursor:pointer;}
+    .scan-chip .s-name{font-size:9px;color:var(--muted);font-weight:700;}
+    .scan-chip .s-ltp{font-size:12px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums;}
     .tabs{display:flex;gap:5px;margin-bottom:8px;flex-wrap:wrap;}
     .tab-btn{background:#090e1a;border:1px solid var(--border);color:var(--muted);padding:5px 10px;border-radius:7px;font-size:11px;font-weight:700;}
     .tab-btn.active{background:var(--gold);color:#060a12;border-color:var(--gold);}
-    #chart{width:100%;height:290px;}
-    .ohlc-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;font-size:11px;margin-bottom:6px;background:#070c18;padding:7px 9px;border-radius:8px;border:1px solid rgba(59,130,246,.35);font-variant-numeric:tabular-nums;}
+    #chart{width:100%;height:285px;}
+    .ohlc-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;font-size:11px;margin-bottom:6px;background:#070c18;padding:7px 9px;border-radius:8px;border:1px solid rgba(59,130,246,.45);font-variant-numeric:tabular-nums;}
     .ohlc-vals{display:flex;gap:8px;flex-wrap:wrap;font-weight:700;}
     .ohlc-vals span b{color:var(--muted);font-weight:600;margin-right:2px;}
     .zone-bar{display:flex;gap:8px;flex-wrap:wrap;font-size:10px;margin-bottom:6px;background:#090e1a;padding:6px 8px;border-radius:8px;border:1px solid var(--border);}
@@ -81,6 +85,7 @@
       <div class="dot" id="liveDot"></div>
       <h1>HKY-AI PRESTIGE</h1>
       <span id="feedBadge" class="pill p-gold">SYNCING...</span>
+      <span id="scanBadge" class="pill p-purple">MULTI-SCAN</span>
       <span id="istClockBadge" class="pill p-blue">IST</span>
     </div>
     <div style="display:flex;gap:5px;">
@@ -105,6 +110,9 @@
         <span style="color:var(--muted);" id="homeMcxSub">Pool: ₹25,000</span>
       </div>
     </div>
+
+    <!-- Simultaneous Background Scanner Strip -->
+    <div class="scan-strip" id="bgScanStrip"></div>
 
     <div class="kpi-grid">
       <div class="kpi" onclick="go('ai',document.querySelectorAll('.nav-btn')[4])">
@@ -162,12 +170,12 @@
         <span class="red">SL: <strong id="zSl">—</strong></span>
       </div>
       <div id="chart"></div>
-      <div style="font-size:10px;color:var(--muted);margin-top:5px;" id="marketStateNote">NSE: 09:15–15:30 IST • MCX: 09:00–23:55 IST (Tap & drag candles for OHLC)</div>
+      <div style="font-size:10px;color:var(--muted);margin-top:5px;" id="marketStateNote">Background AI scanning NIFTY, BANKNIFTY & MCX simultaneously</div>
     </div>
 
     <div class="panel">
       <div class="panel-title">
-        <span>🧠 AI Calls Log (Kept Until 7:00 AM IST)</span>
+        <span>🧠 AI Calls Log (All Markets • Kept Until 7:00 AM IST)</span>
         <span class="pill p-blue" id="callCountBadge">0 Retained</span>
       </div>
       <div id="liveCallsList"></div>
@@ -216,7 +224,7 @@
   <!-- 4. POSITIONS & P&L -->
   <div id="scr-pos" class="screen">
     <div class="panel">
-      <div class="panel-title"><span>Live Positions (Pre-Close Protected)</span><span id="posCnt" class="pill p-blue">0 Active</span></div>
+      <div class="panel-title"><span>Live Positions (Multi-Market Synced)</span><span id="posCnt" class="pill p-blue">0 Active</span></div>
       <div id="posList"></div>
     </div>
 
@@ -285,7 +293,7 @@
       <div class="ctrl-grid">
         <div class="field"><label>NSE Auto-Exit Time (IST)</label><input type="text" id="nseExitIn" /></div>
         <div class="field"><label>MCX Auto-Exit Time (IST)</label><input type="text" id="mcxExitIn" /></div>
-        <div class="field"><label>GitHub Auto-Sync Status</label><input type="text" id="syncStatusBox" value="Active (Auto-Checks on Open)" disabled /></div>
+        <div class="field"><label>Background Scanner</label><input type="text" value="NIFTY + BANKNIFTY + MCX" disabled /></div>
       </div>
       <div style="display:flex;gap:8px;margin-top:10px;">
         <button id="resetBtn" class="b-red">Reset Paper Account</button>
@@ -312,7 +320,7 @@
 
   <script>
     const KEY = 'hky_ai_v7_master';
-    const IST_OFFSET_SEC = 19800; // +5 hours 30 minutes (IST)
+    const IST_OFFSET_SEC = 19800;
     const toISTChartTime = (utcSec) => utcSec + IST_OFFSET_SEC;
 
     function formatISTFromChartTime(chartSec) {
@@ -356,8 +364,6 @@
           setTimeout(() => {
             window.location.replace(window.location.pathname + '?upd=' + Date.now());
           }, 600);
-        } else if (manual) {
-          document.getElementById('syncStatusBox').value = 'Up to Date (' + new Date().toLocaleTimeString() + ')';
         }
       } catch (e) {}
     }
@@ -386,6 +392,8 @@
       return Date.now() + (target.getTime() - ist.getTime());
     }
 
+    const SPOT = { NIFTY: 25950, BANKNIFTY: 64350 };
+
     const FNO = [
       { id:'N_CE', bs:'NIFTY', name:'NIFTY 25900 CE', exp:'08 DEC 26', lot:65, ltp:148, baseSpot:25900, dir:'CE', pat:'W-Bottom Breakout' },
       { id:'N_PE', bs:'NIFTY', name:'NIFTY 25900 PE', exp:'08 DEC 26', lot:65, ltp:136, baseSpot:25900, dir:'PE', pat:'Supply Rejection' },
@@ -409,7 +417,6 @@
       { id:'NATGASMINI', bs:'NATGASMINI', name:'NAT GAS MINI FUT', exp:'28 DEC 26', lot:250, margin:15000, ltp:327.4, tick:250, pat:'Volume Surge + EMA' }
     ];
 
-    // Chart Setup with IST Localization & Groww-Style OHLC Crosshair Listener
     const chartEl = document.getElementById('chart');
     const chart = LightweightCharts.createChart(chartEl, {
       layout:{background:{color:'#0f172a'},textColor:'#94a3b8'},
@@ -452,15 +459,14 @@
       chgEl.textContent = `${diff >= 0 ? '+' : ''}${diff.toFixed(2)} (${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%)`;
     }
 
-    // Groww-Style Tap & Drag Candle OHLC Inspector
     chart.subscribeCrosshairMove((param) => {
       const ck = activeKey + '_' + activeTF;
       const arr = cache[ck] || [];
-      if (!param || !param.time || !param.seriesData) {
+      if (!param || !param.time) {
         if (arr.length) updateOhlcDisplay(arr[arr.length - 1]);
         return;
       }
-      const bar = param.seriesData.get(cSeries);
+      const bar = (param.seriesData && param.seriesData.get(cSeries)) || arr.find(c => c.time === param.time);
       if (bar && bar.open !== undefined) {
         updateOhlcDisplay(bar);
       } else if (arr.length) {
@@ -514,7 +520,7 @@
 
     const save = () => {
       try {
-        localStorage.setItem(KEY, JSON.stringify({...st, hist: st.hist.slice(0,120), calls: st.calls.slice(0,30)}));
+        localStorage.setItem(KEY, JSON.stringify({...st, hist: st.hist.slice(0,120), calls: st.calls.slice(0,40)}));
       } catch(e) {}
     };
 
@@ -587,14 +593,13 @@
     }
 
     function getInst(k){
-      if(k==='NIFTY') return {k,ltp:25950,pct:.008};
-      if(k==='BANKNIFTY') return {k,ltp:64350,pct:.008};
+      if(k==='NIFTY') return {k,ltp:SPOT.NIFTY,pct:.008};
+      if(k==='BANKNIFTY') return {k,ltp:SPOT.BANKNIFTY,pct:.008};
       if(k.startsWith('EQ_')){ const s=EQ.find(x=>x.sym===k.slice(3)); return {k,ltp:s.ltp,pct:.015}; }
       const m=MCX.find(x=>x.id===k); if(m) return {k,ltp:m.ltp,pct:.018};
       const f=FNO.find(x=>x.id===k)||FNO[0]; return {k:f.id,ltp:f.ltp,pct:.08};
     }
 
-    // Strictly anchors fallback candles to real IST market hours (09:15-15:30 NSE, 09:00-23:55 MCX)
     function buildSessionCandles(k, basePrice, pct, step){
       const arr = [];
       let p = basePrice * (1 - pct * 0.4);
@@ -611,12 +616,10 @@
       }
       while (closeAnchor.getDay() === 0 || closeAnchor.getDay() === 6) closeAnchor.setDate(closeAnchor.getDate() - 1);
 
-      // Construct timestamps directly in IST-shifted epoch seconds
       const y = closeAnchor.getFullYear(), mo = closeAnchor.getMonth(), da = closeAnchor.getDate();
       const endChartSec = Math.floor(Date.UTC(y, mo, da, closeAnchor.getHours(), closeAnchor.getMinutes(), 0) / 1000);
-      const openHour = MCX.some(x=>x.id===k) ? 9 : 9;
       const openMin = MCX.some(x=>x.id===k) ? 0 : 15;
-      const openChartSec = Math.floor(Date.UTC(y, mo, da, openHour, openMin, 0) / 1000);
+      const openChartSec = Math.floor(Date.UTC(y, mo, da, 9, openMin, 0) / 1000);
 
       const count = Math.min(75, Math.floor((endChartSec - openChartSec) / step));
       let t = endChartSec - step * (count - 1);
@@ -638,7 +641,8 @@
       const arr = cache[ck] || [];
       if(!arr.length) return;
       const step = tfSec[activeTF];
-      const relevantCalls = st.calls.filter(c => c.ck === activeKey);
+      const bSym = backendSymFor(activeKey);
+      const relevantCalls = st.calls.filter(c => c.ck === activeKey || c.bs === bSym);
       const markersMap = new Map();
 
       relevantCalls.forEach(c => {
@@ -704,7 +708,7 @@
         const httpBase = st.wsUrl.replace('wss://','https://').replace('ws://','http://').replace('/ws/live','');
         const res = await fetch(`${httpBase}/history?symbol=${encodeURIComponent(backendSymFor(k))}&interval=${activeTF}`);
         const json = await res.json();
-        if(json.status) document.getElementById('marketStateNote').textContent = `${json.status} • Tap & drag any candle for OHLC`;
+        if(json.status) document.getElementById('marketStateNote').textContent = `${json.status} • Background AI scanning all markets`;
         if(json.candles && json.candles.length > 5 && activeKey === k){
           cache[ck] = json.candles.map(c => ({...c, time: toISTChartTime(c.time)}));
           renderSeriesData(cache[ck], inst);
@@ -736,6 +740,116 @@
       });
     }
 
+    // Apply live scanned prices across NIFTY, BANKNIFTY, Equity & MCX simultaneously
+    function syncAllMarketPrices(prices) {
+      if (!prices) return;
+      if (prices.NIFTY) SPOT.NIFTY = prices.NIFTY;
+      if (prices.BANKNIFTY) SPOT.BANKNIFTY = prices.BANKNIFTY;
+
+      // Update F&O option premiums dynamically from live NIFTY / BANKNIFTY spots
+      FNO.forEach(f => {
+        const spot = prices[f.bs];
+        if (spot) {
+          const intrinsic = f.dir === 'CE' ? Math.max(0, spot - f.baseSpot) : Math.max(0, f.baseSpot - spot);
+          f.ltp = +(intrinsic + (f.bs === 'BANKNIFTY' ? 320 : 125)).toFixed(2);
+        }
+      });
+
+      // Update Equities
+      Object.keys(prices).forEach(k => {
+        if (k.startsWith('EQ_')) {
+          const sym = k.slice(3);
+          const s = EQ.find(x => x.sym === sym);
+          if (s) { s.ltp = prices[k]; s.chg = ((s.ltp - s.open) / s.open) * 100; }
+        }
+        const m = MCX.find(x => x.id === k);
+        if (m) m.ltp = prices[k];
+      });
+
+      // Update ALL open positions simultaneously regardless of active chart
+      [...st.pos].forEach(p => {
+        if (p.seg === 'FNO') {
+          const f = FNO.find(x => x.id === p.ref);
+          if (f) p.ltp = f.ltp;
+        } else if (p.seg === 'EQ') {
+          const s = EQ.find(x => 'EQ_' + x.sym === p.ref);
+          if (s) p.ltp = s.ltp;
+        } else if (p.seg === 'MCX') {
+          const m = MCX.find(x => x.id === p.ref);
+          if (m) p.ltp = m.ltp;
+        }
+
+        const sh = p.dir === 'SHORT';
+        if ((!sh && p.ltp >= p.tgt) || (sh && p.ltp <= p.tgt)) {
+          p.trails++;
+          p.sl = sh ? p.tgt + p.step * 0.35 : p.tgt - p.step * 0.35;
+          p.tgt = sh ? p.ltp - p.step : p.ltp + p.step;
+        } else if ((!sh && p.ltp <= p.sl) || (sh && p.ltp >= p.sl)) {
+          exitPos(p.id, p.trails ? 'TRAIL LOCK' : 'SL HIT');
+        }
+      });
+    }
+
+    // Handle concurrent background AI signals across NIFTY, BANKNIFTY, and MCX
+    function handleBackgroundSignals(signals) {
+      if (!signals || !signals.length) return;
+      const ist = getISTDate(), curM = ist.getHours() * 60 + ist.getMinutes();
+
+      signals.forEach(sig => {
+        const sym = sig.symbol;
+        const istCandleSec = toISTChartTime(sig.time);
+        if (st.calls.some(c => c.bs === sym && c.candleTime === istCandleSec)) return;
+
+        let ck = sym, lbl = sym, fn = '', price = sig.price, seg = 'EQ';
+        if (sym === 'NIFTY' || sym === 'BANKNIFTY') {
+          seg = 'FNO';
+          const opt = FNO.find(f => f.bs === sym && f.dir === (sig.action === 'BUY' ? 'CE' : 'PE')) || FNO.find(f => f.bs === sym);
+          ck = opt.id;
+          lbl = `${opt.name} (${opt.exp})`;
+          price = opt.ltp;
+          fn = `tradeFno('${opt.id}')`;
+        } else if (MCX.some(m => m.id === sym)) {
+          seg = 'MCX';
+          const m = MCX.find(x => x.id === sym);
+          ck = m.id;
+          lbl = `${m.name} (${m.exp})`;
+          price = m.ltp;
+          fn = `tradeMcx('${m.id}','${sig.action}')`;
+        } else if (sym.startsWith('EQ_')) {
+          const clean = sym.slice(3);
+          ck = sym;
+          lbl = `NSE: ${clean}`;
+          fn = `tradeEq('${clean}','${sig.action}')`;
+        }
+
+        const tPct = (seg === 'MCX' ? st.mcxTgt : seg === 'FNO' ? st.fnoTgt : st.eqTgt) / 100;
+        const sPct = (seg === 'MCX' ? st.mcxSl : seg === 'FNO' ? st.fnoSl : st.eqSl) / 100;
+        const act = seg === 'FNO' ? 'BUY' : sig.action;
+        const tStr = ist.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+        st.calls.unshift({
+          bs: sym, candleTime: istCandleSec, expiresAt: getNext7AMTimestamp(),
+          t: tStr, lbl, act, pat: sig.pattern, p: price,
+          sl: act === 'BUY' ? price * (1 - sPct) : price * (1 + sPct),
+          tg: act === 'BUY' ? price * (1 + tPct) : price * (1 - tPct),
+          ck, fn
+        });
+
+        // Auto-execute concurrently if the segment switch is enabled and within safe hours
+        if (seg === 'FNO' && document.getElementById('swFno').checked && curM >= 9 * 60 + 15 && curM < 15 * 60 + 10) {
+          if (!st.pos.some(p => p.ref === ck)) tradeFno(ck);
+        } else if (seg === 'MCX' && document.getElementById('swMcx').checked && curM >= 9 * 60 && curM < 23 * 60 + 35) {
+          if (!document.getElementById('mcxAfter330').checked || curM >= 15 * 60 + 30) {
+            if (!st.pos.some(p => p.ref === ck)) tradeMcx(ck, sig.action);
+          }
+        } else if (seg === 'EQ' && document.getElementById('swEq').checked && curM >= 9 * 60 + 15 && curM < 15 * 60 + 10) {
+          if (!st.pos.some(p => p.ref === ck)) tradeEq(sym.slice(3), sig.action);
+        }
+      });
+
+      applyChartMarkers();
+    }
+
     window.connectWS = function(){
       st.wsUrl = document.getElementById('wsUrl').value.trim(); save();
       if(ws) try{ws.close();}catch(e){}
@@ -744,89 +858,50 @@
         document.getElementById('liveDot').classList.add('live');
         const b = document.getElementById('feedBadge');
         b.textContent = 'LIVE IST FEED'; b.className = 'pill p-green';
-        document.getElementById('wsMsg').textContent = 'Connected to Render IST Feed!';
+        document.getElementById('wsMsg').textContent = 'Connected! Background scanner active.';
         ws.send(JSON.stringify({symbol: backendSymFor(activeKey)}));
       };
       ws.onmessage = (evt) => {
         const d = JSON.parse(evt.data);
-        if(d.market_closed){
+
+        if (d.type === 'market_closed' || d.market_closed) {
           const b = document.getElementById('feedBadge');
           b.textContent = 'MARKET CLOSED'; b.className = 'pill p-blue';
-          document.getElementById('marketStateNote').textContent = `${d.status} • Tap & drag candles to inspect OHLC`;
+          document.getElementById('marketStateNote').textContent = `${d.status} • Background scanner armed for open sessions`;
           return;
         }
-        if(!d.close) return;
 
-        const b = document.getElementById('feedBadge');
-        b.textContent = 'LIVE IST FEED'; b.className = 'pill p-green';
-
-        let price = d.close;
-        const fOpt = FNO.find(x=>x.id===activeKey);
-        if(fOpt){
-          const diff = (price - fOpt.baseSpot) * (fOpt.dir==='CE' ? 0.52 : -0.52);
-          price = Math.max(5, +(fOpt.ltp + diff * 0.05).toFixed(2));
-          fOpt.ltp = price;
-        } else if(activeKey.startsWith('EQ_')){
-          const s = EQ.find(x=>x.sym===activeKey.slice(3));
-          if(s){ s.ltp = price; s.chg = ((s.ltp - s.open)/s.open)*100; }
-        } else {
-          const m = MCX.find(x=>x.id===activeKey);
-          if(m) m.ltp = price;
+        if (d.type === 'scan') {
+          syncAllMarketPrices(d.prices);
+          handleBackgroundSignals(d.signals);
+          save(); render();
+          return;
         }
 
-        const step = tfSec[activeTF], ck = activeKey + '_' + activeTF;
-        if(!cache[ck]) cache[ck] = buildSessionCandles(activeKey, price, getInst(activeKey).pct, step);
-        const arr = cache[ck];
-        const istSec = toISTChartTime(d.time);
-        const bucket = istSec - (istSec % step);
+        if (d.close) {
+          const b = document.getElementById('feedBadge');
+          b.textContent = 'LIVE IST FEED'; b.className = 'pill p-green';
 
-        if(arr.length && arr[arr.length-1].time === bucket){
-          const last = arr[arr.length-1];
-          last.high = Math.max(last.high, price); last.low = Math.min(last.low, price); last.close = price;
-        } else {
-          arr.push({time:bucket, open:price, high:price, low:price, close:price});
-          if(arr.length > 140) arr.shift();
-        }
-        renderSeriesData(arr, getInst(activeKey));
+          let price = d.close;
+          const fOpt = FNO.find(x => x.id === activeKey);
+          if (fOpt) price = fOpt.ltp;
 
-        [...st.pos].forEach(p=>{
-          if(p.ref === activeKey) p.ltp = price;
-          const sh = p.dir === 'SHORT';
-          if((!sh && p.ltp >= p.tgt) || (sh && p.ltp <= p.tgt)){
-            p.trails++;
-            p.sl = sh ? p.tgt + p.step*0.35 : p.tgt - p.step*0.35;
-            p.tgt = sh ? p.ltp - p.step : p.ltp + p.step;
-          } else if((!sh && p.ltp <= p.sl) || (sh && p.ltp >= p.sl)){
-            exitPos(p.id, p.trails ? 'TRAIL LOCK' : 'SL HIT');
+          const step = tfSec[activeTF], ck = activeKey + '_' + activeTF;
+          if (!cache[ck]) cache[ck] = buildSessionCandles(activeKey, price, getInst(activeKey).pct, step);
+          const arr = cache[ck];
+          const istSec = toISTChartTime(d.time);
+          const bucket = istSec - (istSec % step);
+
+          if (arr.length && arr[arr.length - 1].time === bucket) {
+            const last = arr[arr.length - 1];
+            last.high = Math.max(last.high, price); last.low = Math.min(last.low, price); last.close = price;
+          } else {
+            arr.push({ time: bucket, open: price, high: price, low: price, close: price });
+            if (arr.length > 140) arr.shift();
           }
-        });
-
-        if(!st.calls.some(c => c.ck === activeKey && c.candleTime === bucket)){
-          const latest = arr[arr.length-1];
-          const act = latest.close >= latest.open ? 'BUY' : 'SHORT';
-          const instObj = MCX.find(x=>x.id===activeKey) || FNO.find(x=>x.id===activeKey) || EQ.find(x=>'EQ_'+x.sym===activeKey);
-          if(instObj){
-            const lbl = instObj.name ? `${instObj.name} (${instObj.exp})` : `NSE: ${instObj.sym}`;
-            const fn = instObj.tick ? `tradeMcx('${instObj.id}','${act}')` : instObj.lot ? `tradeFno('${instObj.id}')` : `tradeEq('${instObj.sym}','${act}')`;
-            const tStr = getISTDate().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
-            const tPct = (instObj.tick ? st.mcxTgt : instObj.lot ? st.fnoTgt : st.eqTgt) / 100;
-            const sPct = (instObj.tick ? st.mcxSl : instObj.lot ? st.fnoSl : st.eqSl) / 100;
-            st.calls.unshift({
-              candleTime: bucket, expiresAt: getNext7AMTimestamp(), t: tStr, lbl, act,
-              pat: instObj.pat || 'EMA + Demand Zone', p: price,
-              sl: act==='BUY' ? price*(1-sPct) : price*(1+sPct),
-              tg: act==='BUY' ? price*(1+tPct) : price*(1-tPct),
-              ck: activeKey, fn
-            });
-            applyChartMarkers();
-
-            const ist = getISTDate(), curM = ist.getHours()*60 + ist.getMinutes();
-            if(instObj.tick && document.getElementById('swMcx').checked && curM >= 15*60+30 && curM < 23*60+35 && !st.pos.some(p=>p.seg==='MCX')) tradeMcx(instObj.id, act);
-            if(instObj.lot && document.getElementById('swFno').checked && curM >= 9*60+15 && curM < 15*60+10 && !st.pos.some(p=>p.seg==='FNO')) tradeFno(instObj.id);
-            if(instObj.sym && document.getElementById('swEq').checked && curM >= 9*60+15 && curM < 15*60+10 && !st.pos.some(p=>p.seg==='EQ')) tradeEq(instObj.sym, act);
-          }
+          renderSeriesData(arr, getInst(activeKey));
+          save(); render();
         }
-        save(); render();
       };
       ws.onclose = () => {
         document.getElementById('liveDot').classList.remove('live');
@@ -940,6 +1015,18 @@
     document.getElementById('eqSearch').oninput=()=>render();
 
     function render(){
+      // Render Live Multi-Market Scanner Chips
+      const chips = [
+        { k:'NIFTY', n:'NIFTY 50', v:SPOT.NIFTY },
+        { k:'BANKNIFTY', n:'BANK NIFTY', v:SPOT.BANKNIFTY },
+        ...MCX.map(m => ({ k:m.id, n:m.id, v:m.ltp }))
+      ];
+      document.getElementById('bgScanStrip').innerHTML = chips.map(c => `
+        <div class="scan-chip" onclick="loadChart('${c.k}')" style="${activeKey===c.k?'border-color:var(--gold);':''}">
+          <div class="s-name">${c.n}</div>
+          <div class="s-ltp blue">₹${c.v.toLocaleString('en-IN',{maximumFractionDigits:1})}</div>
+        </div>`).join('');
+
       let un=0; st.pos.forEach(p=>{ un+=(p.dir==='SHORT'?(p.entry-p.ltp):(p.ltp-p.entry))*(p.mult||p.qty); });
       const tot=st.realized+un, bal=st.cap+tot;
 
@@ -962,7 +1049,7 @@
           <div style="font-size:10px;color:var(--gold);margin-top:2px;">🧠 ${c.pat}</div>
           <div style="font-size:10px;color:var(--muted);">${c.t} • ₹${c.p.toFixed(1)} | SL ₹${c.sl.toFixed(1)} | TGT ₹${c.tg.toFixed(1)}</div></div>
           <div style="display:flex;gap:5px;"><button class="b-blue" onclick="viewChart('${c.ck}')">Chart</button><button class="b-gold" onclick="${c.fn}">Trade</button></div>
-        </div>`).join('') : `<div style="font-size:11px;color:var(--muted);">No AI calls yet today. Calls stay saved here until 7:00 AM IST tomorrow.</div>`;
+        </div>`).join('') : `<div style="font-size:11px;color:var(--muted);">No AI calls yet today. Background scanner watches NIFTY, BANKNIFTY & MCX simultaneously during open hours.</div>`;
 
       document.getElementById('fnoBody').innerHTML=FNO.map(f=>`<tr><td><strong>${f.name}</strong><div style="font-size:9px;color:var(--gold);">${f.exp} • Lot ${f.lot}</div></td><td>₹${f.ltp.toFixed(1)}</td><td style="font-size:10px;color:#60a5fa;">${f.pat}</td><td style="white-space:nowrap;"><button class="b-blue" style="padding:4px 6px;font-size:10px;" onclick="viewChart('${f.id}')">Chart</button> <button class="b-green" style="padding:4px 7px;font-size:10px;" onclick="tradeFno('${f.id}')">Buy</button></td></tr>`).join('');
 
