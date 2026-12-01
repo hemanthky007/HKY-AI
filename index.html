@@ -3,12 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>HKY-AI Prestige v7 — Institutional AI Terminal</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="HKY-AI" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>HKY-AI Prestige — Institutional AI Terminal</title>
   <script src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
   <style>
     :root{--bg:#060a12;--card:#0f172a;--card2:#16223d;--border:#233252;--gold:#f5b942;--green:#10b981;--red:#ef4444;--blue:#3b82f6;--purple:#a855f7;--text:#f8fafc;--muted:#94a3b8;}
     *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;}
-    body{background:radial-gradient(circle at top right,#111d38,var(--bg) 55%);color:var(--text);padding:10px 10px 88px 10px;min-height:100vh;}
+    body{background:radial-gradient(circle at top right,#111d38,var(--bg) 55%);color:var(--text);padding:calc(10px + env(safe-area-inset-top)) 10px 88px 10px;min-height:100vh;}
     .header{background:linear-gradient(135deg,#131f38,#0b1222);border:1px solid rgba(245,185,66,.35);border-radius:14px;padding:10px 12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;}
     .brand{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
     .dot{width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold);}
@@ -61,27 +68,27 @@
     .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:rgba(11,17,32,.97);backdrop-filter:blur(12px);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:8px 4px calc(10px + env(safe-area-inset-bottom)) 4px;z-index:999;}
     .nav-btn{background:none;border:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;font-weight:600;padding:4px 7px;border-radius:8px;}
     .nav-btn .ico{font-size:16px;} .nav-btn.active{color:var(--gold);background:rgba(245,185,66,.1);}
+    #updBanner{display:none;background:linear-gradient(90deg,#10b981,#059669);color:#fff;text-align:center;font-size:11px;font-weight:800;padding:6px;border-radius:8px;margin-bottom:8px;}
   </style>
 </head>
 <body>
+  <div id="updBanner">⚡ New GitHub update detected — Applying automatically...</div>
 
   <!-- Header -->
   <div class="header">
     <div class="brand">
       <div class="dot" id="liveDot"></div>
-      <h1>HKY-AI PRESTIGE v7</h1>
+      <h1>HKY-AI PRESTIGE</h1>
       <span id="feedBadge" class="pill p-gold">SYNCING...</span>
-      <span id="guardBadge" class="pill p-purple">EXIT 15:15 / 23:15</span>
+      <span id="guardBadge" class="pill p-purple">AUTO-SYNC ON</span>
     </div>
     <div style="display:flex;gap:5px;">
-      <button class="b-dark" onclick="forceReload()" title="Refresh App">↻</button>
+      <button class="b-dark" onclick="checkForAutoUpdate(true)" title="Sync Now">↻</button>
       <button id="closeAllBtn" class="b-red">Exit All</button>
     </div>
   </div>
 
-  <!-- ========================================== -->
-  <!-- 1. HOME: CLICKABLE KPIs + CHART + AI CALLS -->
-  <!-- ========================================== -->
+  <!-- 1. HOME -->
   <div id="scr-home" class="screen active">
     <div class="switch-row">
       <div class="sw-card">
@@ -98,7 +105,6 @@
       </div>
     </div>
 
-    <!-- Clickable KPI Cards -->
     <div class="kpi-grid">
       <div class="kpi" onclick="go('ai',document.querySelectorAll('.nav-btn')[4])">
         <div class="lbl"><span>Paper Balance</span><span>⚙️›</span></div>
@@ -117,12 +123,11 @@
       </div>
       <div class="kpi" onclick="go('ai',document.querySelectorAll('.nav-btn')[4])">
         <div class="lbl"><span>Target / SL Setup</span><span>🧠›</span></div>
-        <div class="val gold" id="tgtSlSummary">15% / 8%</div>
+        <div class="val gold" id="tgtSlSummary">15% / 8% F&O</div>
         <div class="sub" id="patBadge">Locked on Entry + Trail</div>
       </div>
     </div>
 
-    <!-- Candlestick Chart with Buy/Sell Signal Arrows & Zones -->
     <div class="panel">
       <div class="panel-title">
         <span>Chart + AI Buy/Sell Markers</span>
@@ -145,7 +150,6 @@
       <div id="chart"></div>
     </div>
 
-    <!-- AI Calls Retained Until 7:00 AM Next Day -->
     <div class="panel">
       <div class="panel-title">
         <span>🧠 AI Calls Log (Kept Until 7:00 AM IST)</span>
@@ -155,9 +159,7 @@
     </div>
   </div>
 
-  <!-- ========================================== -->
-  <!-- 2. NSE MARKETS (F&O + TOP 25 EQUITY)       -->
-  <!-- ========================================== -->
+  <!-- 2. NSE MARKETS -->
   <div id="scr-nse" class="screen">
     <div class="tabs">
       <button class="tab-btn active" id="tFno" onclick="switchNse('FNO')">⚡ F&O (CE/PE)</button>
@@ -174,9 +176,7 @@
     </div>
   </div>
 
-  <!-- ========================================== -->
-  <!-- 3. SEPARATE MCX COMMODITIES WINDOW         -->
-  <!-- ========================================== -->
+  <!-- 3. MCX COMMODITIES -->
   <div id="scr-mcx" class="screen">
     <div class="panel" style="border-color:rgba(245,185,66,.45);">
       <div class="panel-title">
@@ -198,9 +198,7 @@
     </div>
   </div>
 
-  <!-- ========================================== -->
-  <!-- 4. POSITIONS & 1-YEAR P&L WITH VALUES      -->
-  <!-- ========================================== -->
+  <!-- 4. POSITIONS & P&L -->
   <div id="scr-pos" class="screen">
     <div class="panel">
       <div class="panel-title"><span>Live Positions (Pre-Close Protected)</span><span id="posCnt" class="pill p-blue">0 Active</span></div>
@@ -235,9 +233,7 @@
     </div>
   </div>
 
-  <!-- ========================================== -->
-  <!-- 5. AI BRAIN, CAPITAL, TARGETS & SETTINGS   -->
-  <!-- ========================================== -->
+  <!-- 5. AI BRAIN -->
   <div id="scr-ai" class="screen">
     <div class="panel">
       <div class="panel-title">
@@ -270,11 +266,11 @@
     </div>
 
     <div class="panel">
-      <div class="panel-title"><span>🛡️ Pre-Close Auto-Square-Off Protection</span></div>
+      <div class="panel-title"><span>🛡️ Pre-Close Auto-Square-Off & Auto-Update</span></div>
       <div class="ctrl-grid">
         <div class="field"><label>NSE Auto-Exit Time (IST)</label><input type="text" id="nseExitIn" /></div>
         <div class="field"><label>MCX Auto-Exit Time (IST)</label><input type="text" id="mcxExitIn" /></div>
-        <div class="field"><label>Call Retention</label><input type="text" value="Until 07:00 AM IST" disabled /></div>
+        <div class="field"><label>GitHub Auto-Sync Status</label><input type="text" id="syncStatusBox" value="Active (Auto-Checks on Open)" disabled /></div>
       </div>
       <div style="display:flex;gap:8px;margin-top:10px;">
         <button id="resetBtn" class="b-red">Reset Paper Account</button>
@@ -302,6 +298,55 @@
   <script>
     const KEY = 'hky_ai_v7_master';
 
+    // Register Network-First Service Worker
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').then(reg => reg.update()).catch(() => {});
+    }
+
+    // Zero-Touch GitHub Auto-Update Watcher (Detects ANY change in index.html automatically)
+    async function checkForAutoUpdate(manual = false) {
+      try {
+        const lastReload = Number(sessionStorage.getItem('hky_last_reload') || 0);
+        if (!manual && Date.now() - lastReload < 15000) return;
+
+        const res = await fetch(window.location.pathname + '?nocache=' + Date.now(), {
+          cache: 'no-store',
+          headers: { 'Cache-Control': 'no-cache' }
+        });
+        if (!res.ok) return;
+        const freshHtml = await res.text();
+        if (!freshHtml.includes('HKY-AI PRESTIGE') || !freshHtml.includes('</html>')) return;
+
+        const freshSig = freshHtml.length + '_' + freshHtml.slice(0, 300) + '_' + freshHtml.slice(-300);
+        const savedSig = localStorage.getItem('hky_html_sig');
+
+        if (!savedSig) {
+          localStorage.setItem('hky_html_sig', freshSig);
+          return;
+        }
+
+        if (savedSig !== freshSig) {
+          localStorage.setItem('hky_html_sig', freshSig);
+          sessionStorage.setItem('hky_last_reload', String(Date.now()));
+          document.getElementById('updBanner').style.display = 'block';
+          if ('caches' in window) {
+            const ks = await caches.keys();
+            await Promise.all(ks.map(k => caches.delete(k)));
+          }
+          setTimeout(() => {
+            window.location.replace(window.location.pathname + '?upd=' + Date.now());
+          }, 600);
+        } else if (manual) {
+          document.getElementById('syncStatusBox').value = 'Up to Date (' + new Date().toLocaleTimeString() + ')';
+        }
+      } catch (e) {}
+    }
+
+    setTimeout(() => checkForAutoUpdate(false), 1800);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') checkForAutoUpdate(false);
+    });
+
     function getISTDate(){
       const now = new Date();
       return new Date(now.getTime() + (now.getTimezoneOffset() + 330) * 60000);
@@ -313,9 +358,6 @@
       if(ist.getHours() >= 7) target.setDate(target.getDate() + 1);
       return Date.now() + (target.getTime() - ist.getTime());
     }
-    window.forceReload = () => {
-      window.location.href = window.location.pathname + '?v=' + Date.now();
-    };
 
     const FNO = [
       { id:'N_CE', bs:'NIFTY', name:'NIFTY 25900 CE', exp:'08 DEC 26', lot:65, ltp:148, baseSpot:25900, dir:'CE', pat:'W-Bottom Breakout' },
@@ -340,7 +382,6 @@
       { id:'NATGASMINI', bs:'NATGASMINI', name:'NAT GAS MINI FUT', exp:'28 DEC 26', lot:250, margin:15000, ltp:327.4, tick:250, pat:'Volume Surge + EMA' }
     ];
 
-    // Chart Setup
     const chartEl = document.getElementById('chart');
     const chart = LightweightCharts.createChart(chartEl, {
       layout:{background:{color:'#0f172a'},textColor:'#94a3b8'},
@@ -357,7 +398,6 @@
     const tfSec = {'1m':60,'2m':120,'5m':300,'15m':900,'1h':3600};
     const cache = {};
 
-    // Persistent State (Loads saved settings directly into UI inputs)
     let sv={}; try{sv=JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){}
     const st = {
       cap: Number(sv.cap) || 100000,
@@ -435,11 +475,10 @@
       b.textContent = `Total: ${sum}%`;
       b.className = sum === 100 ? 'pill p-green' : 'pill p-gold';
 
-      save();
-      render();
+      save(); render();
       if(showToast){
         const t = document.getElementById('saveToast');
-        t.textContent = '✓ Saved & Applied to Home & Auto-Trades!';
+        t.textContent = '✓ Saved & Applied!';
         setTimeout(() => { t.textContent = ''; }, 3000);
       }
     };
@@ -641,7 +680,6 @@
         }
         renderSeriesData(arr, getInst(activeKey));
 
-        // Update matching positions & trail SL/Target properly
         [...st.pos].forEach(p=>{
           if(p.ref === activeKey) p.ltp = price;
           const sh = p.dir === 'SHORT';
@@ -654,7 +692,6 @@
           }
         });
 
-        // Record AI Call (Retained Until 7:00 AM IST Next Day)
         if(!st.calls.some(c => c.ck === activeKey && c.candleTime === bucket)){
           const latest = arr[arr.length-1];
           const act = latest.close >= latest.open ? 'BUY' : 'SHORT';
@@ -717,7 +754,6 @@
       return br + svl*.00025 + tr*.000032 + bv*.00003 + (br+tr*.000032)*.18;
     }
 
-    // Dynamic Allocation-Aware Position Sizing across F&O, Equity, and MCX
     window.tradeFno=(id)=>{ const f=FNO.find(x=>x.id===id); if(!f||st.pos.some(p=>p.ref===id))return;
       const pool = Math.min(st.maxTr, (st.cap+st.realized)*(st.fnoP/100));
       if(pool <= 0) return;
@@ -787,7 +823,7 @@
 
     window.exportCSV=()=>{
       const csv=['Time,Seg,Instrument,Qty,Entry,Exit,Net',...st.hist.map(h=>`${h.time},${h.seg},"${h.label}",${h.qty},${h.entry},${h.exit},${h.net.toFixed(2)}`)].join('\n');
-      const a=document.createElement('a'); a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv); a.download='HKY_AI_v7_Trades.csv'; a.click();
+      const a=document.createElement('a'); a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv); a.download='HKY_AI_Trades.csv'; a.click();
     };
 
     document.getElementById('closeAllBtn').onclick=()=>[...st.pos].forEach(p=>exitPos(p.id,'EXIT ALL'));
@@ -798,7 +834,6 @@
       let un=0; st.pos.forEach(p=>{ un+=(p.dir==='SHORT'?(p.entry-p.ltp):(p.ltp-p.entry))*(p.mult||p.qty); });
       const tot=st.realized+un, bal=st.cap+tot;
 
-      // Immediately update Home KPIs and Segment Rupee Pools
       document.getElementById('balVal').textContent='₹'+bal.toLocaleString('en-IN',{maximumFractionDigits:0});
       document.getElementById('poolVal').textContent=`F&O ${st.fnoP}% • Eq ${st.eqP}% • MCX ${st.mcxP}%`;
       document.getElementById('homeFnoSub').textContent=`Pool: ₹${Math.round(bal*st.fnoP/100).toLocaleString('en-IN')}`;
