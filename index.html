@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="HKY-AI" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <link rel="manifest" href="./manifest.json" />
-  <title>HKY-AI Prestige — IST Live & Study Terminal</title>
+  <title>HKY-AI Prestige — Groww-Style IST Terminal</title>
   <script src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
   <style>
     :root{--bg:#060a12;--card:#0f172a;--card2:#16223d;--border:#233252;--gold:#f5b942;--green:#10b981;--red:#ef4444;--blue:#3b82f6;--purple:#a855f7;--text:#f8fafc;--muted:#94a3b8;}
@@ -48,6 +48,9 @@
     .tab-btn{background:#090e1a;border:1px solid var(--border);color:var(--muted);padding:5px 10px;border-radius:7px;font-size:11px;font-weight:700;}
     .tab-btn.active{background:var(--gold);color:#060a12;border-color:var(--gold);}
     #chart{width:100%;height:290px;}
+    .ohlc-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;font-size:11px;margin-bottom:6px;background:#070c18;padding:7px 9px;border-radius:8px;border:1px solid rgba(59,130,246,.35);font-variant-numeric:tabular-nums;}
+    .ohlc-vals{display:flex;gap:8px;flex-wrap:wrap;font-weight:700;}
+    .ohlc-vals span b{color:var(--muted);font-weight:600;margin-right:2px;}
     .zone-bar{display:flex;gap:8px;flex-wrap:wrap;font-size:10px;margin-bottom:6px;background:#090e1a;padding:6px 8px;border-radius:8px;border:1px solid var(--border);}
     .card-item{background:#0b1222;border:1px solid var(--border);border-left:3px solid var(--gold);border-radius:9px;padding:9px;margin-bottom:7px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;}
     .card-item.bull{border-left-color:var(--green);} .card-item.bear{border-left-color:var(--red);}
@@ -128,16 +131,29 @@
 
     <div class="panel">
       <div class="panel-title">
-        <span>Chart (IST Timezone + AI Markers)</span>
+        <span>Chart (IST Hours + Tap Candle for OHLC)</span>
         <select id="chartSelector" style="width:auto;padding:4px 8px;font-size:11px;"></select>
       </div>
       <div class="tabs" id="tfTabs">
-        <button class="tab-btn active" onclick="setTF('1m',this)">1m</button>
+        <button class="tab-btn" onclick="setTF('1m',this)">1m</button>
         <button class="tab-btn" onclick="setTF('2m',this)">2m</button>
-        <button class="tab-btn" onclick="setTF('5m',this)">5m</button>
+        <button class="tab-btn active" onclick="setTF('5m',this)">5m</button>
         <button class="tab-btn" onclick="setTF('15m',this)">15m</button>
         <button class="tab-btn" onclick="setTF('1h',this)">1H</button>
       </div>
+
+      <!-- Groww-Style Selected Candle OHLC Bar -->
+      <div class="ohlc-bar" id="ohlcBar">
+        <span class="gold" style="font-weight:800;" id="ohlcTime">IST Session</span>
+        <div class="ohlc-vals" id="ohlcValues">
+          <span><b>O</b><span id="oVal">—</span></span>
+          <span><b>H</b><span id="hVal">—</span></span>
+          <span><b>L</b><span id="lVal">—</span></span>
+          <span><b>C</b><span id="cVal">—</span></span>
+          <span id="chgPctVal"></span>
+        </div>
+      </div>
+
       <div class="zone-bar">
         <span class="blue">LTP: <strong id="cLtp">—</strong></span>
         <span class="green">Demand/Buy: <strong id="zDem">—</strong></span>
@@ -146,7 +162,7 @@
         <span class="red">SL: <strong id="zSl">—</strong></span>
       </div>
       <div id="chart"></div>
-      <div style="font-size:10px;color:var(--muted);margin-top:5px;" id="marketStateNote">Checking Indian market session (IST)...</div>
+      <div style="font-size:10px;color:var(--muted);margin-top:5px;" id="marketStateNote">NSE: 09:15–15:30 IST • MCX: 09:00–23:55 IST (Tap & drag candles for OHLC)</div>
     </div>
 
     <div class="panel">
@@ -165,11 +181,11 @@
       <button class="tab-btn" id="tEq" onclick="switchNse('EQ')">📈 Top 25 Equity</button>
     </div>
     <div id="nse-fno" class="panel">
-      <div class="panel-title"><span>NSE F&O Contracts (Auto-Exit 3:15 PM)</span><span class="pill p-gold">Zero Auto-Sq-Off Penalty</span></div>
+      <div class="panel-title"><span>NSE F&O Contracts (09:15–15:30 IST)</span><span class="pill p-gold">Auto-Exit 3:15 PM</span></div>
       <div class="table-wrap"><table><thead><tr><th>Contract & Expiry</th><th>LTP</th><th>Pattern</th><th>Action</th></tr></thead><tbody id="fnoBody"></tbody></table></div>
     </div>
     <div id="nse-eq" class="panel" style="display:none;">
-      <div class="panel-title"><span>Top 25 Trending NSE Stocks</span><span class="pill p-green">MIS Intraday</span></div>
+      <div class="panel-title"><span>Top 25 Trending NSE Stocks</span><span class="pill p-green">09:15–15:30 IST</span></div>
       <input type="text" id="eqSearch" placeholder="Search RELIANCE, RVNL, TCS, BEL..." style="margin-bottom:8px;" />
       <div class="table-wrap"><table><thead><tr><th>Stock</th><th>LTP</th><th>Chg%</th><th>Action</th></tr></thead><tbody id="eqBody"></tbody></table></div>
     </div>
@@ -180,7 +196,7 @@
     <div class="panel" style="border-color:rgba(245,185,66,.45);">
       <div class="panel-title">
         <span>🪙 MCX Commodities Terminal</span>
-        <span class="pill p-gold">9:00 AM – 11:55 PM IST</span>
+        <span class="pill p-gold">09:00 AM – 11:55 PM IST</span>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;background:#090e1a;padding:8px;border-radius:8px;">
         <label style="font-size:11px;font-weight:700;display:flex;align-items:center;gap:6px;">
@@ -296,10 +312,18 @@
 
   <script>
     const KEY = 'hky_ai_v7_master';
-    const IST_OFFSET_SEC = 19800; // +5 hours 30 minutes so Lightweight Charts displays exact IST
-
-    // Shift UTC Unix seconds to IST so chart axis & crosshair always match IST
+    const IST_OFFSET_SEC = 19800; // +5 hours 30 minutes (IST)
     const toISTChartTime = (utcSec) => utcSec + IST_OFFSET_SEC;
+
+    function formatISTFromChartTime(chartSec) {
+      const d = new Date(chartSec * 1000);
+      const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      const dd = String(d.getUTCDate()).padStart(2, '0');
+      const mon = months[d.getUTCMonth()];
+      const hh = String(d.getUTCHours()).padStart(2, '0');
+      const mm = String(d.getUTCMinutes()).padStart(2, '0');
+      return `${dd} ${mon}, ${hh}:${mm} IST`;
+    }
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').then(reg => reg.update()).catch(() => {});
@@ -309,7 +333,6 @@
       try {
         const lastReload = Number(sessionStorage.getItem('hky_last_reload') || 0);
         if (!manual && Date.now() - lastReload < 15000) return;
-
         const res = await fetch(window.location.pathname + '?nocache=' + Date.now(), {
           cache: 'no-store',
           headers: { 'Cache-Control': 'no-cache' }
@@ -320,11 +343,7 @@
 
         const freshSig = freshHtml.length + '_' + freshHtml.slice(0, 300) + '_' + freshHtml.slice(-300);
         const savedSig = localStorage.getItem('hky_html_sig');
-
-        if (!savedSig) {
-          localStorage.setItem('hky_html_sig', freshSig);
-          return;
-        }
+        if (!savedSig) { localStorage.setItem('hky_html_sig', freshSig); return; }
 
         if (savedSig !== freshSig) {
           localStorage.setItem('hky_html_sig', freshSig);
@@ -390,21 +409,64 @@
       { id:'NATGASMINI', bs:'NATGASMINI', name:'NAT GAS MINI FUT', exp:'28 DEC 26', lot:250, margin:15000, ltp:327.4, tick:250, pat:'Volume Surge + EMA' }
     ];
 
+    // Chart Setup with IST Localization & Groww-Style OHLC Crosshair Listener
     const chartEl = document.getElementById('chart');
     const chart = LightweightCharts.createChart(chartEl, {
       layout:{background:{color:'#0f172a'},textColor:'#94a3b8'},
       grid:{vertLines:{color:'#1b2640'},horzLines:{color:'#1b2640'}},
       timeScale:{timeVisible:true,secondsVisible:false,borderColor:'#233252'},
-      rightPriceScale:{borderColor:'#233252'}
+      rightPriceScale:{borderColor:'#233252'},
+      crosshair:{
+        mode: LightweightCharts.CrosshairMode.Normal,
+        vertLine:{color:'#60a5fa',width:1,style:2,labelBackgroundColor:'#1e3a8a'},
+        horzLine:{color:'#60a5fa',width:1,style:2,labelBackgroundColor:'#1e3a8a'}
+      },
+      localization:{
+        timeFormatter: (time) => formatISTFromChartTime(time)
+      }
     });
     const cSeries = chart.addCandlestickSeries({upColor:'#10b981',downColor:'#ef4444',borderVisible:false,wickUpColor:'#10b981',wickDownColor:'#ef4444'});
     const emaSeries = chart.addLineSeries({color:'#3b82f6',lineWidth:2});
     const vwapSeries = chart.addLineSeries({color:'#a855f7',lineWidth:1,lineStyle:2});
     window.addEventListener('resize',()=>chart.applyOptions({width:chartEl.clientWidth}));
 
-    let activeKey = 'CRUDEOILM', activeTF = '5m', pLines = [], ws = null;
+    let activeKey = 'NIFTY', activeTF = '5m', pLines = [], ws = null;
     const tfSec = {'1m':60,'2m':120,'5m':300,'15m':900,'1h':3600};
     const cache = {};
+
+    function updateOhlcDisplay(candle) {
+      if (!candle) return;
+      const isUp = candle.close >= candle.open;
+      const cls = isUp ? 'green' : 'red';
+      const diff = candle.close - candle.open;
+      const pct = candle.open ? (diff / candle.open) * 100 : 0;
+
+      document.getElementById('ohlcTime').textContent = formatISTFromChartTime(candle.time);
+      ['oVal','hVal','lVal','cVal'].forEach(id => document.getElementById(id).className = cls);
+      document.getElementById('oVal').textContent = candle.open.toFixed(2);
+      document.getElementById('hVal').textContent = candle.high.toFixed(2);
+      document.getElementById('lVal').textContent = candle.low.toFixed(2);
+      document.getElementById('cVal').textContent = candle.close.toFixed(2);
+      const chgEl = document.getElementById('chgPctVal');
+      chgEl.className = cls;
+      chgEl.textContent = `${diff >= 0 ? '+' : ''}${diff.toFixed(2)} (${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%)`;
+    }
+
+    // Groww-Style Tap & Drag Candle OHLC Inspector
+    chart.subscribeCrosshairMove((param) => {
+      const ck = activeKey + '_' + activeTF;
+      const arr = cache[ck] || [];
+      if (!param || !param.time || !param.seriesData) {
+        if (arr.length) updateOhlcDisplay(arr[arr.length - 1]);
+        return;
+      }
+      const bar = param.seriesData.get(cSeries);
+      if (bar && bar.open !== undefined) {
+        updateOhlcDisplay(bar);
+      } else if (arr.length) {
+        updateOhlcDisplay(arr[arr.length - 1]);
+      }
+    });
 
     let sv={}; try{sv=JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){}
     const st = {
@@ -504,12 +566,13 @@
 
     function populateSelector(){
       document.getElementById('chartSelector').innerHTML =
-        `<optgroup label="MCX Commodities">` + MCX.map(m=>`<option value="${m.id}">${m.name} (${m.exp})</option>`).join('') + `</optgroup>` +
-        `<optgroup label="NSE Indices & F&O">` +
+        `<optgroup label="NSE Indices & F&O (09:15–15:30 IST)">` +
           `<option value="NIFTY">NSE: NIFTY 50 Spot</option>` +
           `<option value="BANKNIFTY">NSE: BANK NIFTY Spot</option>` +
           FNO.map(f=>`<option value="${f.id}">${f.name} (${f.exp})</option>`).join('') +
-        `</optgroup><optgroup label="Top 25 NSE Stocks">` +
+        `</optgroup><optgroup label="MCX Commodities (09:00–23:55 IST)">` +
+          MCX.map(m=>`<option value="${m.id}">${m.name} (${m.exp})</option>`).join('') +
+        `</optgroup><optgroup label="Top 25 NSE Stocks (09:15–15:30 IST)">` +
           EQ.map(s=>`<option value="EQ_${s.sym}">NSE: ${s.sym}</option>`).join('') +
         `</optgroup>`;
       document.getElementById('chartSelector').value = activeKey;
@@ -520,7 +583,7 @@
       if(k.startsWith('EQ_')) return k;
       const m = MCX.find(x=>x.id===k); if(m) return m.bs;
       const f = FNO.find(x=>x.id===k); if(f) return f.bs;
-      return 'CRUDEOILM';
+      return 'NIFTY';
     }
 
     function getInst(k){
@@ -531,11 +594,13 @@
       const f=FNO.find(x=>x.id===k)||FNO[0]; return {k:f.id,ltp:f.ltp,pct:.08};
     }
 
-    // Anchors fallback candles to the last real market close (3:30 PM NSE or 11:55 PM MCX) in IST
+    // Strictly anchors fallback candles to real IST market hours (09:15-15:30 NSE, 09:00-23:55 MCX)
     function buildSessionCandles(k, basePrice, pct, step){
       const arr = [];
-      let p = basePrice * (1 - pct * 0.6);
+      let p = basePrice * (1 - pct * 0.4);
       const ist = getISTDate();
+      while (ist.getDay() === 0 || ist.getDay() === 6) ist.setDate(ist.getDate() - 1);
+
       const closeAnchor = new Date(ist);
       if(MCX.some(x=>x.id===k)){
         closeAnchor.setHours(23, 55, 0, 0);
@@ -544,16 +609,24 @@
         closeAnchor.setHours(15, 30, 0, 0);
         if(ist.getHours() < 9 || (ist.getHours() === 9 && ist.getMinutes() < 15)) closeAnchor.setDate(closeAnchor.getDate() - 1);
       }
-      let endSec = toISTChartTime(Math.floor(closeAnchor.getTime() / 1000) - 19800);
-      endSec = endSec - (endSec % step);
-      let t = endSec - step * 59;
+      while (closeAnchor.getDay() === 0 || closeAnchor.getDay() === 6) closeAnchor.setDate(closeAnchor.getDate() - 1);
 
-      for(let i = 0; i < 60; i++){
-        const drift = (basePrice - p) / (60 - i);
-        const o = p;
-        const c = i === 59 ? basePrice : +(o + drift + (Math.sin(i*0.6) * basePrice * pct * 0.12)).toFixed(2);
-        const h = +(Math.max(o, c) + basePrice * pct * 0.08).toFixed(2);
-        const l = +(Math.min(o, c) - basePrice * pct * 0.08).toFixed(2);
+      // Construct timestamps directly in IST-shifted epoch seconds
+      const y = closeAnchor.getFullYear(), mo = closeAnchor.getMonth(), da = closeAnchor.getDate();
+      const endChartSec = Math.floor(Date.UTC(y, mo, da, closeAnchor.getHours(), closeAnchor.getMinutes(), 0) / 1000);
+      const openHour = MCX.some(x=>x.id===k) ? 9 : 9;
+      const openMin = MCX.some(x=>x.id===k) ? 0 : 15;
+      const openChartSec = Math.floor(Date.UTC(y, mo, da, openHour, openMin, 0) / 1000);
+
+      const count = Math.min(75, Math.floor((endChartSec - openChartSec) / step));
+      let t = endChartSec - step * (count - 1);
+
+      for(let i = 0; i < count; i++){
+        const drift = (basePrice - p) / (count - i);
+        const o = +p.toFixed(2);
+        const c = i === count - 1 ? basePrice : +(o + drift + (Math.sin(i*0.55) * basePrice * pct * 0.08)).toFixed(2);
+        const h = +(Math.max(o, c) + basePrice * pct * 0.05).toFixed(2);
+        const l = +(Math.min(o, c) - basePrice * pct * 0.05).toFixed(2);
         arr.push({time:t, open:o, high:h, low:l, close:c});
         p = c; t += step;
       }
@@ -614,7 +687,9 @@
       let e = arr[0].close, cumPV = 0, cumV = 0;
       emaSeries.setData(arr.map(d=>{ e = d.close*0.2 + e*0.8; return {time:d.time, value:e}; }));
       vwapSeries.setData(arr.map((d,i)=>{ const typ=(d.high+d.low+d.close)/3; cumPV+=typ*(i+1); cumV+=(i+1); return {time:d.time, value:cumPV/cumV}; }));
-      updateZones(arr[arr.length-1].close, inst.pct, arr);
+      const latest = arr[arr.length-1];
+      updateZones(latest.close, inst.pct, arr);
+      updateOhlcDisplay(latest);
       applyChartMarkers();
     }
 
@@ -629,9 +704,8 @@
         const httpBase = st.wsUrl.replace('wss://','https://').replace('ws://','http://').replace('/ws/live','');
         const res = await fetch(`${httpBase}/history?symbol=${encodeURIComponent(backendSymFor(k))}&interval=${activeTF}`);
         const json = await res.json();
-        if(json.status) document.getElementById('marketStateNote').textContent = `${json.status} • Chart times shown in IST`;
+        if(json.status) document.getElementById('marketStateNote').textContent = `${json.status} • Tap & drag any candle for OHLC`;
         if(json.candles && json.candles.length > 5 && activeKey === k){
-          // Convert every historical candle timestamp to IST (+19800s)
           cache[ck] = json.candles.map(c => ({...c, time: toISTChartTime(c.time)}));
           renderSeriesData(cache[ck], inst);
         }
@@ -675,16 +749,14 @@
       };
       ws.onmessage = (evt) => {
         const d = JSON.parse(evt.data);
-
-        // Freeze chart cleanly when Indian market (NSE or MCX) is closed
         if(d.market_closed){
           const b = document.getElementById('feedBadge');
           b.textContent = 'MARKET CLOSED'; b.className = 'pill p-blue';
-          document.getElementById('marketStateNote').textContent = `${d.status} • Chart frozen at close (IST)`;
+          document.getElementById('marketStateNote').textContent = `${d.status} • Tap & drag candles to inspect OHLC`;
           return;
         }
-
         if(!d.close) return;
+
         const b = document.getElementById('feedBadge');
         b.textContent = 'LIVE IST FEED'; b.className = 'pill p-green';
 
