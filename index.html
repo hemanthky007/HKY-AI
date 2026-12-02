@@ -45,7 +45,7 @@
     .sw-card{background:#090e1a;border:1px solid var(--border);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:4px;font-size:10px;}
     .sw-card label{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:11px;}
     .scan-strip{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px;scrollbar-width:none;}
-    .scan-chip{background:#090e1a;border:1px solid var(--border);border-radius:9px;padding:6px 9px;min-width:112px;flex-shrink:0;cursor:pointer;}
+    .scan-chip{background:#090e1a;border:1px solid var(--border);border-radius:9px;padding:6px 9px;min-width:118px;flex-shrink:0;cursor:pointer;}
     .scan-chip .s-name{font-size:9px;color:var(--muted);font-weight:700;}
     .scan-chip .s-ltp{font-size:12px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums;}
     .tabs{display:flex;gap:5px;margin-bottom:8px;flex-wrap:wrap;}
@@ -87,7 +87,7 @@
       <div class="dot" id="liveDot"></div>
       <h1>HKY-AI PRESTIGE</h1>
       <span id="feedBadge" class="pill p-gold">SYNCING...</span>
-      <span id="vixBadge" class="pill p-purple">VIX 16.0%</span>
+      <span id="vixBadge" class="pill p-purple">VIX 16.25%</span>
       <span id="istClockBadge" class="pill p-blue">IST</span>
     </div>
     <div style="display:flex;gap:5px;">
@@ -174,7 +174,7 @@
       <!-- One-Tap Groww Live LTP Calibrator -->
       <div class="cal-bar" id="growwCalBar">
         <span class="gold" style="font-size:10px;font-weight:800;white-space:nowrap;">🎯 Sync to Groww LTP:</span>
-        <input type="number" id="growwLtpIn" placeholder="Groww ₹ (e.g. 206.6)" step="0.05" style="width:130px;padding:5px 7px;font-size:11px;" />
+        <input type="number" id="growwLtpIn" placeholder="Groww ₹ (e.g. 45.0)" step="0.05" style="width:130px;padding:5px 7px;font-size:11px;" />
         <button class="b-gold" style="padding:5px 9px;font-size:10px;" onclick="calibrateGrowwLtp()">Calibrate IV</button>
         <span id="calStatusTxt" style="font-size:10px;color:var(--green);font-weight:700;"></span>
       </div>
@@ -182,14 +182,14 @@
 
     <div class="panel">
       <div class="panel-title">
-        <span>🧠 AI Calls Log (Telegram Synced • Until 7:00 AM IST)</span>
+        <span>🧠 AI Calls Log (15m Cooldown • Until 7:00 AM IST)</span>
         <span class="pill p-blue" id="callCountBadge">0 Retained</span>
       </div>
       <div id="liveCallsList"></div>
     </div>
   </div>
 
-  <!-- 2. NSE MARKETS + CUSTOM CE/PE BUILDER -->
+  <!-- 2. NSE / BSE MARKETS + CUSTOM CE/PE BUILDER -->
   <div id="scr-nse" class="screen">
     <div class="tabs">
       <button class="tab-btn active" id="tFno" onclick="switchNse('FNO')">⚡ F&O Options (CE/PE)</button>
@@ -197,36 +197,36 @@
     </div>
     <div id="nse-fno">
       <div class="panel" style="border-color:rgba(245,185,66,.4);">
-        <div class="panel-title"><span>➕ Add Custom CE / PE Strike & Expiry</span><span class="pill p-gold">Black-76 Forward Priced</span></div>
+        <div class="panel-title"><span>➕ Add Custom CE / PE Strike & Expiry</span><span class="pill p-gold">Black-76 1-DTE Calibrated</span></div>
         <div class="ctrl-grid">
           <div class="field">
             <label>Index</label>
             <select id="optIdxIn">
+              <option value="SENSEX">SENSEX (Lot 20)</option>
               <option value="NIFTY">NIFTY (Lot 65)</option>
               <option value="BANKNIFTY">BANKNIFTY (Lot 30)</option>
-              <option value="SENSEX">SENSEX (Lot 20)</option>
             </select>
           </div>
           <div class="field">
             <label>Expiry Date (2026)</label>
             <select id="optExpIn">
-              <option value="08 DEC 26">08 DEC 26 (Tue)</option>
-              <option value="15 DEC 26">15 DEC 26 (Tue)</option>
-              <option value="22 DEC 26">22 DEC 26 (Tue)</option>
-              <option value="29 DEC 26">29 DEC 26 (Monthly)</option>
               <option value="03 DEC 26">03 DEC 26 (Sensex Thu)</option>
               <option value="10 DEC 26">10 DEC 26 (Sensex Thu)</option>
+              <option value="08 DEC 26">08 DEC 26 (Nifty Tue)</option>
+              <option value="15 DEC 26">15 DEC 26 (Nifty Tue)</option>
+              <option value="22 DEC 26">22 DEC 26 (Nifty Tue)</option>
+              <option value="29 DEC 26">29 DEC 26 (Monthly)</option>
             </select>
           </div>
           <div class="field">
             <label>Strike Price</label>
-            <input type="number" id="optStrikeIn" value="25900" step="50" />
+            <input type="number" id="optStrikeIn" value="84800" step="100" />
           </div>
           <div class="field">
             <label>Option Type</label>
             <select id="optTypeIn">
-              <option value="PE">PE (Put)</option>
               <option value="CE">CE (Call)</option>
+              <option value="PE">PE (Put)</option>
             </select>
           </div>
         </div>
@@ -308,7 +308,7 @@
     <div class="panel" style="border-color:rgba(59,130,246,.5);">
       <div class="panel-title">
         <span>📲 Telegram Bot Alerts & ATR Scanner</span>
-        <span id="tgStatusPill" class="pill p-blue">24/7 Server Alerts</span>
+        <span id="tgStatusPill" class="pill p-blue">15m Cooldown Active</span>
       </div>
       <div class="ctrl-grid">
         <div class="field"><label>Telegram Bot Token</label><input type="password" id="tgTokenIn" placeholder="123456:AAH..." /></div>
@@ -381,7 +381,7 @@
   </nav>
 
   <script>
-    const KEY = 'hky_ai_v9_atr_tg';
+    const KEY = 'hky_ai_v10_calibrated';
     const IST_OFFSET_SEC = 19800;
     const toISTChartTime = (utcSec) => utcSec + IST_OFFSET_SEC;
 
@@ -464,28 +464,30 @@
     }
     function normCdf(x) { return 0.5 * (1.0 + erfApprox(x / Math.SQRT2)); }
 
-    let LIVE_VIX = 16.0;
+    let LIVE_VIX = 16.25;
     let IV_SCALE = 1.0;
+    const SHOCKS = { NIFTY: 0.0125, BANKNIFTY: 0.0096, SENSEX: 0.0137 };
 
-    // Client-side Black-76 Forward Option Pricer (mirrors backend.py)
+    // Mirrors backend.py Black-76 1-DTE & intraday shock calibrated pricer
     function calcOptionLtp(spot, strike, optType, expiryStr, underlying) {
       const months = {JAN:0,FEB:1,MAR:2,APR:3,MAY:4,JUN:5,JUL:6,AUG:7,SEP:8,OCT:9,NOV:10,DEC:11};
       const parts = expiryStr.trim().split(' ');
-      let dte = 6.0;
+      let dte = 2.0;
       if (parts.length === 3) {
         const expUtc = Date.UTC(2000 + Number(parts[2]), months[parts[1].toUpperCase()] ?? 11, Number(parts[0]), 10, 0, 0);
-        dte = Math.max((expUtc - Date.now()) / 86400000, 0.12);
+        dte = Math.max((expUtc - Date.now()) / 86400000, 0.08);
       }
       const T = dte / 365.0;
       const r = 0.065;
-      const q = (underlying === 'NIFTY' || underlying === 'SENSEX') ? 0.012 : 0.008;
+      const q = (underlying === 'NIFTY' || underlying === 'SENSEX') ? 0.011 : 0.008;
       const F = spot * Math.exp((r - q) * T);
 
-      const baseVix = (LIVE_VIX / 100.0) * (underlying === 'BANKNIFTY' ? 1.05 : 1.0);
-      const termFactor = dte <= 10 ? 0.88 : (dte <= 25 ? 0.94 : 1.0);
+      const baseVix = (LIVE_VIX / 100.0) * (underlying === 'BANKNIFTY' ? 1.06 : 1.0);
+      const termFactor = dte <= 2.5 ? 1.18 : (dte <= 10 ? 0.96 : 1.0);
+      const shockBoost = 1.0 + Math.min(0.65, (SHOCKS[underlying] || 0.01) * 18.0);
       const moneyness = (strike - F) / Math.max(F, 1.0);
-      const skewFactor = Math.max(0.75, Math.min(1.35, 1.0 - 0.85 * moneyness));
-      const iv = Math.max(0.05, Math.min(1.20, baseVix * termFactor * skewFactor * IV_SCALE));
+      const smileFactor = Math.max(0.85, Math.min(1.40, 1.0 - 0.35 * moneyness + 3.2 * (moneyness * moneyness)));
+      const iv = Math.max(0.08, Math.min(1.50, baseVix * termFactor * shockBoost * smileFactor * IV_SCALE));
 
       const vst = iv * Math.sqrt(T);
       const d1 = (Math.log(F / strike) + 0.5 * iv * iv * T) / vst;
@@ -497,14 +499,15 @@
       return +Math.max(val, 1.0).toFixed(2);
     }
 
-    const SPOT = { NIFTY: 25720, BANKNIFTY: 64100, SENSEX: 84200 };
+    const SPOT = { NIFTY: 25570, BANKNIFTY: 64168, SENSEX: 83325.77 };
 
     const DEFAULT_FNO = [
-      { id:'OPT|NIFTY|08 DEC 26|25900|PE', bs:'NIFTY', name:'NIFTY 25900 PE', exp:'08 DEC 26', strike:25900, lot:65, ltp:206.6, dir:'PE', pat:'Black-76 + EMA9 Confluence' },
-      { id:'OPT|NIFTY|08 DEC 26|25900|CE', bs:'NIFTY', name:'NIFTY 25900 CE', exp:'08 DEC 26', strike:25900, lot:65, ltp:142.0, dir:'CE', pat:'ATR + RSI Breakout' },
-      { id:'OPT|BANKNIFTY|29 DEC 26|64300|CE', bs:'BANKNIFTY', name:'BANKNIFTY 64300 CE', exp:'29 DEC 26', strike:64300, lot:30, ltp:1120, dir:'CE', pat:'9/21 EMA + ATR' },
-      { id:'OPT|BANKNIFTY|29 DEC 26|64300|PE', bs:'BANKNIFTY', name:'BANKNIFTY 64300 PE', exp:'29 DEC 26', strike:64300, lot:30, ltp:1080, dir:'PE', pat:'Supply Rejection' },
-      { id:'OPT|SENSEX|03 DEC 26|84800|CE', bs:'SENSEX', name:'SENSEX 84800 CE', exp:'03 DEC 26', strike:84800, lot:20, ltp:240, dir:'CE', pat:'ATR Expansion' }
+      { id:'OPT|SENSEX|03 DEC 26|84800|CE', bs:'SENSEX', name:'SENSEX 84800 CE', exp:'03 DEC 26', strike:84800, lot:20, ltp:45.0, dir:'CE', pat:'Black-76 1-DTE Calibrated' },
+      { id:'OPT|SENSEX|03 DEC 26|83400|CE', bs:'SENSEX', name:'SENSEX 83400 CE', exp:'03 DEC 26', strike:83400, lot:20, ltp:365.0, dir:'CE', pat:'ATR + EMA9 Confluence' },
+      { id:'OPT|SENSEX|03 DEC 26|83300|PE', bs:'SENSEX', name:'SENSEX 83300 PE', exp:'03 DEC 26', strike:83300, lot:20, ltp:345.0, dir:'PE', pat:'Bearish Momentum + ATR' },
+      { id:'OPT|NIFTY|08 DEC 26|25600|PE', bs:'NIFTY', name:'NIFTY 25600 PE', exp:'08 DEC 26', strike:25600, lot:65, ltp:225.0, dir:'PE', pat:'ATR + RSI Confluence' },
+      { id:'OPT|NIFTY|08 DEC 26|25700|CE', bs:'NIFTY', name:'NIFTY 25700 CE', exp:'08 DEC 26', strike:25700, lot:65, ltp:175.0, dir:'CE', pat:'Bullish Hammer @ Support' },
+      { id:'OPT|BANKNIFTY|29 DEC 26|64100|CE', bs:'BANKNIFTY', name:'BANKNIFTY 64100 CE', exp:'29 DEC 26', strike:64100, lot:30, ltp:1150.0, dir:'CE', pat:'9/21 EMA + ATR' }
     ];
 
     const EQ = [
@@ -518,7 +521,7 @@
     const MCX = [
       { id:'CRUDEOILM', bs:'CRUDEOILM', name:'CRUDE OIL MINI FUT', exp:'18 DEC 26', lot:10, margin:12000, ltp:7967.1, tick:10, pat:'ATR Breakout + EMA9' },
       { id:'GOLDM', bs:'GOLDM', name:'GOLD MINI FUT', exp:'05 JAN 27', lot:1, margin:18000, ltp:126340, tick:10, pat:'Bullish Hammer + RSI' },
-      { id:'SILVERM', bs:'SILVERM', name:'SILVER MINI FUT', exp:'26 FEB 27', lot:1, margin:22000, ltp:158565, tick:5, pat:'ATR Expansion' },
+      { id:'SILVERM', bs:'SILVERM', name:'SILVER MINI FUT', exp:'26 FEB 27', lot:1, margin:22000, ltp:130635, tick:5, pat:'ATR Expansion' },
       { id:'NATGASMINI', bs:'NATGASMINI', name:'NAT GAS MINI FUT', exp:'28 DEC 26', lot:250, margin:15000, ltp:327.4, tick:250, pat:'EMA9/21 + ATR' }
     ];
 
@@ -541,7 +544,7 @@
       mcxExit: sv.mcxExit || '23:40',
       tgToken: sv.tgToken || '',
       tgChat: sv.tgChat || '',
-      minScore: Number(sv.minScore) || 75,
+      minScore: Number(sv.minScore) || 80,
       realized: Number(sv.realized) || 0,
       charges: Number(sv.charges) || 0,
       wins: Number(sv.wins) || 0,
@@ -573,7 +576,7 @@
     const vwapSeries = chart.addLineSeries({color:'#a855f7',lineWidth:1,lineStyle:2});
     window.addEventListener('resize',()=>chart.applyOptions({width:chartEl.clientWidth}));
 
-    let activeKey = 'OPT|NIFTY|08 DEC 26|25900|PE', activeTF = '5m', pLines = [], ws = null;
+    let activeKey = 'OPT|SENSEX|03 DEC 26|84800|CE', activeTF = '5m', pLines = [], ws = null;
     const tfSec = {'1m':60,'2m':120,'5m':300,'15m':900,'1h':3600};
     const cache = {};
     const metricsMap = {};
@@ -673,7 +676,7 @@
     window.testTelegramAlert = async () => {
       st.tgToken = document.getElementById('tgTokenIn').value.trim();
       st.tgChat = document.getElementById('tgChatIn').value.trim();
-      st.minScore = Number(document.getElementById('minScoreIn').value) || 75;
+      st.minScore = Number(document.getElementById('minScoreIn').value) || 80;
       save();
 
       if (ws && ws.readyState === 1) {
@@ -716,7 +719,7 @@
       st.mcxSl = Math.max(0.2, Number(document.getElementById('mcxSlIn').value) || 1.2);
       st.nseExit = document.getElementById('nseExitIn').value || '15:15';
       st.mcxExit = document.getElementById('mcxExitIn').value || '23:40';
-      st.minScore = Number(document.getElementById('minScoreIn').value) || 75;
+      st.minScore = Number(document.getElementById('minScoreIn').value) || 80;
 
       const sum = st.fnoP + st.eqP + st.mcxP;
       const b = document.getElementById('allocSumBadge');
@@ -747,8 +750,8 @@
       const id = `OPT|${u}|${exp}|${strike}|${dir}`;
       if (!FNO.some(x => x.id === id)) {
         const lot = u === 'NIFTY' ? 65 : (u === 'BANKNIFTY' ? 30 : 20);
-        const ltp = calcOptionLtp(SPOT[u] || 25720, strike, dir, exp, u);
-        FNO.unshift({ id, bs: u, name: `${u} ${strike} ${dir}`, exp, strike, lot, ltp, dir, pat: 'Black-76 + EMA9' });
+        const ltp = calcOptionLtp(SPOT[u] || 83325, strike, dir, exp, u);
+        FNO.unshift({ id, bs: u, name: `${u} ${strike} ${dir}`, exp, strike, lot, ltp, dir, pat: 'Black-76 1-DTE Calibrated' });
       }
       save();
       populateSelector();
@@ -763,7 +766,7 @@
 
     function populateSelector(){
       document.getElementById('chartSelector').innerHTML =
-        `<optgroup label="NSE F&O Options (CE / PE)">` +
+        `<optgroup label="NSE / BSE F&O Options (CE / PE)">` +
           FNO.map(f=>`<option value="${f.id}">${f.name} (${f.exp})</option>`).join('') +
         `</optgroup><optgroup label="MCX Commodities (09:00–23:55 IST)">` +
           MCX.map(m=>`<option value="${m.id}">${m.name} (${m.exp})</option>`).join('') +
@@ -777,7 +780,7 @@
       if(k.startsWith('EQ_')){ const s=EQ.find(x=>x.sym===k.slice(3)); return {k,ltp:s?s.ltp:1000,pct:.015}; }
       const m=MCX.find(x=>x.id===k); if(m) return {k,ltp:m.ltp,pct:.018};
       const f=FNO.find(x=>x.id===k)||FNO[0];
-      const liveOptLtp = calcOptionLtp(SPOT[f.bs]||25720, f.strike, f.dir, f.exp, f.bs);
+      const liveOptLtp = calcOptionLtp(SPOT[f.bs]||83325, f.strike, f.dir, f.exp, f.bs);
       f.ltp = liveOptLtp;
       return {k:f.id,ltp:liveOptLtp,pct:.14};
     }
@@ -905,6 +908,7 @@
           document.getElementById('vixBadge').textContent = `VIX ${LIVE_VIX}%`;
         }
         if (json.iv_scale) IV_SCALE = json.iv_scale;
+        if (json.shocks) Object.assign(SHOCKS, json.shocks);
         if (json.metrics) metricsMap[k] = json.metrics;
         if(json.candles && json.candles.length > 5 && activeKey === k){
           cache[ck] = json.candles.map(c => ({...c, time: toISTChartTime(c.time)}));
@@ -1052,7 +1056,7 @@
         document.getElementById('liveDot').classList.add('live');
         const b = document.getElementById('feedBadge');
         b.textContent = 'ATR + TG LIVE'; b.className = 'pill p-green';
-        document.getElementById('wsMsg').textContent = 'Connected! Black-76 Pricer & Telegram active.';
+        document.getElementById('wsMsg').textContent = 'Connected! Black-76 1-DTE Pricer & Telegram active.';
         ws.send(JSON.stringify({
           symbol: activeKey,
           options: FNO.map(x => x.id),
@@ -1074,6 +1078,7 @@
             document.getElementById('vixBadge').textContent = `VIX ${LIVE_VIX}%`;
           }
           if (d.iv_scale) IV_SCALE = d.iv_scale;
+          if (d.shocks) Object.assign(SHOCKS, d.shocks);
           if (d.metrics) Object.assign(metricsMap, d.metrics);
           syncAllMarketPrices(d.prices);
           handleBackgroundSignals(d.signals);
@@ -1223,7 +1228,7 @@
 
     function render(){
       const chips = [
-        ...FNO.slice(0, 4).map(f => ({ k:f.id, n:f.name, v:f.ltp })),
+        ...FNO.slice(0, 5).map(f => ({ k:f.id, n:f.name, v:f.ltp })),
         ...MCX.map(m => ({ k:m.id, n:m.id, v:m.ltp }))
       ];
       document.getElementById('bgScanStrip').innerHTML = chips.map(c => `
@@ -1260,7 +1265,7 @@
           </div>
           <div style="display:flex;gap:5px;"><button class="b-blue" onclick="viewChart('${c.ck}')">Chart</button><button class="b-gold" onclick="${c.fn}">Trade</button></div>
         </div>`;
-      }).join('') : `<div style="font-size:11px;color:var(--muted);">No AI calls yet. High-confluence ATR + RSI + EMA signals trigger Telegram alerts and log here until 7:00 AM IST tomorrow.</div>`;
+      }).join('') : `<div style="font-size:11px;color:var(--muted);">No AI calls yet. High-confluence 3m ATR + RSI + EMA signals trigger Telegram alerts (15m cooldown) and log here until 7:00 AM IST tomorrow.</div>`;
 
       document.getElementById('fnoBody').innerHTML=FNO.map(f=>`<tr><td><strong>${f.name}</strong><div style="font-size:9px;color:var(--gold);">${f.exp} • Lot ${f.lot}</div></td><td><strong>₹${f.ltp.toFixed(2)}</strong></td><td style="font-size:10px;color:#60a5fa;">${f.pat}</td><td style="white-space:nowrap;"><button class="b-blue" style="padding:4px 6px;font-size:10px;" onclick="viewChart('${f.id}')">Chart</button> <button class="b-green" style="padding:4px 7px;font-size:10px;" onclick="tradeFno('${f.id}')">Buy</button></td></tr>`).join('');
 
