@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="HKY-AI" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <link rel="manifest" href="./manifest.json" />
-  <title>HKY-AI Prestige — Black-76 Calibrated Terminal</title>
+  <title>HKY-AI Prestige — Automated Live Option Terminal</title>
   <script src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
   <style>
     :root{--bg:#060a12;--card:#0f172a;--card2:#16223d;--border:#233252;--gold:#f5b942;--green:#10b981;--red:#ef4444;--blue:#3b82f6;--purple:#a855f7;--text:#f8fafc;--muted:#94a3b8;}
@@ -48,11 +48,11 @@
     .scan-chip{background:#090e1a;border:1px solid var(--border);border-radius:9px;padding:6px 9px;min-width:118px;flex-shrink:0;cursor:pointer;}
     .scan-chip .s-name{font-size:9px;color:var(--muted);font-weight:700;}
     .scan-chip .s-ltp{font-size:12px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums;}
-    .tabs{display:flex;gap:5px;margin-bottom:8px;flex-wrap:wrap;}
+    .tabs{display:flex;gap:5px;margin-bottom:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;}
+    .tf-group{display:flex;gap:5px;flex-wrap:wrap;}
     .tab-btn{background:#090e1a;border:1px solid var(--border);color:var(--muted);padding:5px 10px;border-radius:7px;font-size:11px;font-weight:700;}
     .tab-btn.active{background:var(--gold);color:#060a12;border-color:var(--gold);}
-    #chart{width:100%;height:280px;}
-    .cal-bar{display:flex;align-items:center;gap:6px;margin-bottom:6px;background:#090e1a;padding:6px 8px;border-radius:8px;border:1px solid rgba(245,185,66,.45);flex-wrap:wrap;}
+    #chart{width:100%;height:285px;}
     .ohlc-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;font-size:11px;margin-bottom:6px;background:#070c18;padding:7px 9px;border-radius:8px;border:1px solid rgba(59,130,246,.45);font-variant-numeric:tabular-nums;}
     .ohlc-vals{display:flex;gap:8px;flex-wrap:wrap;font-weight:700;}
     .ohlc-vals span b{color:var(--muted);font-weight:600;margin-right:2px;}
@@ -140,23 +140,18 @@
 
     <div class="panel">
       <div class="panel-title">
-        <span>Black-76 Calibrated Option / Contract Chart</span>
+        <span>Automated Live Option / Contract Chart</span>
         <select id="chartSelector" style="width:auto;max-width:215px;padding:4px 8px;font-size:11px;"></select>
       </div>
       <div class="tabs" id="tfTabs">
-        <button class="tab-btn" onclick="setTF('1m',this)">1m</button>
-        <button class="tab-btn" onclick="setTF('2m',this)">2m</button>
-        <button class="tab-btn active" onclick="setTF('5m',this)">5m</button>
-        <button class="tab-btn" onclick="setTF('15m',this)">15m</button>
-        <button class="tab-btn" onclick="setTF('1h',this)">1H</button>
-      </div>
-
-      <!-- One-Tap Groww Live LTP Calibrator (Placed Above Chart for Instant Access) -->
-      <div class="cal-bar" id="growwCalBar">
-        <span class="gold" style="font-size:10px;font-weight:800;white-space:nowrap;">🎯 Sync Groww LTP:</span>
-        <input type="number" id="growwLtpIn" placeholder="Groww ₹ (e.g. 58.85)" step="0.05" style="flex:1;min-width:105px;padding:5px 7px;font-size:11px;" />
-        <button class="b-gold" style="padding:5px 9px;font-size:10px;white-space:nowrap;" onclick="calibrateGrowwLtp()">Calibrate IV</button>
-        <span id="calStatusTxt" style="font-size:10px;color:var(--green);font-weight:700;width:100%;display:none;"></span>
+        <div class="tf-group">
+          <button class="tab-btn" onclick="setTF('1m',this)">1m</button>
+          <button class="tab-btn" onclick="setTF('2m',this)">2m</button>
+          <button class="tab-btn active" onclick="setTF('5m',this)">5m</button>
+          <button class="tab-btn" onclick="setTF('15m',this)">15m</button>
+          <button class="tab-btn" onclick="setTF('1h',this)">1H</button>
+        </div>
+        <span class="pill p-gold" id="liveBarCountdown" style="font-variant-numeric:tabular-nums;">5m • 00:00</span>
       </div>
 
       <div class="ohlc-bar" id="ohlcBar">
@@ -171,18 +166,19 @@
       </div>
 
       <div class="zone-bar">
-        <span class="blue">LTP: <strong id="cLtp">—</strong></span>
+        <span class="blue">Live LTP: <strong id="cLtp">—</strong></span>
         <span class="green">Demand/Buy: <strong id="zDem">—</strong></span>
         <span class="gold">ATR Tgt: <strong id="zSup">—</strong></span>
         <span class="purple">ATR(14): <strong id="zAtr">—</strong></span>
         <span class="red">ATR SL: <strong id="zSl">—</strong></span>
       </div>
       <div id="chart"></div>
+      <div style="font-size:10px;color:var(--muted);margin-top:5px;" id="marketStateNote">100% Automated Live Feed • Live timeframe marker & price line active</div>
     </div>
 
     <div class="panel">
       <div class="panel-title">
-        <span>🧠 AI Calls Log (15m Cooldown • Until 7:00 AM IST)</span>
+        <span>🧠 Automated AI Calls Log (Until 7:00 AM IST)</span>
         <span class="pill p-blue" id="callCountBadge">0 Retained</span>
       </div>
       <div id="liveCallsList"></div>
@@ -192,35 +188,37 @@
   <!-- 2. NSE / BSE MARKETS + CUSTOM CE/PE BUILDER -->
   <div id="scr-nse" class="screen">
     <div class="tabs">
-      <button class="tab-btn active" id="tFno" onclick="switchNse('FNO')">⚡ F&O Options (CE/PE)</button>
-      <button class="tab-btn" id="tEq" onclick="switchNse('EQ')">📈 Top 25 Equity</button>
+      <div class="tf-group">
+        <button class="tab-btn active" id="tFno" onclick="switchNse('FNO')">⚡ F&O Options (CE/PE)</button>
+        <button class="tab-btn" id="tEq" onclick="switchNse('EQ')">📈 Top 25 Equity</button>
+      </div>
     </div>
     <div id="nse-fno">
       <div class="panel" style="border-color:rgba(245,185,66,.4);">
-        <div class="panel-title"><span>➕ Add Custom CE / PE Strike & Expiry</span><span class="pill p-gold">Black-76 1-DTE Calibrated</span></div>
+        <div class="panel-title"><span>➕ Add Custom CE / PE Strike & Expiry</span><span class="pill p-gold">100% Automated Feed</span></div>
         <div class="ctrl-grid">
           <div class="field">
             <label>Index</label>
             <select id="optIdxIn">
-              <option value="SENSEX">SENSEX (Lot 20)</option>
               <option value="NIFTY">NIFTY (Lot 65)</option>
+              <option value="SENSEX">SENSEX (Lot 20)</option>
               <option value="BANKNIFTY">BANKNIFTY (Lot 30)</option>
             </select>
           </div>
           <div class="field">
             <label>Expiry Date (2026)</label>
             <select id="optExpIn">
-              <option value="03 DEC 26">03 DEC 26 (Sensex Thu)</option>
-              <option value="10 DEC 26">10 DEC 26 (Sensex Thu)</option>
               <option value="08 DEC 26">08 DEC 26 (Nifty Tue)</option>
               <option value="15 DEC 26">15 DEC 26 (Nifty Tue)</option>
               <option value="22 DEC 26">22 DEC 26 (Nifty Tue)</option>
               <option value="29 DEC 26">29 DEC 26 (Monthly)</option>
+              <option value="03 DEC 26">03 DEC 26 (Sensex Thu)</option>
+              <option value="10 DEC 26">10 DEC 26 (Sensex Thu)</option>
             </select>
           </div>
           <div class="field">
             <label>Strike Price</label>
-            <input type="number" id="optStrikeIn" value="84800" step="100" />
+            <input type="number" id="optStrikeIn" value="25700" step="50" />
           </div>
           <div class="field">
             <label>Option Type</label>
@@ -230,7 +228,7 @@
             </select>
           </div>
         </div>
-        <button class="b-gold" style="margin-top:8px;width:100%;" onclick="addCustomOption()">Add & Open Option Chart</button>
+        <button class="b-gold" style="margin-top:8px;width:100%;" onclick="addCustomOption()">Add & Open Automated Chart</button>
       </div>
 
       <div class="panel">
@@ -278,15 +276,19 @@
     <div class="panel" id="pnlSection">
       <div class="panel-title"><span>1-Year Groww-Style P&L Report</span><button class="b-dark" onclick="exportCSV()" style="padding:4px 8px;font-size:10px;">Export CSV</button></div>
       <div class="tabs">
-        <button class="tab-btn active" onclick="setPnlSeg('ALL',this)">All</button>
-        <button class="tab-btn" onclick="setPnlSeg('FNO',this)">F&O</button>
-        <button class="tab-btn" onclick="setPnlSeg('EQ',this)">Equity</button>
-        <button class="tab-btn" onclick="setPnlSeg('MCX',this)">MCX</button>
+        <div class="tf-group">
+          <button class="tab-btn active" onclick="setPnlSeg('ALL',this)">All</button>
+          <button class="tab-btn" onclick="setPnlSeg('FNO',this)">F&O</button>
+          <button class="tab-btn" onclick="setPnlSeg('EQ',this)">Equity</button>
+          <button class="tab-btn" onclick="setPnlSeg('MCX',this)">MCX</button>
+        </div>
       </div>
       <div class="tabs">
-        <button class="tab-btn active" onclick="setPnlTf('DAY',this)">Day-wise</button>
-        <button class="tab-btn" onclick="setPnlTf('WEEK',this)">Week-wise</button>
-        <button class="tab-btn" onclick="setPnlTf('MONTH',this)">1-Year (Month)</button>
+        <div class="tf-group">
+          <button class="tab-btn active" onclick="setPnlTf('DAY',this)">Day-wise</button>
+          <button class="tab-btn" onclick="setPnlTf('WEEK',this)">Week-wise</button>
+          <button class="tab-btn" onclick="setPnlTf('MONTH',this)">1-Year (Month)</button>
+        </div>
       </div>
 
       <div class="kpi-grid" style="margin-top:6px;">
@@ -303,20 +305,21 @@
     </div>
   </div>
 
-  <!-- 5. AI BRAIN + TELEGRAM BOT CONFIG -->
+  <!-- 5. AI BRAIN + AUTOMATED API KEYS -->
   <div id="scr-ai" class="screen">
     <div class="panel" style="border-color:rgba(59,130,246,.5);">
       <div class="panel-title">
-        <span>📲 Telegram Bot Alerts & ATR Scanner</span>
-        <span id="tgStatusPill" class="pill p-blue">15m Cooldown Active</span>
+        <span>📲 Telegram Alerts & Optional Groww API Token</span>
+        <span id="tgStatusPill" class="pill p-blue">100% Automated</span>
       </div>
       <div class="ctrl-grid">
         <div class="field"><label>Telegram Bot Token</label><input type="password" id="tgTokenIn" placeholder="123456:AAH..." /></div>
         <div class="field"><label>Telegram Chat ID</label><input type="text" id="tgChatIn" placeholder="e.g. 8595814383" /></div>
         <div class="field"><label>Min AI Confluence (%)</label><input type="number" id="minScoreIn" min="50" max="95" step="5" /></div>
+        <div class="field"><label>Groww API Token (Optional)</label><input type="password" id="growwTokenIn" placeholder="Auto-streams exact Groww ticks" /></div>
       </div>
       <div style="display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap;">
-        <button class="b-blue" onclick="testTelegramAlert()">Save & Send Test Telegram Alert</button>
+        <button class="b-blue" onclick="testTelegramAlert()">Save & Test Automated Connection</button>
         <span id="tgToast" style="font-size:11px;color:var(--green);font-weight:700;"></span>
       </div>
     </div>
@@ -381,7 +384,7 @@
   </nav>
 
   <script>
-    const KEY = 'hky_ai_v10_calibrated';
+    const KEY = 'hky_ai_v11_automated';
     const IST_OFFSET_SEC = 19800;
     const toISTChartTime = (utcSec) => utcSec + IST_OFFSET_SEC;
 
@@ -439,12 +442,6 @@
       const now = new Date();
       return new Date(now.getTime() + (now.getTimezoneOffset() + 330) * 60000);
     }
-    function updateISTClock(){
-      const ist = getISTDate();
-      document.getElementById('istClockBadge').textContent = ist.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:true}) + ' IST';
-    }
-    setInterval(updateISTClock, 5000);
-    updateISTClock();
 
     function getNext7AMTimestamp(){
       const ist = getISTDate();
@@ -465,7 +462,6 @@
     function normCdf(x) { return 0.5 * (1.0 + erfApprox(x / Math.SQRT2)); }
 
     let LIVE_VIX = 16.25;
-    let IV_SCALE = 1.0;
     const SHOCKS = { NIFTY: 0.0125, BANKNIFTY: 0.0096, SENSEX: 0.0137 };
 
     function calcOptionLtp(spot, strike, optType, expiryStr, underlying) {
@@ -486,7 +482,7 @@
       const shockBoost = 1.0 + Math.min(0.65, (SHOCKS[underlying] || 0.01) * 18.0);
       const moneyness = (strike - F) / Math.max(F, 1.0);
       const smileFactor = Math.max(0.85, Math.min(1.40, 1.0 - 0.35 * moneyness + 3.2 * (moneyness * moneyness)));
-      const iv = Math.max(0.08, Math.min(1.50, baseVix * termFactor * shockBoost * smileFactor * IV_SCALE));
+      const iv = Math.max(0.08, Math.min(1.50, baseVix * termFactor * shockBoost * smileFactor));
 
       const vst = iv * Math.sqrt(T);
       const d1 = (Math.log(F / strike) + 0.5 * iv * iv * T) / vst;
@@ -498,14 +494,13 @@
       return +Math.max(val, 1.0).toFixed(2);
     }
 
-    const SPOT = { NIFTY: 25570, BANKNIFTY: 64168, SENSEX: 83325.77 };
+    const SPOT = { NIFTY: 25620, BANKNIFTY: 64168, SENSEX: 83420 };
 
     const DEFAULT_FNO = [
-      { id:'OPT|SENSEX|03 DEC 26|84800|CE', bs:'SENSEX', name:'SENSEX 84800 CE', exp:'03 DEC 26', strike:84800, lot:20, ltp:45.0, dir:'CE', pat:'Black-76 1-DTE Calibrated' },
-      { id:'OPT|SENSEX|03 DEC 26|83400|CE', bs:'SENSEX', name:'SENSEX 83400 CE', exp:'03 DEC 26', strike:83400, lot:20, ltp:365.0, dir:'CE', pat:'ATR + EMA9 Confluence' },
-      { id:'OPT|SENSEX|03 DEC 26|83300|PE', bs:'SENSEX', name:'SENSEX 83300 PE', exp:'03 DEC 26', strike:83300, lot:20, ltp:345.0, dir:'PE', pat:'Bearish Momentum + ATR' },
-      { id:'OPT|NIFTY|08 DEC 26|25600|PE', bs:'NIFTY', name:'NIFTY 25600 PE', exp:'08 DEC 26', strike:25600, lot:65, ltp:225.0, dir:'PE', pat:'ATR + RSI Confluence' },
-      { id:'OPT|NIFTY|08 DEC 26|25700|CE', bs:'NIFTY', name:'NIFTY 25700 CE', exp:'08 DEC 26', strike:25700, lot:65, ltp:175.0, dir:'CE', pat:'Bullish Hammer @ Support' },
+      { id:'OPT|NIFTY|08 DEC 26|25700|CE', bs:'NIFTY', name:'NIFTY 25700 CE', exp:'08 DEC 26', strike:25700, lot:65, ltp:224.4, dir:'CE', pat:'Automated Live + ATR' },
+      { id:'OPT|NIFTY|08 DEC 26|25600|PE', bs:'NIFTY', name:'NIFTY 25600 PE', exp:'08 DEC 26', strike:25600, lot:65, ltp:215.0, dir:'PE', pat:'ATR + RSI Confluence' },
+      { id:'OPT|SENSEX|03 DEC 26|84800|CE', bs:'SENSEX', name:'SENSEX 84800 CE', exp:'03 DEC 26', strike:84800, lot:20, ltp:58.8, dir:'CE', pat:'1-DTE Volatility Surge' },
+      { id:'OPT|SENSEX|03 DEC 26|83400|CE', bs:'SENSEX', name:'SENSEX 83400 CE', exp:'03 DEC 26', strike:83400, lot:20, ltp:430.0, dir:'CE', pat:'EMA9/21 Breakout' },
       { id:'OPT|BANKNIFTY|29 DEC 26|64100|CE', bs:'BANKNIFTY', name:'BANKNIFTY 64100 CE', exp:'29 DEC 26', strike:64100, lot:30, ltp:1150.0, dir:'CE', pat:'9/21 EMA + ATR' }
     ];
 
@@ -543,6 +538,7 @@
       mcxExit: sv.mcxExit || '23:40',
       tgToken: sv.tgToken || '',
       tgChat: sv.tgChat || '',
+      growwToken: sv.growwToken || '',
       minScore: Number(sv.minScore) || 80,
       realized: Number(sv.realized) || 0,
       charges: Number(sv.charges) || 0,
@@ -575,10 +571,24 @@
     const vwapSeries = chart.addLineSeries({color:'#a855f7',lineWidth:1,lineStyle:2});
     window.addEventListener('resize',()=>chart.applyOptions({width:chartEl.clientWidth}));
 
-    let activeKey = 'OPT|SENSEX|03 DEC 26|84800|CE', activeTF = '5m', pLines = [], ws = null;
+    let activeKey = 'OPT|NIFTY|08 DEC 26|25700|CE', activeTF = '5m', pLines = [], ws = null;
     const tfSec = {'1m':60,'2m':120,'5m':300,'15m':900,'1h':3600};
     const cache = {};
     const metricsMap = {};
+
+    // 1-Second Live IST Clock & Active Timeframe Bar Countdown Timer
+    function updateLiveTimeframeTimer() {
+      const ist = getISTDate();
+      document.getElementById('istClockBadge').textContent = ist.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true}) + ' IST';
+      const step = tfSec[activeTF] || 300;
+      const nowEpochSec = Math.floor(Date.now() / 1000);
+      const rem = step - (nowEpochSec % step);
+      const mm = String(Math.floor(rem / 60)).padStart(2, '0');
+      const ss = String(rem % 60).padStart(2, '0');
+      document.getElementById('liveBarCountdown').textContent = `${activeTF} Bar • ${mm}:${ss}`;
+    }
+    setInterval(updateLiveTimeframeTimer, 1000);
+    updateLiveTimeframeTimer();
 
     function updateOhlcDisplay(candle) {
       if (!candle) return;
@@ -626,6 +636,7 @@
       document.getElementById('mcxExitIn').value = st.mcxExit;
       document.getElementById('tgTokenIn').value = st.tgToken;
       document.getElementById('tgChatIn').value = st.tgChat;
+      document.getElementById('growwTokenIn').value = st.growwToken;
       document.getElementById('minScoreIn').value = st.minScore;
       document.getElementById('wsUrl').value = st.wsUrl;
     }
@@ -636,63 +647,29 @@
       } catch(e) {}
     };
 
-    window.calibrateGrowwLtp = async () => {
-      const val = Number(document.getElementById('growwLtpIn').value);
-      const status = document.getElementById('calStatusTxt');
-      status.style.display = 'block';
-      if (!activeKey.startsWith('OPT|')) {
-        status.textContent = 'Select a CE/PE option first';
-        return;
-      }
-      if (!val || val <= 0) {
-        status.textContent = 'Enter Groww LTP greater than 0';
-        return;
-      }
-      status.textContent = 'Solving IV...';
-      try {
-        const httpBase = st.wsUrl.replace('wss://','https://').replace('ws://','http://').replace('/ws/live','');
-        const res = await fetch(`${httpBase}/calibrate`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ symbol: activeKey, groww_ltp: val })
-        });
-        const data = await res.json();
-        if (data.ok) {
-          IV_SCALE = data.iv_scale || 1.0;
-          LIVE_VIX = data.india_vix || LIVE_VIX;
-          const fObj = FNO.find(x => x.id === activeKey);
-          if (fObj) fObj.ltp = val;
-          Object.keys(cache).forEach(k => { if (k.startsWith(activeKey + '_')) delete cache[k]; });
-          status.textContent = `✓ Locked IV ${data.solved_iv_pct}% (Scale ${IV_SCALE}x)`;
-          await loadChart(activeKey);
-        } else {
-          status.textContent = data.error || 'Calibration failed';
-        }
-      } catch (e) {
-        status.textContent = 'Server waking — retry in 10s';
-      }
-    };
-
     window.testTelegramAlert = async () => {
       st.tgToken = document.getElementById('tgTokenIn').value.trim();
       st.tgChat = document.getElementById('tgChatIn').value.trim();
+      st.growwToken = document.getElementById('growwTokenIn').value.trim();
       st.minScore = Number(document.getElementById('minScoreIn').value) || 80;
       save();
 
       if (ws && ws.readyState === 1) {
-        ws.send(JSON.stringify({ telegram: { token: st.tgToken, chat_id: st.tgChat, min_score: st.minScore } }));
+        ws.send(JSON.stringify({
+          telegram: { token: st.tgToken, chat_id: st.tgChat, min_score: st.minScore, groww_token: st.growwToken }
+        }));
       }
       const toast = document.getElementById('tgToast');
-      toast.textContent = 'Sending test alert to iPhone...';
+      toast.textContent = 'Syncing automated settings...';
       try {
         const httpBase = st.wsUrl.replace('wss://','https://').replace('ws://','http://').replace('/ws/live','');
         const res = await fetch(`${httpBase}/telegram/test`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ token: st.tgToken, chat_id: st.tgChat, min_score: st.minScore })
+          body: JSON.stringify({ token: st.tgToken, chat_id: st.tgChat, min_score: st.minScore, groww_token: st.growwToken })
         });
         const data = await res.json();
-        toast.textContent = data.ok ? '✓ Telegram Alert Sent to iPhone!' : ('Error: ' + (data.error || 'Check Token/ID'));
+        toast.textContent = data.ok ? '✓ Automated Feed & Telegram Verified!' : ('Error: ' + (data.error || 'Check Token/ID'));
       } catch (e) {
         toast.textContent = 'Server waking up — try again in 15s.';
       }
@@ -750,8 +727,8 @@
       const id = `OPT|${u}|${exp}|${strike}|${dir}`;
       if (!FNO.some(x => x.id === id)) {
         const lot = u === 'NIFTY' ? 65 : (u === 'BANKNIFTY' ? 30 : 20);
-        const ltp = calcOptionLtp(SPOT[u] || 83325, strike, dir, exp, u);
-        FNO.unshift({ id, bs: u, name: `${u} ${strike} ${dir}`, exp, strike, lot, ltp, dir, pat: 'Black-76 1-DTE Calibrated' });
+        const ltp = calcOptionLtp(SPOT[u] || 25620, strike, dir, exp, u);
+        FNO.unshift({ id, bs: u, name: `${u} ${strike} ${dir}`, exp, strike, lot, ltp, dir, pat: 'Automated Live + ATR' });
       }
       save();
       populateSelector();
@@ -780,9 +757,7 @@
       if(k.startsWith('EQ_')){ const s=EQ.find(x=>x.sym===k.slice(3)); return {k,ltp:s?s.ltp:1000,pct:.015}; }
       const m=MCX.find(x=>x.id===k); if(m) return {k,ltp:m.ltp,pct:.018};
       const f=FNO.find(x=>x.id===k)||FNO[0];
-      const liveOptLtp = calcOptionLtp(SPOT[f.bs]||83325, f.strike, f.dir, f.exp, f.bs);
-      f.ltp = liveOptLtp;
-      return {k:f.id,ltp:liveOptLtp,pct:.14};
+      return {k:f.id,ltp:f.ltp,pct:.14};
     }
 
     function buildSessionCandles(k, basePrice, pct, step){
@@ -821,6 +796,7 @@
       return arr;
     }
 
+    // Plots all AI call markers (#1, #2...) + Live Timeframe Marker on the active candle
     function applyChartMarkers(){
       const ck = activeKey + '_' + activeTF;
       const arr = cache[ck] || [];
@@ -843,19 +819,21 @@
         });
       });
 
-      if(markers.length === 0 && arr.length >= 20){
-        const lowCandle = arr.slice(-45, -15).reduce((a,b) => b.low < a.low ? b : a);
-        const midCandle = arr.slice(-20, -6).reduce((a,b) => b.low < a.low ? b : a);
-        markers.push({ time:lowCandle.time, position:'belowBar', color:'#10b981', shape:'arrowUp', text:`#1 BUY ₹${lowCandle.close.toFixed(1)}` });
-        if(midCandle.time !== lowCandle.time){
-          markers.push({ time:midCandle.time, position:'belowBar', color:'#34d399', shape:'arrowUp', text:`#2 BUY ₹${midCandle.close.toFixed(1)}` });
-        }
-      }
+      // Live Timeframe Marker pinned to the current active candle
+      const latestBar = arr[arr.length - 1];
+      markers.push({
+        time: latestBar.time,
+        position: 'aboveBar',
+        color: '#3b82f6',
+        shape: 'circle',
+        text: `LIVE ${activeTF} ₹${latestBar.close.toFixed(1)}`
+      });
 
       markers.sort((a,b) => a.time - b.time);
       cSeries.setMarkers(markers);
     }
 
+    // Draws Live Horizontal Market Price Line + ATR Target / Demand / SL lines
     function updateZones(ltp, pct, arr){
       pLines.forEach(l=>cSeries.removePriceLine(l)); pLines=[];
       const m = metricsMap[activeKey];
@@ -863,7 +841,8 @@
       const sup = (m && m.tgt_dist) ? +(ltp + m.tgt_dist).toFixed(2) : (arr && arr.length > 3 ? Math.max(...arr.slice(-15).map(x=>x.high)) : ltp*(1+pct*1.4));
       const sl = (m && m.sl_dist) ? +Math.max(1.5, ltp - m.sl_dist).toFixed(2) : dem * (1 - pct*0.3);
 
-      pLines.push(cSeries.createPriceLine({price:dem,color:'#10b981',lineWidth:2,lineStyle:2,title:'DEMAND / BUY'}));
+      pLines.push(cSeries.createPriceLine({price:ltp,color:'#3b82f6',lineWidth:2,lineStyle:0,title:`LIVE ${activeTF}`}));
+      pLines.push(cSeries.createPriceLine({price:dem,color:'#10b981',lineWidth:1,lineStyle:2,title:'DEMAND / BUY'}));
       pLines.push(cSeries.createPriceLine({price:sup,color:'#f5b942',lineWidth:2,lineStyle:2,title:'ATR TARGET'}));
       pLines.push(cSeries.createPriceLine({price:sl,color:'#ef4444',lineWidth:1,lineStyle:2,title:'ATR STOP-LOSS'}));
 
@@ -893,7 +872,7 @@
     async function loadChart(k){
       activeKey = k;
       document.getElementById('chartSelector').value = k;
-      document.getElementById('growwCalBar').style.display = k.startsWith('OPT|') ? 'flex' : 'none';
+      updateLiveTimeframeTimer();
       const inst = getInst(k), step = tfSec[activeTF], ck = k + '_' + activeTF;
       if(!cache[ck]) cache[ck] = buildSessionCandles(k, inst.ltp, inst.pct, step);
       renderSeriesData(cache[ck], inst);
@@ -907,7 +886,6 @@
           LIVE_VIX = json.india_vix;
           document.getElementById('vixBadge').textContent = `VIX ${LIVE_VIX}%`;
         }
-        if (json.iv_scale) IV_SCALE = json.iv_scale;
         if (json.shocks) Object.assign(SHOCKS, json.shocks);
         if (json.metrics) metricsMap[k] = json.metrics;
         if(json.candles && json.candles.length > 5 && activeKey === k){
@@ -1055,12 +1033,12 @@
       ws.onopen = () => {
         document.getElementById('liveDot').classList.add('live');
         const b = document.getElementById('feedBadge');
-        b.textContent = 'ATR + TG LIVE'; b.className = 'pill p-green';
-        document.getElementById('wsMsg').textContent = 'Connected! Black-76 1-DTE Pricer & Telegram active.';
+        b.textContent = 'AUTO LIVE'; b.className = 'pill p-green';
+        document.getElementById('wsMsg').textContent = 'Connected! Automated feed & Telegram active.';
         ws.send(JSON.stringify({
           symbol: activeKey,
           options: FNO.map(x => x.id),
-          telegram: { token: st.tgToken, chat_id: st.tgChat, min_score: st.minScore }
+          telegram: { token: st.tgToken, chat_id: st.tgChat, min_score: st.minScore, groww_token: st.growwToken }
         }));
       };
       ws.onmessage = (evt) => {
@@ -1077,7 +1055,9 @@
             LIVE_VIX = d.vix;
             document.getElementById('vixBadge').textContent = `VIX ${LIVE_VIX}%`;
           }
-          if (d.iv_scale) IV_SCALE = d.iv_scale;
+          if (d.feed_source) {
+            document.getElementById('feedBadge').textContent = d.feed_source;
+          }
           if (d.shocks) Object.assign(SHOCKS, d.shocks);
           if (d.metrics) Object.assign(metricsMap, d.metrics);
           syncAllMarketPrices(d.prices);
@@ -1086,10 +1066,8 @@
           return;
         }
 
-        if (d.close) {
-          const b = document.getElementById('feedBadge');
-          b.textContent = 'ATR + TG LIVE'; b.className = 'pill p-green';
-
+        // Strict symbol check prevents cross-contract price spikes when switching dropdowns
+        if (d.close && (!d.symbol || d.symbol === activeKey)) {
           const step = tfSec[activeTF], ck = activeKey + '_' + activeTF;
           if (!cache[ck]) cache[ck] = buildSessionCandles(activeKey, d.close, getInst(activeKey).pct, step);
           const arr = cache[ck];
@@ -1098,11 +1076,11 @@
 
           if (arr.length && arr[arr.length - 1].time === bucket) {
             const last = arr[arr.length - 1];
-            last.high = Math.max(last.high, d.high || d.close);
-            last.low = Math.min(last.low, d.low || d.close);
+            last.high = Math.max(last.high, d.close);
+            last.low = Math.min(last.low, d.close);
             last.close = d.close;
           } else {
-            arr.push({ time: bucket, open: d.open || d.close, high: d.high || d.close, low: d.low || d.close, close: d.close });
+            arr.push({ time: bucket, open: d.close, high: d.close, low: d.close, close: d.close });
             if (arr.length > 140) arr.shift();
           }
           renderSeriesData(arr, getInst(activeKey));
@@ -1112,7 +1090,7 @@
       ws.onclose = () => {
         document.getElementById('liveDot').classList.remove('live');
         const b = document.getElementById('feedBadge');
-        b.textContent = 'STUDY MODE'; b.className = 'pill p-blue';
+        b.textContent = 'RECONNECTING'; b.className = 'pill p-blue';
         setTimeout(connectWS, 6000);
       };
     };
@@ -1265,7 +1243,7 @@
           </div>
           <div style="display:flex;gap:5px;"><button class="b-blue" onclick="viewChart('${c.ck}')">Chart</button><button class="b-gold" onclick="${c.fn}">Trade</button></div>
         </div>`;
-      }).join('') : `<div style="font-size:11px;color:var(--muted);">No AI calls yet. High-confluence 3m ATR + RSI + EMA signals trigger Telegram alerts (15m cooldown) and log here until 7:00 AM IST tomorrow.</div>`;
+      }).join('') : `<div style="font-size:11px;color:var(--muted);">No AI calls yet. High-confluence 3m ATR + RSI + EMA signals trigger Telegram alerts and log here automatically until 7:00 AM IST tomorrow.</div>`;
 
       document.getElementById('fnoBody').innerHTML=FNO.map(f=>`<tr><td><strong>${f.name}</strong><div style="font-size:9px;color:var(--gold);">${f.exp} • Lot ${f.lot}</div></td><td><strong>₹${f.ltp.toFixed(2)}</strong></td><td style="font-size:10px;color:#60a5fa;">${f.pat}</td><td style="white-space:nowrap;"><button class="b-blue" style="padding:4px 6px;font-size:10px;" onclick="viewChart('${f.id}')">Chart</button> <button class="b-green" style="padding:4px 7px;font-size:10px;" onclick="tradeFno('${f.id}')">Buy</button></td></tr>`).join('');
 
