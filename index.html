@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="HKY-AI" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <link rel="manifest" href="./manifest.json" />
-  <title>HKY-AI Prestige — Institutional Trading Terminal</title>
+  <title>HKY-AI Prestige — F&O, Equity & Commodities Terminal</title>
   <script src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
   <style>
     :root{
@@ -22,6 +22,8 @@
       --green-soft:rgba(16,185,129,.12);
       --red:#ef4444;
       --red-soft:rgba(239,68,68,.12);
+      --blue:#3b82f6;
+      --blue-soft:rgba(59,130,246,.12);
       --text:#f9fafb;
       --sub:#9ca3af;
       --muted:#6b7280;
@@ -30,30 +32,30 @@
     body{
       background:var(--bg);
       color:var(--text);
-      padding:calc(12px + env(safe-area-inset-top)) 12px 90px 12px;
+      padding:calc(10px + env(safe-area-inset-top)) 12px 92px 12px;
       min-height:100vh;
       -webkit-font-smoothing:antialiased;
     }
-
-    /* Clean Classy Header */
     .header{
       background:var(--card);
       border:1px solid var(--border);
       border-radius:14px;
-      padding:12px 14px;
-      margin-bottom:12px;
+      padding:11px 13px;
+      margin-bottom:10px;
       display:flex;
       justify-content:space-between;
       align-items:center;
       gap:8px;
     }
-    .brand{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+    .brand{display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
     .dot{width:8px;height:8px;border-radius:50%;background:var(--muted);}
     .dot.live{background:var(--green);}
     .brand h1{font-size:15px;font-weight:700;color:var(--text);letter-spacing:.3px;}
     .badge{font-size:10px;padding:3px 8px;border-radius:6px;font-weight:600;background:#1f2937;color:var(--sub);border:1px solid #374151;}
     .badge-gold{background:var(--gold-soft);color:var(--gold);border-color:rgba(234,179,8,.3);}
     .badge-green{background:var(--green-soft);color:var(--green);border-color:rgba(16,185,129,.3);}
+    .badge-red{background:var(--red-soft);color:var(--red);border-color:rgba(239,68,68,.3);}
+    .badge-blue{background:var(--blue-soft);color:var(--blue);border-color:rgba(59,130,246,.3);}
 
     button{border:none;border-radius:8px;padding:7px 11px;font-size:11px;font-weight:600;cursor:pointer;color:var(--text);transition:opacity .15s;}
     button:active{opacity:.8;transform:scale(.98);}
@@ -64,72 +66,61 @@
 
     .screen{display:none;} .screen.active{display:block;}
 
-    /* Minimalist Capital & Balance Card */
-    .cap-card{
+    .win-banner{
       background:var(--card);
       border:1px solid var(--border);
       border-radius:14px;
       padding:12px 14px;
-      margin-bottom:12px;
-      cursor:pointer;
+      margin-bottom:10px;
     }
-    .cap-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
-    .cap-top span{font-size:11px;font-weight:600;color:var(--sub);text-transform:uppercase;letter-spacing:.4px;}
-    .cap-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
-    .cap-item{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:9px 8px;text-align:center;}
-    .cap-item .lbl{font-size:10px;color:var(--muted);margin-bottom:3px;}
-    .cap-item .val{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;}
-    .progress-track{height:4px;background:#1f2937;border-radius:999px;overflow:hidden;margin-top:10px;}
-    .progress-fill{height:100%;background:var(--gold);transition:width .25s ease;}
+    .win-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;}
+    .win-title{font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px;}
+    .win-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+    .toggle-pill{display:flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--border);padding:5px 9px;border-radius:8px;font-size:11px;font-weight:600;}
 
-    /* KPI Grid */
-    .kpi-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px;}
-    @media(min-width:700px){.kpi-grid{grid-template-columns:repeat(4,1fr);}}
-    .kpi{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:11px 12px;cursor:pointer;}
-    .kpi .lbl{font-size:10px;color:var(--sub);text-transform:uppercase;letter-spacing:.3px;display:flex;justify-content:space-between;}
-    .kpi .val{font-size:16px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums;}
-    .kpi .sub{font-size:10px;color:var(--muted);margin-top:2px;}
+    .seg-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;}
+    @media(min-width:640px){.seg-grid{grid-template-columns:repeat(4,1fr);}}
+    .seg-box{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:8px 9px;}
+    .seg-box .lbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.3px;margin-bottom:3px;}
+    .seg-box .val{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;}
 
-    .green{color:var(--green);} .red{color:var(--red);} .gold{color:var(--gold);} .white{color:var(--text);}
+    .gate-bar{
+      display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;
+      padding:9px 11px;border-radius:10px;margin-bottom:10px;font-size:11px;font-weight:600;
+      border:1px solid var(--border);background:var(--bg);
+    }
+    .gate-bar.locked{border-color:rgba(234,179,8,.4);background:rgba(234,179,8,.08);color:var(--gold);}
+    .gate-bar.open{border-color:rgba(16,185,129,.4);background:rgba(16,185,129,.08);color:var(--green);}
 
-    /* Segment Toggles */
-    .switch-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;}
-    .sw-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:9px 10px;display:flex;flex-direction:column;gap:3px;}
-    .sw-card label{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:11px;color:var(--text);}
-    .sw-card .free-txt{font-size:10px;color:var(--sub);font-variant-numeric:tabular-nums;}
-    .sw-card .used-txt{font-size:9px;color:var(--muted);font-variant-numeric:tabular-nums;}
+    .green{color:var(--green);} .red{color:var(--red);} .gold{color:var(--gold);} .white{color:var(--text);} .blue{color:var(--blue);}
 
-    /* Watchlist Strip */
-    .scan-strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px;scrollbar-width:none;}
-    .scan-chip{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:8px 10px;min-width:122px;flex-shrink:0;cursor:pointer;}
+    .scan-strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px;scrollbar-width:none;}
+    .scan-chip{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:8px 10px;min-width:124px;flex-shrink:0;cursor:pointer;}
     .scan-chip.selected{border-color:var(--gold);background:var(--card-elev);}
-    .scan-chip .s-name{font-size:10px;color:var(--sub);font-weight:600;display:flex;justify-content:space-between;}
+    .scan-chip .s-name{font-size:10px;color:var(--sub);font-weight:600;display:flex;justify-content:space-between;gap:4px;}
     .scan-chip .s-ltp{font-size:13px;font-weight:700;margin-top:3px;font-variant-numeric:tabular-nums;}
 
-    /* Panels */
-    .panel{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin-bottom:12px;}
+    .panel{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin-bottom:10px;}
     .panel-title{font-size:11px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.4px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;}
 
-    .tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;}
+    .tabs{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;}
     .tf-group{display:flex;gap:5px;flex-wrap:wrap;}
     .tab-btn{background:var(--bg);border:1px solid var(--border);color:var(--sub);padding:5px 10px;border-radius:7px;font-size:11px;font-weight:600;}
     .tab-btn.active{background:var(--gold);color:#0b0f19;border-color:var(--gold);font-weight:700;}
 
-    #chart{width:100%;height:280px;}
+    #chart{width:100%;height:265px;}
     .ohlc-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;font-size:11px;margin-bottom:8px;background:var(--bg);padding:8px 10px;border-radius:8px;border:1px solid var(--border);font-variant-numeric:tabular-nums;}
     .ohlc-vals{display:flex;gap:9px;flex-wrap:wrap;font-weight:600;}
     .ohlc-vals span b{color:var(--muted);font-weight:500;margin-right:3px;}
     .zone-bar{display:flex;gap:10px;flex-wrap:wrap;font-size:10px;color:var(--sub);margin-bottom:8px;background:var(--bg);padding:7px 10px;border-radius:8px;border:1px solid var(--border);}
     .zone-bar strong{color:var(--text);}
 
-    /* List Cards */
     .card-item{background:var(--bg);border:1px solid var(--border);border-left:3px solid var(--gold);border-radius:10px;padding:10px 11px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;}
     .card-item.bull{border-left-color:var(--green);} .card-item.bear{border-left-color:var(--red);}
     .pos-metrics{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;}
     .m-tag{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:3px 7px;font-size:10px;color:var(--sub);font-variant-numeric:tabular-nums;}
 
-    /* Tables & Inputs */
-    .table-wrap{overflow-x:auto;max-height:380px;overflow-y:auto;}
+    .table-wrap{overflow-x:auto;max-height:360px;overflow-y:auto;}
     table{width:100%;border-collapse:collapse;font-size:11px;}
     th{text-align:left;color:var(--muted);font-size:10px;font-weight:600;padding:7px 4px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--card);}
     td{padding:8px 4px;border-bottom:1px solid var(--border);}
@@ -137,15 +128,20 @@
     .field{display:flex;flex-direction:column;gap:4px;font-size:10px;color:var(--sub);}
     input[type="number"],input[type="text"],input[type="password"],select{background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 9px;font-size:12px;font-weight:500;width:100%;}
 
-    .pnl-bars{display:flex;align-items:flex-end;gap:8px;height:150px;padding:18px 4px 4px 4px;overflow-x:auto;border-bottom:1px solid var(--border);margin-bottom:10px;}
+    .kpi-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px;}
+    @media(min-width:700px){.kpi-grid{grid-template-columns:repeat(4,1fr);}}
+    .kpi{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px;}
+    .kpi .lbl{font-size:10px;color:var(--sub);text-transform:uppercase;}
+    .kpi .val{font-size:15px;font-weight:700;margin-top:3px;font-variant-numeric:tabular-nums;}
+
+    .pnl-bars{display:flex;align-items:flex-end;gap:8px;height:145px;padding:18px 4px 4px 4px;overflow-x:auto;border-bottom:1px solid var(--border);margin-bottom:10px;}
     .bar-col{display:flex;flex-direction:column;align-items:center;min-width:44px;flex:1;}
     .bar-val{font-size:9px;font-weight:600;margin-bottom:4px;white-space:nowrap;}
     .bar-fill{width:18px;border-radius:4px 4px 0 0;min-height:4px;}
     .bar-lbl{font-size:9px;color:var(--muted);margin-top:5px;}
 
-    /* Bottom Nav */
-    .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:rgba(17,24,39,.96);backdrop-filter:blur(12px);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:8px 4px calc(10px + env(safe-area-inset-bottom)) 4px;z-index:999;}
-    .nav-btn{background:none;border:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:600;padding:4px 8px;border-radius:8px;}
+    .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:rgba(17,24,39,.97);backdrop-filter:blur(12px);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:7px 2px calc(9px + env(safe-area-inset-bottom)) 2px;z-index:999;}
+    .nav-btn{background:none;border:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;font-weight:600;padding:4px 6px;border-radius:8px;flex:1;}
     .nav-btn .ico{font-size:16px;} .nav-btn.active{color:var(--gold);}
     #updBanner{display:none;background:var(--gold);color:#0b0f19;text-align:center;font-size:11px;font-weight:700;padding:6px;border-radius:8px;margin-bottom:10px;}
   </style>
@@ -153,243 +149,282 @@
 <body>
   <div id="updBanner">Update detected — Syncing automatically...</div>
 
-  <!-- Header -->
+  <!-- Global Header -->
   <div class="header">
     <div class="brand">
       <div class="dot" id="liveDot"></div>
       <h1>HKY-AI PRESTIGE</h1>
       <span id="feedBadge" class="badge badge-gold">SYNCING</span>
-      <span id="vixBadge" class="badge">VIX 15.8%</span>
       <span id="istClockBadge" class="badge">IST</span>
     </div>
-    <div style="display:flex;gap:6px;">
+    <div style="display:flex;gap:6px;align-items:center;">
+      <span class="badge" id="hdrRemBal">Free: ₹1,00,000</span>
       <button class="btn-ghost" onclick="checkForAutoUpdate(true)" title="Sync Now">↻</button>
-      <button id="closeAllBtn" class="btn-red">Exit All</button>
     </div>
   </div>
 
-  <!-- 1. HOME -->
-  <div id="scr-home" class="screen active">
-    <!-- Clean Capital & Balance Telemetry -->
-    <div class="cap-card" onclick="go('pos',document.querySelectorAll('.nav-btn')[3])">
-      <div class="cap-top">
-        <span>Account Capital & Margin</span>
-        <span id="capUtilPctBadge" class="badge badge-gold">0% Utilized</span>
-      </div>
-      <div class="cap-grid">
-        <div class="cap-item">
-          <div class="lbl">Net Account</div>
-          <div class="val white" id="balVal">₹1,00,000</div>
-        </div>
-        <div class="cap-item">
-          <div class="lbl">Utilized</div>
-          <div class="val gold" id="usedCapVal">₹0</div>
-        </div>
-        <div class="cap-item">
-          <div class="lbl">Remaining</div>
-          <div class="val green" id="remCapVal">₹1,00,000</div>
-        </div>
-      </div>
-      <div class="progress-track"><div class="progress-fill" id="capBarFill" style="width:0%;"></div></div>
+  <!-- SHARED CHART MODULE (Dynamically Docked into F&O, Equity, or Commodities Window) -->
+  <div id="sharedChartPanel" class="panel">
+    <div class="panel-title">
+      <span id="chartWindowTitle">⚡ F&O Option Chart</span>
+      <select id="chartSelector" style="width:auto;max-width:210px;padding:5px 8px;font-size:11px;"></select>
     </div>
-
-    <!-- Auto-Trading Segment Toggles -->
-    <div class="switch-row">
-      <div class="sw-card">
-        <label><span>F&O Auto</span><input type="checkbox" id="swFno" checked /></label>
-        <span class="free-txt" id="homeFnoSub">Free: ₹50,000</span>
-        <span class="used-txt" id="homeFnoUsed">Used: ₹0</span>
-      </div>
-      <div class="sw-card">
-        <label><span>Equity Auto</span><input type="checkbox" id="swEq" checked /></label>
-        <span class="free-txt" id="homeEqSub">Free: ₹25,000</span>
-        <span class="used-txt" id="homeEqUsed">Used: ₹0</span>
-      </div>
-      <div class="sw-card">
-        <label><span>MCX Auto</span><input type="checkbox" id="swMcx" checked /></label>
-        <span class="free-txt" id="homeMcxSub">Free: ₹25,000</span>
-        <span class="used-txt" id="homeMcxUsed">Used: ₹0</span>
-      </div>
-    </div>
-
-    <!-- Watchlist Strip -->
-    <div class="scan-strip" id="bgScanStrip"></div>
-
-    <!-- KPI Summary -->
-    <div class="kpi-grid">
-      <div class="kpi" onclick="openPnlSection()">
-        <div class="lbl"><span>Today's Net P&L</span><span>›</span></div>
-        <div class="val" id="pnlVal">₹0.00</div>
-        <div class="sub" id="chgVal">Charges: ₹0.00</div>
-      </div>
-      <div class="kpi" onclick="go('pos',document.querySelectorAll('.nav-btn')[3])">
-        <div class="lbl"><span>Open Positions</span><span>›</span></div>
-        <div class="val white" id="openCntVal">0 Open</div>
-        <div class="sub" id="winVal">Win Rate: 0%</div>
-      </div>
-      <div class="kpi" onclick="go('ai',document.querySelectorAll('.nav-btn')[4])">
-        <div class="lbl"><span>AI Confluence</span><span>›</span></div>
-        <div class="val gold" id="atrKpiVal">Score —%</div>
-        <div class="sub" id="rsiKpiSub">ATR — • RSI —</div>
-      </div>
-      <div class="kpi" onclick="go('nse',document.querySelectorAll('.nav-btn')[1])">
-        <div class="lbl"><span>Top Mover</span><span>›</span></div>
-        <div class="val white" id="topMoverVal">Scanning...</div>
-        <div class="sub" id="topMoverSub">Auto-rotating NSE</div>
-      </div>
-    </div>
-
-    <!-- Chart Panel -->
-    <div class="panel">
-      <div class="panel-title">
-        <span>Live Option & Contract Chart</span>
-        <select id="chartSelector" style="width:auto;max-width:210px;padding:5px 8px;font-size:11px;"></select>
-      </div>
-      <div class="tabs" id="tfTabs">
-        <div class="tf-group">
-          <button class="tab-btn" onclick="setTF('1m',this)">1m</button>
-          <button class="tab-btn" onclick="setTF('2m',this)">2m</button>
-          <button class="tab-btn active" onclick="setTF('5m',this)">5m</button>
-          <button class="tab-btn" onclick="setTF('15m',this)">15m</button>
-          <button class="tab-btn" onclick="setTF('1h',this)">1H</button>
-        </div>
-        <span class="badge badge-gold" id="liveBarCountdown" style="font-variant-numeric:tabular-nums;">5m • 00:00</span>
-      </div>
-
-      <div class="ohlc-bar" id="ohlcBar">
-        <span class="gold" style="font-weight:700;" id="ohlcTime">IST Session</span>
-        <div class="ohlc-vals" id="ohlcValues">
-          <span><b>O</b><span id="oVal">—</span></span>
-          <span><b>H</b><span id="hVal">—</span></span>
-          <span><b>L</b><span id="lVal">—</span></span>
-          <span><b>C</b><span id="cVal">—</span></span>
-          <span id="chgPctVal"></span>
-        </div>
-      </div>
-
-      <div class="zone-bar">
-        <span>LTP: <strong id="cLtp">—</strong></span>
-        <span>Demand: <strong class="green" id="zDem">—</strong></span>
-        <span>Target: <strong class="gold" id="zSup">—</strong></span>
-        <span>ATR(14): <strong id="zAtr">—</strong></span>
-        <span>SL: <strong class="red" id="zSl">—</strong></span>
-      </div>
-      <div id="chart"></div>
-      <div style="font-size:10px;color:var(--muted);margin-top:6px;" id="marketStateNote">Auto-Exit at 15:15 IST (NSE) & 23:40 IST (MCX)</div>
-    </div>
-
-    <!-- AI Calls Log -->
-    <div class="panel">
-      <div class="panel-title">
-        <span>AI Calls Log (Kept Until 7:00 AM IST)</span>
-        <span class="badge" id="callCountBadge">0 Retained</span>
-      </div>
-      <div id="liveCallsList"></div>
-    </div>
-  </div>
-
-  <!-- 2. NSE MARKETS -->
-  <div id="scr-nse" class="screen">
-    <div class="tabs">
+    <div class="tabs" id="tfTabs">
       <div class="tf-group">
-        <button class="tab-btn active" id="tFno" onclick="switchNse('FNO')">F&O Options (CE/PE)</button>
-        <button class="tab-btn" id="tEq" onclick="switchNse('EQ')">Top Market Movers</button>
+        <button class="tab-btn" onclick="setTF('1m',this)">1m</button>
+        <button class="tab-btn" onclick="setTF('2m',this)">2m</button>
+        <button class="tab-btn active" onclick="setTF('5m',this)">5m</button>
+        <button class="tab-btn" onclick="setTF('15m',this)">15m</button>
+        <button class="tab-btn" onclick="setTF('1h',this)">1H</button>
+      </div>
+      <span class="badge badge-gold" id="liveBarCountdown" style="font-variant-numeric:tabular-nums;">5m • 00:00</span>
+    </div>
+
+    <div class="ohlc-bar">
+      <span class="gold" style="font-weight:700;" id="ohlcTime">IST Session</span>
+      <div class="ohlc-vals">
+        <span><b>O</b><span id="oVal">—</span></span>
+        <span><b>H</b><span id="hVal">—</span></span>
+        <span><b>L</b><span id="lVal">—</span></span>
+        <span><b>C</b><span id="cVal">—</span></span>
+        <span id="chgPctVal"></span>
       </div>
     </div>
-    <div id="nse-fno">
-      <div class="panel">
-        <div class="panel-title"><span>Add Custom CE / PE Strike</span><span class="badge badge-gold">Auto-ATM Active</span></div>
-        <div class="ctrl-grid">
-          <div class="field">
-            <label>Index</label>
-            <select id="optIdxIn">
-              <option value="NIFTY">NIFTY (Lot 65)</option>
-              <option value="SENSEX">SENSEX (Lot 20)</option>
-              <option value="BANKNIFTY">BANKNIFTY (Lot 30)</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>Expiry Date (2026)</label>
-            <select id="optExpIn">
-              <option value="08 DEC 26">08 DEC 26 (Nifty Tue)</option>
-              <option value="15 DEC 26">15 DEC 26 (Nifty Tue)</option>
-              <option value="22 DEC 26">22 DEC 26 (Nifty Tue)</option>
-              <option value="29 DEC 26">29 DEC 26 (Monthly)</option>
-              <option value="03 DEC 26">03 DEC 26 (Sensex Thu)</option>
-              <option value="10 DEC 26">10 DEC 26 (Sensex Thu)</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>Strike Price</label>
-            <input type="number" id="optStrikeIn" value="25650" step="50" />
-          </div>
-          <div class="field">
-            <label>Option Type</label>
-            <select id="optTypeIn">
-              <option value="CE">CE (Call)</option>
-              <option value="PE">PE (Put)</option>
-            </select>
-          </div>
+
+    <div class="zone-bar">
+      <span>LTP: <strong id="cLtp">—</strong></span>
+      <span>Demand: <strong class="green" id="zDem">—</strong></span>
+      <span>Target: <strong class="gold" id="zSup">—</strong></span>
+      <span>ATR(14): <strong id="zAtr">—</strong></span>
+      <span>SL: <strong class="red" id="zSl">—</strong></span>
+    </div>
+    <div id="chart"></div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- WINDOW 1: F&O OPTIONS (COMPLETELY INDEPENDENT)            -->
+  <!-- ========================================================= -->
+  <div id="scr-fno" class="screen active">
+    <div class="win-banner">
+      <div class="win-top">
+        <div class="win-title"><span>⚡ F&O Options Window</span><span class="badge badge-blue">NSE / BSE</span></div>
+        <div class="win-actions">
+          <label class="toggle-pill"><input type="checkbox" id="swFno" checked /> Auto-Trade F&O</label>
+          <button class="btn-red" onclick="exitSegment('FNO')">Exit F&O</button>
         </div>
-        <button class="btn-primary" style="margin-top:10px;width:100%;" onclick="addCustomOption()">Add & View Chart</button>
       </div>
-
-      <div class="panel">
-        <div class="panel-title"><span>Active CE & PE Option Contracts</span><span class="badge badge-green">Exit 15:15 IST</span></div>
-        <div class="table-wrap"><table><thead><tr><th>Contract</th><th>LTP</th><th>Setup</th><th>Action</th></tr></thead><tbody id="fnoBody"></tbody></table></div>
+      <div class="seg-grid">
+        <div class="seg-box"><div class="lbl">F&O Pool</div><div class="val white" id="fnoPoolVal">₹50,000</div></div>
+        <div class="seg-box"><div class="lbl">Utilized</div><div class="val gold" id="fnoUsedVal">₹0</div></div>
+        <div class="seg-box"><div class="lbl">Remaining</div><div class="val green" id="fnoFreeVal">₹50,000</div></div>
+        <div class="seg-box"><div class="lbl">F&O Live P&L</div><div class="val" id="fnoPnlVal">₹0.0</div></div>
       </div>
     </div>
 
-    <div id="nse-eq" class="panel" style="display:none;">
-      <div class="panel-title"><span>Live Top Market Movers</span><span class="badge">Auto-Ranked</span></div>
-      <input type="text" id="eqSearch" placeholder="Filter stocks..." style="margin-bottom:8px;" />
+    <div class="scan-strip" id="fnoStrip"></div>
+    <div id="chartDock-fno"></div>
+
+    <div class="panel">
+      <div class="panel-title"><span>Add Custom CE / PE Strike</span><span class="badge badge-gold">Auto-Exit 15:15 IST</span></div>
+      <div class="ctrl-grid">
+        <div class="field">
+          <label>Index</label>
+          <select id="optIdxIn">
+            <option value="NIFTY">NIFTY (Lot 65)</option>
+            <option value="SENSEX">SENSEX (Lot 20)</option>
+            <option value="BANKNIFTY">BANKNIFTY (Lot 30)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Expiry Date (2026)</label>
+          <select id="optExpIn">
+            <option value="08 DEC 26">08 DEC 26 (Nifty Tue)</option>
+            <option value="15 DEC 26">15 DEC 26 (Nifty Tue)</option>
+            <option value="22 DEC 26">22 DEC 26 (Nifty Tue)</option>
+            <option value="29 DEC 26">29 DEC 26 (Monthly)</option>
+            <option value="03 DEC 26">03 DEC 26 (Sensex Thu)</option>
+            <option value="10 DEC 26">10 DEC 26 (Sensex Thu)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Strike Price</label>
+          <input type="number" id="optStrikeIn" value="25650" step="50" />
+        </div>
+        <div class="field">
+          <label>Option Type</label>
+          <select id="optTypeIn">
+            <option value="CE">CE (Call)</option>
+            <option value="PE">PE (Put)</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn-primary" style="margin-top:10px;width:100%;" onclick="addCustomOption()">Add Strike & Open Chart</button>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title"><span>F&O Option Chain Contracts</span><span class="badge">Live Premiums</span></div>
+      <div class="table-wrap"><table><thead><tr><th>Contract</th><th>LTP</th><th>Setup</th><th>Action</th></tr></thead><tbody id="fnoBody"></tbody></table></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title"><span>F&O Open Positions</span><span class="badge badge-gold" id="fnoOpenBadge">0 Open</span></div>
+      <div id="fnoPosList"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title"><span>F&O AI Signals</span><span class="badge" id="fnoCallBadge">0 Calls</span></div>
+      <div id="fnoCallsList"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- WINDOW 2: EQUITY STOCKS (COMPLETELY INDEPENDENT)          -->
+  <!-- ========================================================= -->
+  <div id="scr-eq" class="screen">
+    <div class="win-banner">
+      <div class="win-top">
+        <div class="win-title"><span>📈 NSE Equity Window</span><span class="badge badge-green">09:15 – 15:30 IST</span></div>
+        <div class="win-actions">
+          <label class="toggle-pill"><input type="checkbox" id="swEq" checked /> Auto-Trade Equity</label>
+          <button class="btn-red" onclick="exitSegment('EQ')">Exit Equity</button>
+        </div>
+      </div>
+      <div class="seg-grid">
+        <div class="seg-box"><div class="lbl">Equity Pool</div><div class="val white" id="eqPoolVal">₹25,000</div></div>
+        <div class="seg-box"><div class="lbl">Utilized</div><div class="val gold" id="eqUsedVal">₹0</div></div>
+        <div class="seg-box"><div class="lbl">Remaining</div><div class="val green" id="eqFreeVal">₹25,000</div></div>
+        <div class="seg-box"><div class="lbl">Equity Live P&L</div><div class="val" id="eqPnlVal">₹0.0</div></div>
+      </div>
+    </div>
+
+    <div class="scan-strip" id="eqStrip"></div>
+    <div id="chartDock-eq"></div>
+
+    <div class="panel">
+      <div class="panel-title"><span>Live Top Market Movers (Auto-Ranked)</span><span class="badge">Auto-Exit 15:15 IST</span></div>
+      <input type="text" id="eqSearch" placeholder="Search stocks (BEL, TCS, RELIANCE, HAL...)" style="margin-bottom:8px;" />
       <div class="table-wrap"><table><thead><tr><th>Stock</th><th>LTP</th><th>Move %</th><th>Action</th></tr></thead><tbody id="eqBody"></tbody></table></div>
     </div>
+
+    <div class="panel">
+      <div class="panel-title"><span>Equity Open Positions</span><span class="badge badge-gold" id="eqOpenBadge">0 Open</span></div>
+      <div id="eqPosList"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title"><span>Equity AI Signals</span><span class="badge" id="eqCallBadge">0 Calls</span></div>
+      <div id="eqCallsList"></div>
+    </div>
   </div>
 
-  <!-- 3. MCX COMMODITIES -->
+  <!-- ========================================================= -->
+  <!-- WINDOW 3: COMMODITIES MCX (COMPLETELY INDEPENDENT)        -->
+  <!-- ========================================================= -->
   <div id="scr-mcx" class="screen">
+    <div class="win-banner">
+      <div class="win-top">
+        <div class="win-title"><span>🪙 MCX Commodities Window</span><span class="badge badge-gold">Evening Session</span></div>
+        <div class="win-actions">
+          <label class="toggle-pill"><input type="checkbox" id="swMcx" checked /> Auto-Trade MCX</label>
+          <button class="btn-red" onclick="exitSegment('MCX')">Exit MCX</button>
+        </div>
+      </div>
+
+      <div id="mcxGateBanner" class="gate-bar open">
+        <span id="mcxGateText">MCX Evening Window Status</span>
+        <span class="badge" id="mcxGateTimer">15:30 – 23:35 IST</span>
+      </div>
+
+      <div class="seg-grid">
+        <div class="seg-box"><div class="lbl">MCX Pool</div><div class="val white" id="mcxPoolVal">₹25,000</div></div>
+        <div class="seg-box"><div class="lbl">Margin Used</div><div class="val gold" id="mcxUsedVal">₹0</div></div>
+        <div class="seg-box"><div class="lbl">Remaining</div><div class="val green" id="mcxFreeVal">₹25,000</div></div>
+        <div class="seg-box"><div class="lbl">MCX Live P&L</div><div class="val" id="mcxPnlVal">₹0.0</div></div>
+      </div>
+    </div>
+
+    <div class="scan-strip" id="mcxStrip"></div>
+    <div id="chartDock-mcx"></div>
+
     <div class="panel">
-      <div class="panel-title">
-        <span>MCX Commodities</span>
-        <span class="badge badge-gold">09:00 – 23:55 IST</span>
-      </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;background:var(--bg);padding:8px 10px;border-radius:8px;border:1px solid var(--border);">
-        <label style="font-size:11px;font-weight:600;display:flex;align-items:center;gap:6px;">
-          <input type="checkbox" id="mcxAfter330" checked /> Auto-Trade MCX Only After 3:30 PM IST
-        </label>
-        <span class="badge badge-green">Exit 23:40 IST</span>
-      </div>
+      <div class="panel-title"><span>MCX Futures Contracts</span><span class="badge badge-gold">Auto-Exit 23:40 IST</span></div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Commodity</th><th>LTP</th><th>Setup</th><th>Action</th></tr></thead>
+          <thead><tr><th>Contract & Expiry</th><th>LTP</th><th>Margin / Lot</th><th>Action</th></tr></thead>
           <tbody id="mcxBody"></tbody>
         </table>
       </div>
     </div>
+
+    <div class="panel">
+      <div class="panel-title"><span>Commodities Open Positions</span><span class="badge badge-gold" id="mcxOpenBadge">0 Open</span></div>
+      <div id="mcxPosList"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title"><span>Commodities AI Signals (Post 15:30 IST)</span><span class="badge" id="mcxCallBadge">0 Calls</span></div>
+      <div id="mcxCallsList"></div>
+    </div>
   </div>
 
-  <!-- 4. POSITIONS & P&L -->
+  <!-- ========================================================= -->
+  <!-- WINDOW 4: SEPARATED POSITIONS & P&L                       -->
+  <!-- ========================================================= -->
   <div id="scr-pos" class="screen">
+    <div class="win-banner">
+      <div class="win-top">
+        <div class="win-title"><span>💼 Portfolio & Separated Positions</span></div>
+        <button class="btn-red" id="closeAllBtn">Exit All Segments</button>
+      </div>
+      <div class="seg-grid">
+        <div class="seg-box"><div class="lbl">Net Account</div><div class="val white" id="totAccVal">₹1,00,000</div></div>
+        <div class="seg-box"><div class="lbl">Total Utilized</div><div class="val gold" id="totUsedVal">₹0</div></div>
+        <div class="seg-box"><div class="lbl">Free Balance</div><div class="val green" id="totFreeVal">₹1,00,000</div></div>
+        <div class="seg-box"><div class="lbl">Combined P&L</div><div class="val" id="totPnlVal">₹0.0</div></div>
+      </div>
+    </div>
+
     <div class="panel">
       <div class="panel-title">
-        <span>Open Positions</span>
-        <span id="posCnt" class="badge badge-gold">0 Active</span>
+        <span>⚡ F&O Open Positions</span>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <span class="badge badge-blue" id="posFnoCnt">0 Open</span>
+          <button class="btn-red" style="padding:3px 8px;font-size:10px;" onclick="exitSegment('FNO')">Exit F&O</button>
+        </div>
       </div>
-      <div style="font-size:11px;color:var(--sub);margin-bottom:10px;background:var(--bg);padding:8px 10px;border-radius:8px;border:1px solid var(--border);">
-        Utilized: <strong class="gold" id="posBannerUsed">₹0</strong> • Remaining: <strong class="green" id="posBannerRem">₹1,00,000</strong>
+      <div id="posFnoContainer"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">
+        <span>📈 Equity Open Positions</span>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <span class="badge badge-green" id="posEqCnt">0 Open</span>
+          <button class="btn-red" style="padding:3px 8px;font-size:10px;" onclick="exitSegment('EQ')">Exit Equity</button>
+        </div>
       </div>
-      <div id="posList"></div>
+      <div id="posEqContainer"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">
+        <span>🪙 Commodities (MCX) Open Positions</span>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <span class="badge badge-gold" id="posMcxCnt">0 Open</span>
+          <button class="btn-red" style="padding:3px 8px;font-size:10px;" onclick="exitSegment('MCX')">Exit MCX</button>
+        </div>
+      </div>
+      <div id="posMcxContainer"></div>
     </div>
 
     <div class="panel" id="pnlSection">
-      <div class="panel-title"><span>P&L Statement</span><button class="btn-ghost" onclick="exportCSV()" style="padding:4px 8px;font-size:10px;">Export CSV</button></div>
+      <div class="panel-title"><span>Segment-Separated P&L Report</span><button class="btn-ghost" onclick="exportCSV()" style="padding:4px 8px;font-size:10px;">Export CSV</button></div>
       <div class="tabs">
         <div class="tf-group">
           <button class="tab-btn active" onclick="setPnlSeg('ALL',this)">All</button>
-          <button class="tab-btn" onclick="setPnlSeg('FNO',this)">F&O</button>
-          <button class="tab-btn" onclick="setPnlSeg('EQ',this)">Equity</button>
-          <button class="tab-btn" onclick="setPnlSeg('MCX',this)">MCX</button>
+          <button class="tab-btn" onclick="setPnlSeg('FNO',this)">⚡ F&O</button>
+          <button class="tab-btn" onclick="setPnlSeg('EQ',this)">📈 Equity</button>
+          <button class="tab-btn" onclick="setPnlSeg('MCX',this)">🪙 Commodities</button>
         </div>
       </div>
       <div class="tabs">
@@ -400,7 +435,7 @@
         </div>
       </div>
 
-      <div class="kpi-grid" style="margin-top:6px;">
+      <div class="kpi-grid">
         <div class="kpi"><div class="lbl">Net P&L</div><div class="val" id="repNet">₹0</div></div>
         <div class="kpi"><div class="lbl">Gross P&L</div><div class="val" id="repGross">₹0</div></div>
         <div class="kpi"><div class="lbl">Charges</div><div class="val gold" id="repChg">₹0</div></div>
@@ -409,12 +444,14 @@
 
       <div class="pnl-bars" id="pnlBars"></div>
       <div class="table-wrap" style="max-height:220px;">
-        <table><thead><tr><th>Time</th><th>Instrument</th><th>Qty</th><th>Entry→Exit</th><th>Net ₹</th></tr></thead><tbody id="historyBody"></tbody></table>
+        <table><thead><tr><th>Time</th><th>Seg</th><th>Instrument</th><th>Entry→Exit</th><th>Net ₹</th></tr></thead><tbody id="historyBody"></tbody></table>
       </div>
     </div>
   </div>
 
-  <!-- 5. AI BRAIN -->
+  <!-- ========================================================= -->
+  <!-- WINDOW 5: AI BRAIN & STRATEGY CONTROLS                    -->
+  <!-- ========================================================= -->
   <div id="scr-ai" class="screen">
     <div class="panel">
       <div class="panel-title">
@@ -424,12 +461,24 @@
       <div class="ctrl-grid">
         <div class="field"><label>Telegram Bot Token</label><input type="password" id="tgTokenIn" placeholder="123456:AAH..." /></div>
         <div class="field"><label>Telegram Chat ID</label><input type="text" id="tgChatIn" placeholder="e.g. 8595814383" /></div>
-        <div class="field"><label>Min Confluence (%)</label><input type="number" id="minScoreIn" min="50" max="95" step="5" /></div>
         <div class="field"><label>Groww API Token (Optional)</label><input type="password" id="growwTokenIn" placeholder="Live exchange ticks" /></div>
       </div>
       <div style="display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap;">
         <button class="btn-primary" onclick="testTelegramAlert()">Save & Verify Connection</button>
         <span id="tgToast" style="font-size:11px;color:var(--green);font-weight:600;"></span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title"><span>AI Confluence & MCX Evening Rules</span><span class="badge badge-gold">Auto-Calibrated</span></div>
+      <div class="ctrl-grid">
+        <div class="field"><label>F&O / Equity Min Score (%)</label><input type="number" id="minScoreIn" min="50" max="95" step="2" /></div>
+        <div class="field"><label>MCX Evening Min Score (%)</label><input type="number" id="mcxScoreIn" min="50" max="95" step="2" /></div>
+      </div>
+      <div style="margin-top:10px;">
+        <label style="font-size:11px;font-weight:600;display:flex;align-items:center;gap:7px;">
+          <input type="checkbox" id="mcxAfterCloseChk" checked /> Strictly Trade MCX Only After NSE/BSE Close (15:30 IST)
+        </label>
       </div>
     </div>
 
@@ -443,7 +492,7 @@
         <div class="field"><label>Max / Single Trade (₹)</label><input type="number" id="maxTrIn" step="1000" /></div>
         <div class="field"><label>F&O Allocation (%)</label><input type="number" id="fnoPctIn" min="0" max="100" /></div>
         <div class="field"><label>Equity Allocation (%)</label><input type="number" id="eqPctIn" min="0" max="100" /></div>
-        <div class="field"><label>MCX Allocation (%)</label><input type="number" id="mcxPctIn" min="0" max="100" /></div>
+        <div class="field"><label>Commodities Allocation (%)</label><input type="number" id="mcxPctIn" min="0" max="100" /></div>
       </div>
       <div style="display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap;">
         <button class="btn-green" onclick="saveSettings(true)">Save Allocation</button>
@@ -452,7 +501,7 @@
     </div>
 
     <div class="panel">
-      <div class="panel-title"><span>Target % & Stop-Loss %</span></div>
+      <div class="panel-title"><span>Fallback Target % & Stop-Loss %</span></div>
       <div class="ctrl-grid">
         <div class="field"><label>F&O Target (%)</label><input type="number" id="fnoTgtIn" step="0.5" /></div>
         <div class="field"><label>F&O Stop-Loss (%)</label><input type="number" id="fnoSlIn" step="0.5" /></div>
@@ -466,7 +515,7 @@
     <div class="panel">
       <div class="panel-title"><span>Auto-Square-Off Schedule</span></div>
       <div class="ctrl-grid">
-        <div class="field"><label>NSE Auto-Exit (IST)</label><input type="text" id="nseExitIn" /></div>
+        <div class="field"><label>NSE/BSE Auto-Exit (IST)</label><input type="text" id="nseExitIn" /></div>
         <div class="field"><label>MCX Auto-Exit (IST)</label><input type="text" id="mcxExitIn" /></div>
       </div>
       <div style="display:flex;gap:8px;margin-top:10px;">
@@ -483,17 +532,17 @@
     </div>
   </div>
 
-  <!-- Bottom Navigation -->
+  <!-- 5-Window Independent Navigation Bar -->
   <nav class="bottom-nav">
-    <button class="nav-btn active" onclick="go('home',this)"><span class="ico">🏠</span><span>Home</span></button>
-    <button class="nav-btn" onclick="go('nse',this)"><span class="ico">⚡</span><span>NSE</span></button>
+    <button class="nav-btn active" onclick="go('fno',this)"><span class="ico">⚡</span><span>F&O</span></button>
+    <button class="nav-btn" onclick="go('eq',this)"><span class="ico">📈</span><span>Equity</span></button>
     <button class="nav-btn" onclick="go('mcx',this)"><span class="ico">🪙</span><span>MCX</span></button>
     <button class="nav-btn" onclick="go('pos',this)"><span class="ico">💼</span><span>Pos/P&L</span></button>
     <button class="nav-btn" onclick="go('ai',this)"><span class="ico">🧠</span><span>AI Brain</span></button>
   </nav>
 
   <script>
-    const KEY = 'hky_ai_v13_prestige_clean';
+    const KEY = 'hky_ai_v14_segmented_pro';
     const IST_OFFSET_SEC = 19800;
     const toISTChartTime = (utcSec) => utcSec + IST_OFFSET_SEC;
 
@@ -623,16 +672,17 @@
     ];
 
     const MCX = [
-      { id:'CRUDEOILM', bs:'CRUDEOILM', name:'CRUDE OIL MINI FUT', exp:'18 DEC 26', lot:10, margin:12000, ltp:7967.1, tick:10, pat:'ATR Breakout + EMA9' },
-      { id:'GOLDM', bs:'GOLDM', name:'GOLD MINI FUT', exp:'05 JAN 27', lot:1, margin:18000, ltp:126340, tick:10, pat:'Bullish Hammer + RSI' },
-      { id:'SILVERM', bs:'SILVERM', name:'SILVER MINI FUT', exp:'26 FEB 27', lot:1, margin:22000, ltp:130635, tick:5, pat:'ATR Expansion' },
-      { id:'NATGASMINI', bs:'NATGASMINI', name:'NAT GAS MINI FUT', exp:'28 DEC 26', lot:250, margin:15000, ltp:327.4, tick:250, pat:'EMA9/21 + ATR' }
+      { id:'CRUDEOILM', bs:'CRUDEOILM', name:'CRUDE OIL MINI', exp:'18 DEC 26', lot:10, margin:12000, ltp:7967.1, tick:10, pat:'Evening Breakout' },
+      { id:'GOLDM', bs:'GOLDM', name:'GOLD MINI', exp:'05 JAN 27', lot:1, margin:18000, ltp:126340, tick:10, pat:'Bullish Hammer' },
+      { id:'SILVERM', bs:'SILVERM', name:'SILVER MINI', exp:'26 FEB 27', lot:1, margin:22000, ltp:130635, tick:5, pat:'ATR Expansion' },
+      { id:'NATGASMINI', bs:'NATGASMINI', name:'NAT GAS MINI', exp:'28 DEC 26', lot:250, margin:15000, ltp:327.4, tick:250, pat:'EMA9/21 Trend' },
+      { id:'COPPERM', bs:'COPPERM', name:'COPPER MINI', exp:'31 DEC 26', lot:250, margin:16000, ltp:885.5, tick:250, pat:'VWAP Momentum' },
+      { id:'ALUMINI', bs:'ALUMINI', name:'ALUMINIUM MINI', exp:'31 DEC 26', lot:1000, margin:14000, ltp:242.8, tick:1000, pat:'ATR Surge' }
     ];
 
-    // Migrate any open positions from earlier storage versions so they auto-exit cleanly if past 3:15 PM
     let sv={};
     try{
-      sv = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem('hky_ai_v12_neural_apex') || '{}');
+      sv = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem('hky_ai_v13_prestige_clean') || '{}');
     }catch(e){}
     const FNO = (sv.customFno && sv.customFno.length) ? sv.customFno : DEFAULT_FNO;
 
@@ -653,7 +703,9 @@
       tgToken: sv.tgToken || '',
       tgChat: sv.tgChat || '',
       growwToken: sv.growwToken || '',
-      minScore: Number(sv.minScore) || 80,
+      minScore: Number(sv.minScore) || 78,
+      mcxMinScore: Number(sv.mcxMinScore) || 72,
+      mcxAfterClose: sv.mcxAfterClose !== undefined ? Boolean(sv.mcxAfterClose) : true,
       realized: Number(sv.realized) || 0,
       charges: Number(sv.charges) || 0,
       wins: Number(sv.wins) || 0,
@@ -667,17 +719,29 @@
       pnlSeg: 'ALL', pnlTf: 'DAY'
     };
 
+    function isMcxTradingWindowOpen(ist = getISTDate()) {
+      if (ist.getDay() === 0 || ist.getDay() === 6) return false;
+      const curMin = ist.getHours() * 60 + ist.getMinutes();
+      if (st.mcxAfterClose) {
+        return curMin >= (15 * 60 + 30) && curMin <= (23 * 60 + 35);
+      }
+      return curMin >= (9 * 60) && curMin <= (23 * 60 + 35);
+    }
+
     function getCapitalStats() {
       let unrealized = 0;
       let totalUtilized = 0;
       const segUsed = { FNO: 0, EQ: 0, MCX: 0 };
+      const segPnl = { FNO: 0, EQ: 0, MCX: 0 };
 
       st.pos.forEach(p => {
         const mult = p.mult || p.qty;
-        unrealized += (p.dir === 'SHORT' ? (p.entry - p.ltp) : (p.ltp - p.entry)) * mult;
+        const upnl = (p.dir === 'SHORT' ? (p.entry - p.ltp) : (p.ltp - p.entry)) * mult;
+        unrealized += upnl;
         const used = Number(p.capitalUsed) || (p.seg === 'MCX' ? (p.qty * 15000) : (p.entry * p.qty));
         totalUtilized += used;
         if (segUsed[p.seg] !== undefined) segUsed[p.seg] += used;
+        if (segPnl[p.seg] !== undefined) segPnl[p.seg] += upnl;
       });
 
       const netAccount = st.cap + st.realized + unrealized;
@@ -695,7 +759,9 @@
         totalUtilized,
         remainingBalance,
         utilPct,
+        segAlloc: { FNO: fnoAlloc, EQ: eqAlloc, MCX: mcxAlloc },
         segUsed,
+        segPnl,
         segFree: {
           FNO: Math.max(0, Math.min(remainingBalance, fnoAlloc - segUsed.FNO)),
           EQ: Math.max(0, Math.min(remainingBalance, eqAlloc - segUsed.EQ)),
@@ -722,12 +788,30 @@
     const vwapSeries = chart.addLineSeries({color:'#6b7280',lineWidth:1,lineStyle:2});
     window.addEventListener('resize',()=>chart.applyOptions({width:chartEl.clientWidth}));
 
-    let activeKey = FNO[0].id, activeTF = '5m', pLines = [], ws = null;
+    let currentWindow = 'fno';
+    const activeBySeg = {
+      fno: FNO[0].id,
+      eq: 'EQ_' + DYNAMIC_EQ[0].sym,
+      mcx: MCX[0].id,
+    };
+    let activeKey = activeBySeg.fno;
+    let activeTF = '5m', pLines = [], ws = null;
     const tfSec = {'1m':60,'2m':120,'5m':300,'15m':900,'1h':3600};
     const cache = {};
     const metricsMap = {};
 
-    function updateLiveTimeframeTimer() {
+    function dockChartToWindow(winName) {
+      const dock = document.getElementById('chartDock-' + winName);
+      const panel = document.getElementById('sharedChartPanel');
+      if (dock && panel) {
+        dock.appendChild(panel);
+        chart.applyOptions({ width: chartEl.clientWidth });
+      }
+      const titles = { fno: '⚡ F&O Option Chart', eq: '📈 Equity Stock Chart', mcx: '🪙 MCX Commodity Chart' };
+      document.getElementById('chartWindowTitle').textContent = titles[winName] || 'Live Chart';
+    }
+
+    function updateTimersAndMcxGate() {
       const ist = getISTDate();
       document.getElementById('istClockBadge').textContent = ist.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true}) + ' IST';
       const step = tfSec[activeTF] || 300;
@@ -736,9 +820,34 @@
       const mm = String(Math.floor(rem / 60)).padStart(2, '0');
       const ss = String(rem % 60).padStart(2, '0');
       document.getElementById('liveBarCountdown').textContent = `${activeTF} • ${mm}:${ss}`;
+
+      const banner = document.getElementById('mcxGateBanner');
+      const txt = document.getElementById('mcxGateText');
+      const tmr = document.getElementById('mcxGateTimer');
+      const curMin = ist.getHours() * 60 + ist.getMinutes();
+
+      if (isMcxTradingWindowOpen(ist)) {
+        banner.className = 'gate-bar open';
+        txt.textContent = '🟢 MCX Evening Auto-Trading ACTIVE (NSE/BSE Closed)';
+        tmr.textContent = 'Square-Off at 23:40 IST';
+      } else if (st.mcxAfterClose && curMin < (15 * 60 + 30) && ist.getDay() >= 1 && ist.getDay() <= 5) {
+        banner.className = 'gate-bar locked';
+        const target = new Date(ist);
+        target.setHours(15, 30, 0, 0);
+        const diffSec = Math.max(0, Math.floor((target.getTime() - ist.getTime()) / 1000));
+        const hh = String(Math.floor(diffSec / 3600)).padStart(2, '0');
+        const m2 = String(Math.floor((diffSec % 3600) / 60)).padStart(2, '0');
+        const s2 = String(diffSec % 60).padStart(2, '0');
+        txt.textContent = '🔒 MCX Auto-Trade Locked Until NSE/BSE Close (15:30 IST)';
+        tmr.textContent = `Unlocks in ${hh}:${m2}:${s2}`;
+      } else {
+        banner.className = 'gate-bar locked';
+        txt.textContent = '⏸️ MCX Session Standby (Next Window: 15:30 – 23:35 IST)';
+        tmr.textContent = '23:40 IST Guard Active';
+      }
     }
-    setInterval(updateLiveTimeframeTimer, 1000);
-    updateLiveTimeframeTimer();
+    setInterval(updateTimersAndMcxGate, 1000);
+    updateTimersAndMcxGate();
 
     function updateOhlcDisplay(candle) {
       if (!candle) return;
@@ -788,6 +897,8 @@
       document.getElementById('tgChatIn').value = st.tgChat;
       document.getElementById('growwTokenIn').value = st.growwToken;
       document.getElementById('minScoreIn').value = st.minScore;
+      document.getElementById('mcxScoreIn').value = st.mcxMinScore;
+      document.getElementById('mcxAfterCloseChk').checked = st.mcxAfterClose;
       document.getElementById('wsUrl').value = st.wsUrl;
     }
 
@@ -801,12 +912,21 @@
       st.tgToken = document.getElementById('tgTokenIn').value.trim();
       st.tgChat = document.getElementById('tgChatIn').value.trim();
       st.growwToken = document.getElementById('growwTokenIn').value.trim();
-      st.minScore = Number(document.getElementById('minScoreIn').value) || 80;
+      st.minScore = Number(document.getElementById('minScoreIn').value) || 78;
+      st.mcxMinScore = Number(document.getElementById('mcxScoreIn').value) || 72;
+      st.mcxAfterClose = document.getElementById('mcxAfterCloseChk').checked;
       save();
 
       if (ws && ws.readyState === 1) {
         ws.send(JSON.stringify({
-          telegram: { token: st.tgToken, chat_id: st.tgChat, min_score: st.minScore, groww_token: st.growwToken }
+          telegram: {
+            token: st.tgToken,
+            chat_id: st.tgChat,
+            min_score: st.minScore,
+            mcx_min_score: st.mcxMinScore,
+            mcx_after_close_only: st.mcxAfterClose,
+            groww_token: st.growwToken
+          }
         }));
       }
       const toast = document.getElementById('tgToast');
@@ -816,10 +936,17 @@
         const res = await fetch(`${httpBase}/telegram/test`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ token: st.tgToken, chat_id: st.tgChat, min_score: st.minScore, groww_token: st.growwToken })
+          body: JSON.stringify({
+            token: st.tgToken,
+            chat_id: st.tgChat,
+            min_score: st.minScore,
+            mcx_min_score: st.mcxMinScore,
+            mcx_after_close_only: st.mcxAfterClose,
+            groww_token: st.growwToken
+          })
         });
         const data = await res.json();
-        toast.textContent = data.ok ? '✓ Connected & Verified' : ('Error: ' + (data.error || 'Check Token/ID'));
+        toast.textContent = data.ok ? '✓ Connected & Synced' : ('Error: ' + (data.error || 'Check Token/ID'));
       } catch (e) {
         toast.textContent = 'Server waking up — retry in 15s.';
       }
@@ -846,14 +973,16 @@
       st.mcxSl = Math.max(0.2, Number(document.getElementById('mcxSlIn').value) || 1.2);
       st.nseExit = document.getElementById('nseExitIn').value || '15:15';
       st.mcxExit = document.getElementById('mcxExitIn').value || '23:40';
-      st.minScore = Number(document.getElementById('minScoreIn').value) || 80;
+      st.minScore = Number(document.getElementById('minScoreIn').value) || 78;
+      st.mcxMinScore = Number(document.getElementById('mcxScoreIn').value) || 72;
+      st.mcxAfterClose = document.getElementById('mcxAfterCloseChk').checked;
 
       const sum = st.fnoP + st.eqP + st.mcxP;
       const b = document.getElementById('allocSumBadge');
       b.textContent = `Total: ${sum}%`;
       b.className = sum === 100 ? 'badge badge-green' : 'badge badge-gold';
 
-      save(); render();
+      save(); render(); updateTimersAndMcxGate();
       if(showToast){
         const t = document.getElementById('saveToast');
         t.textContent = '✓ Saved';
@@ -861,7 +990,7 @@
       }
     };
 
-    ['capIn','maxTrIn','fnoPctIn','eqPctIn','mcxPctIn','fnoTgtIn','fnoSlIn','eqTgtIn','eqSlIn','mcxTgtIn','mcxSlIn','nseExitIn','mcxExitIn','minScoreIn'].forEach(id => {
+    ['capIn','maxTrIn','fnoPctIn','eqPctIn','mcxPctIn','fnoTgtIn','fnoSlIn','eqTgtIn','eqSlIn','mcxTgtIn','mcxSlIn','nseExitIn','mcxExitIn','minScoreIn','mcxScoreIn','mcxAfterCloseChk'].forEach(id => {
       const el = document.getElementById(id);
       el.addEventListener('input', () => saveSettings(false));
       el.addEventListener('change', () => saveSettings(true));
@@ -881,7 +1010,6 @@
         FNO.unshift({ id, bs: u, name: `${u} ${strike} ${dir}`, exp, strike, lot, ltp, dir, pat: 'Custom Strike', isAtm: false });
       }
       save();
-      populateSelector();
       if (ws && ws.readyState === 1) ws.send(JSON.stringify({ symbol: id, options: FNO.map(x => x.id) }));
       viewChart(id);
     };
@@ -891,17 +1019,18 @@
       save(); render(); applyChartMarkers();
     };
 
-    function populateSelector(){
-      document.getElementById('chartSelector').innerHTML =
-        `<optgroup label="F&O Options (CE / PE)">` +
-          FNO.map(f=>`<option value="${f.id}">${f.name} (${f.exp})</option>`).join('') +
-        `</optgroup><optgroup label="Top Market Movers (NSE)">` +
-          DYNAMIC_EQ.map(s=>`<option value="EQ_${s.sym}">NSE: ${s.sym} (${s.chg>=0?'+':''}${s.chg.toFixed(1)}%)</option>`).join('') +
-        `</optgroup><optgroup label="MCX Commodities">` +
-          MCX.map(m=>`<option value="${m.id}">${m.name} (${m.exp})</option>`).join('') +
-        `</optgroup>`;
-      if ([...document.getElementById('chartSelector').options].some(o => o.value === activeKey)) {
-        document.getElementById('chartSelector').value = activeKey;
+    // Populates dropdown strictly for the active window's segment
+    function populateSelectorForWindow(winName = currentWindow){
+      const sel = document.getElementById('chartSelector');
+      if (winName === 'eq') {
+        sel.innerHTML = DYNAMIC_EQ.map(s => `<option value="EQ_${s.sym}">${s.sym} (${s.chg>=0?'+':''}${s.chg.toFixed(1)}%)</option>`).join('');
+      } else if (winName === 'mcx') {
+        sel.innerHTML = MCX.map(m => `<option value="${m.id}">${m.name} (${m.exp})</option>`).join('');
+      } else {
+        sel.innerHTML = FNO.map(f => `<option value="${f.id}">${f.name} (${f.exp})</option>`).join('');
+      }
+      if ([...sel.options].some(o => o.value === activeKey)) {
+        sel.value = activeKey;
       }
     }
 
@@ -1000,11 +1129,6 @@
       document.getElementById('zSup').textContent='₹'+sup.toFixed(1);
       document.getElementById('zAtr').textContent = m && m.atr ? `${m.atr} (${m.atr_pct}%)` : '—';
       document.getElementById('zSl').textContent='₹'+sl.toFixed(1);
-
-      if (m && m.score !== undefined) {
-        document.getElementById('atrKpiVal').textContent = `Score ${m.score}%`;
-        document.getElementById('rsiKpiSub').textContent = `ATR ${m.atr} • RSI ${m.rsi}`;
-      }
     }
 
     function renderSeriesData(arr, inst){
@@ -1020,8 +1144,12 @@
 
     async function loadChart(k){
       activeKey = k;
-      populateSelector();
-      updateLiveTimeframeTimer();
+      if (k.startsWith('OPT|')) activeBySeg.fno = k;
+      else if (k.startsWith('EQ_')) activeBySeg.eq = k;
+      else activeBySeg.mcx = k;
+
+      populateSelectorForWindow(currentWindow);
+      updateTimersAndMcxGate();
       const inst = getInst(k), step = tfSec[activeTF], ck = k + '_' + activeTF;
       if(!cache[ck]) cache[ck] = buildSessionCandles(k, inst.ltp, inst.pct, step);
       renderSeriesData(cache[ck], inst);
@@ -1031,10 +1159,7 @@
         const httpBase = st.wsUrl.replace('wss://','https://').replace('ws://','http://').replace('/ws/live','');
         const res = await fetch(`${httpBase}/history?symbol=${encodeURIComponent(k)}&interval=${activeTF}`);
         const json = await res.json();
-        if (json.india_vix) {
-          LIVE_VIX = json.india_vix;
-          document.getElementById('vixBadge').textContent = `VIX ${LIVE_VIX}%`;
-        }
+        if (json.india_vix) LIVE_VIX = json.india_vix;
         if (json.metrics) metricsMap[k] = json.metrics;
         if(json.candles && json.candles.length > 5 && activeKey === k){
           cache[ck] = json.candles.map(c => ({...c, time: toISTChartTime(c.time)}));
@@ -1050,10 +1175,19 @@
     }
 
     window.setTF=(tf,btn)=>{ activeTF=tf; document.querySelectorAll('#tfTabs .tab-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); loadChart(activeKey); };
-    window.viewChart=(k)=>{ loadChart(k); go('home',document.querySelectorAll('.nav-btn')[0]); };
+
+    window.viewChart=(k)=>{
+      let targetWin = 'fno';
+      if (k.startsWith('EQ_')) targetWin = 'eq';
+      else if (MCX.some(m => m.id === k)) targetWin = 'mcx';
+
+      const navBtns = document.querySelectorAll('.nav-btn');
+      const idx = targetWin === 'fno' ? 0 : (targetWin === 'eq' ? 1 : 2);
+      go(targetWin, navBtns[idx], k);
+    };
+
     document.getElementById('chartSelector').addEventListener('change',e=>loadChart(e.target.value));
 
-    // Bulletproof Pre-Close Square-Off (Exits any open NSE/BSE position >= 15:15 IST or from a previous day)
     function runPreCloseAutoExit(){
       const ist = getISTDate();
       const todayKey = getISTDateKey(ist);
@@ -1077,13 +1211,10 @@
     function applyDynamicAtmAndMovers(d) {
       if (d.movers && Array.isArray(d.movers) && d.movers.length) {
         DYNAMIC_EQ = d.movers.map(m => ({ sym: m.symbol, ltp: m.ltp, chg: m.chg_pct }));
-        const top = DYNAMIC_EQ[0];
-        document.getElementById('topMoverVal').textContent = `${top.sym} ${top.chg>=0?'+':''}${top.chg}%`;
-        document.getElementById('topMoverSub').textContent = `LTP ₹${top.ltp}`;
       }
 
       if (d.atm_options && Array.isArray(d.atm_options) && d.atm_options.length) {
-        const keepCustom = FNO.filter(f => !f.isAtm || st.pos.some(p => p.ref === f.id) || f.id === activeKey);
+        const keepCustom = FNO.filter(f => !f.isAtm || st.pos.some(p => p.ref === f.id) || f.id === activeBySeg.fno);
         const freshAtm = d.atm_options.map(optId => {
           const parts = optId.split('|');
           const u = parts[1], exp = parts[2], strike = Number(parts[3]), dir = parts[4];
@@ -1096,8 +1227,8 @@
         keepCustom.forEach(c => { if (!merged.some(m => m.id === c.id)) merged.push(c); });
         FNO.length = 0;
         FNO.push(...merged);
-        populateSelector();
       }
+      populateSelectorForWindow(currentWindow);
     }
 
     function syncAllMarketPrices(prices) {
@@ -1163,7 +1294,8 @@
           fn = `tradeFno('${opt.id}', ${sig.sl || 0}, ${sig.target || 0})`;
         } else if (MCX.some(m => m.id === sym)) {
           seg = 'MCX';
-          const m = MCX.find(x => m.id === sym);
+          if (!isMcxTradingWindowOpen(ist)) return;
+          const m = MCX.find(x => x.id === sym);
           lbl = `${m.name} (${m.exp})`;
           price = m.ltp;
           fn = `tradeMcx('${m.id}','${sig.action}', ${sig.sl || 0}, ${sig.target || 0})`;
@@ -1181,6 +1313,7 @@
 
         st.calls.unshift({
           seq: prevCount + 1,
+          seg,
           candleTime: istCandleSec, expiresAt: getNext7AMTimestamp(),
           t: tStr, lbl, act, pat: sig.pattern, p: price,
           sl: sig.sl || price * 0.92,
@@ -1191,10 +1324,8 @@
 
         if (seg === 'FNO' && document.getElementById('swFno').checked && curM >= 9 * 60 + 15 && curM < 15 * 60 + 10) {
           if (!st.pos.some(p => p.ref === sym)) tradeFno(sym, sig.sl, sig.target);
-        } else if (seg === 'MCX' && document.getElementById('swMcx').checked && curM >= 9 * 60 && curM < 23 * 60 + 35) {
-          if (!document.getElementById('mcxAfter330').checked || curM >= 15 * 60 + 30) {
-            if (!st.pos.some(p => p.ref === sym)) tradeMcx(sym, sig.action, sig.sl, sig.target);
-          }
+        } else if (seg === 'MCX' && document.getElementById('swMcx').checked && isMcxTradingWindowOpen(ist)) {
+          if (!st.pos.some(p => p.ref === sym)) tradeMcx(sym, sig.action, sig.sl, sig.target);
         } else if (seg === 'EQ' && document.getElementById('swEq').checked && curM >= 9 * 60 + 15 && curM < 15 * 60 + 10) {
           if (!st.pos.some(p => p.ref === sym)) tradeEq(sym.slice(3), sig.action, sig.sl, sig.target);
         }
@@ -1215,7 +1346,14 @@
         ws.send(JSON.stringify({
           symbol: activeKey,
           options: FNO.map(x => x.id),
-          telegram: { token: st.tgToken, chat_id: st.tgChat, min_score: st.minScore, groww_token: st.growwToken }
+          telegram: {
+            token: st.tgToken,
+            chat_id: st.tgChat,
+            min_score: st.minScore,
+            mcx_min_score: st.mcxMinScore,
+            mcx_after_close_only: st.mcxAfterClose,
+            groww_token: st.growwToken
+          }
         }));
       };
       ws.onmessage = (evt) => {
@@ -1228,10 +1366,7 @@
         }
 
         if (d.type === 'scan') {
-          if (d.vix) {
-            LIVE_VIX = d.vix;
-            document.getElementById('vixBadge').textContent = `VIX ${LIVE_VIX}%`;
-          }
+          if (d.vix) LIVE_VIX = d.vix;
           if (d.feed_source) document.getElementById('feedBadge').textContent = d.feed_source;
           if (d.metrics) Object.assign(metricsMap, d.metrics);
           applyDynamicAtmAndMovers(d);
@@ -1270,23 +1405,19 @@
       };
     };
 
-    window.go=(name,btn)=>{
+    window.go=(name,btn,explicitKey = null)=>{
+      currentWindow = name;
       document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
       document.getElementById('scr-'+name).classList.add('active');
       if(btn) btn.classList.add('active');
-      if(name==='home') chart.applyOptions({width:chartEl.clientWidth});
+
+      if (name === 'fno' || name === 'eq' || name === 'mcx') {
+        dockChartToWindow(name);
+        const nextKey = explicitKey || activeBySeg[name];
+        loadChart(nextKey);
+      }
       if(name==='pos') renderPnl();
-    };
-    window.openPnlSection=()=>{
-      go('pos', document.querySelectorAll('.nav-btn')[3]);
-      document.getElementById('pnlSection').scrollIntoView({behavior:'smooth'});
-    };
-    window.switchNse=(t)=>{
-      document.getElementById('nse-fno').style.display=t==='FNO'?'block':'none';
-      document.getElementById('nse-eq').style.display=t==='EQ'?'block':'none';
-      document.getElementById('tFno').classList.toggle('active',t==='FNO');
-      document.getElementById('tEq').classList.toggle('active',t==='EQ');
     };
 
     function charges(seg,bp,sp,q){
@@ -1334,6 +1465,7 @@
     };
 
     window.tradeMcx=(id,dir, customSl = 0, customTgt = 0)=>{
+      if (!isMcxTradingWindowOpen()) return;
       const m=MCX.find(x=>x.id===id);
       if(!m||st.pos.some(p=>p.ref===id)) return;
       const cStats = getCapitalStats();
@@ -1361,8 +1493,13 @@
       st.pos.splice(i,1); save(); render(); renderPnl();
     };
 
+    window.exitSegment=(seg)=>{
+      [...st.pos].filter(p=>p.seg===seg).forEach(p=>exitPos(p.id,`EXIT ${seg}`));
+    };
+
     window.setPnlSeg=(s,b)=>{ st.pnlSeg=s; b.parentElement.querySelectorAll('.tab-btn').forEach(x=>x.classList.remove('active')); b.classList.add('active'); renderPnl(); };
     window.setPnlTf=(t,b)=>{ st.pnlTf=t; b.parentElement.querySelectorAll('.tab-btn').forEach(x=>x.classList.remove('active')); b.classList.add('active'); renderPnl(); };
+
     function renderPnl(){
       const filtered = st.hist.filter(h=>st.pnlSeg==='ALL'||h.seg===st.pnlSeg);
       const liveNet = filtered.reduce((a,b)=>a+b.net,0);
@@ -1391,7 +1528,7 @@
           <div class="bar-lbl">${r.l}</div>
         </div>`).join('');
 
-      document.getElementById('historyBody').innerHTML=filtered.length?filtered.map(h=>`<tr><td>${h.time}</td><td><strong>${h.label}</strong></td><td>${h.qty}</td><td>₹${h.entry.toFixed(1)}→₹${h.exit.toFixed(1)}</td><td class="${h.net>=0?'green':'red'}"><strong>${h.net>=0?'+':''}₹${h.net.toFixed(0)}</strong></td></tr>`).join(''):`<tr><td colspan="5" style="text-align:center;color:var(--muted);">No closed trades in this segment yet.</td></tr>`;
+      document.getElementById('historyBody').innerHTML=filtered.length?filtered.map(h=>`<tr><td>${h.time}</td><td><span class="badge">${h.seg}</span></td><td><strong>${h.label}</strong></td><td>₹${h.entry.toFixed(1)}→₹${h.exit.toFixed(1)}</td><td class="${h.net>=0?'green':'red'}"><strong>${h.net>=0?'+':''}₹${h.net.toFixed(0)}</strong></td></tr>`).join(''):`<tr><td colspan="5" style="text-align:center;color:var(--muted);">No closed trades in this segment yet.</td></tr>`;
     }
 
     window.exportCSV=()=>{
@@ -1403,95 +1540,154 @@
     document.getElementById('resetBtn').onclick=()=>{ localStorage.removeItem(KEY); location.reload(); };
     document.getElementById('eqSearch').oninput=()=>render();
 
+    function renderPositionCard(p, cStats) {
+      const pnl=(p.dir==='SHORT'?(p.entry-p.ltp):(p.ltp-p.entry))*(p.mult||p.qty);
+      const capUsed = Number(p.capitalUsed) || (p.seg === 'MCX' ? (p.qty * 15000) : (p.entry * p.qty));
+      const capPct = cStats.netAccount > 0 ? ((capUsed / cStats.netAccount) * 100).toFixed(1) : '0.0';
+      const roiPct = capUsed > 0 ? ((pnl / capUsed) * 100).toFixed(1) : '0.0';
+      return `
+      <div class="card-item ${pnl>=0?'bull':'bear'}">
+        <div style="flex:1;min-width:200px;">
+          <div>
+            <span class="badge">${p.seg}</span>
+            ${p.trails ? `<span class="badge badge-gold">TRAIL #${p.trails}</span>` : ''}
+            <strong style="margin-left:4px;">${p.label}</strong>
+          </div>
+          <div class="pos-metrics">
+            <span class="m-tag">Utilized: <strong class="gold">₹${Math.round(capUsed).toLocaleString('en-IN')}</strong> (${capPct}%)</span>
+            <span class="m-tag">Entry ₹${p.entry.toFixed(2)} → LTP ₹${p.ltp.toFixed(2)}</span>
+            <span class="m-tag">SL ₹${p.sl.toFixed(2)} • TGT ₹${p.tgt.toFixed(2)}</span>
+          </div>
+        </div>
+        <div style="text-align:right;">
+          <div class="${pnl>=0?'green':'red'}" style="font-weight:700;font-size:14px;">${pnl>=0?'+':''}₹${pnl.toFixed(1)}</div>
+          <div class="${pnl>=0?'green':'red'}" style="font-size:10px;">${pnl>=0?'+':''}${roiPct}% ROI</div>
+          <button class="btn-red" style="margin-top:5px;padding:4px 9px;font-size:10px;" onclick="exitPos(${p.id})">Exit</button>
+        </div>
+      </div>`;
+    }
+
+    function renderCallCard(c) {
+      return `
+      <div class="card-item ${c.act==='BUY'?'bull':'bear'}">
+        <div>
+          <span class="badge ${c.act==='BUY'?'badge-green':'badge-gold'}">${c.act}</span>
+          <span class="badge">#${c.seq || 1} • ${c.score || 80}%</span>
+          <strong style="margin-left:4px;">${c.lbl}</strong>
+          <div style="font-size:10px;color:var(--sub);margin-top:3px;">${c.pat} • ATR ${c.atr || '—'} | RSI ${c.rsi || '—'}</div>
+          <div style="font-size:10px;color:var(--muted);">${c.t} IST • ₹${c.p.toFixed(2)} | SL ₹${c.sl.toFixed(2)} | Tgt ₹${c.tg.toFixed(2)}</div>
+        </div>
+        <div style="display:flex;gap:5px;"><button class="btn-ghost" onclick="viewChart('${c.ck}')">Chart</button><button class="btn-primary" onclick="${c.fn}">Trade</button></div>
+      </div>`;
+    }
+
     function render(){
       const cStats = getCapitalStats();
+      document.getElementById('hdrRemBal').textContent = 'Free: ₹' + Math.round(cStats.remainingBalance).toLocaleString('en-IN');
 
-      document.getElementById('balVal').textContent = '₹' + Math.round(cStats.netAccount).toLocaleString('en-IN');
-      document.getElementById('usedCapVal').textContent = '₹' + Math.round(cStats.totalUtilized).toLocaleString('en-IN');
-      document.getElementById('remCapVal').textContent = '₹' + Math.round(cStats.remainingBalance).toLocaleString('en-IN');
-      document.getElementById('capUtilPctBadge').textContent = `${cStats.utilPct.toFixed(1)}% Utilized`;
-      document.getElementById('capBarFill').style.width = `${cStats.utilPct.toFixed(1)}%`;
+      // 1. Update F&O Window Telemetry
+      document.getElementById('fnoPoolVal').textContent = '₹' + Math.round(cStats.segAlloc.FNO).toLocaleString('en-IN');
+      document.getElementById('fnoUsedVal').textContent = '₹' + Math.round(cStats.segUsed.FNO).toLocaleString('en-IN');
+      document.getElementById('fnoFreeVal').textContent = '₹' + Math.round(cStats.segFree.FNO).toLocaleString('en-IN');
+      const fPnlEl = document.getElementById('fnoPnlVal');
+      fPnlEl.textContent = (cStats.segPnl.FNO>=0?'+':'') + '₹' + cStats.segPnl.FNO.toFixed(1);
+      fPnlEl.className = 'val ' + (cStats.segPnl.FNO>=0?'green':'red');
 
-      document.getElementById('posBannerUsed').textContent = '₹' + Math.round(cStats.totalUtilized).toLocaleString('en-IN');
-      document.getElementById('posBannerRem').textContent = '₹' + Math.round(cStats.remainingBalance).toLocaleString('en-IN');
+      // 2. Update Equity Window Telemetry
+      document.getElementById('eqPoolVal').textContent = '₹' + Math.round(cStats.segAlloc.EQ).toLocaleString('en-IN');
+      document.getElementById('eqUsedVal').textContent = '₹' + Math.round(cStats.segUsed.EQ).toLocaleString('en-IN');
+      document.getElementById('eqFreeVal').textContent = '₹' + Math.round(cStats.segFree.EQ).toLocaleString('en-IN');
+      const ePnlEl = document.getElementById('eqPnlVal');
+      ePnlEl.textContent = (cStats.segPnl.EQ>=0?'+':'') + '₹' + cStats.segPnl.EQ.toFixed(1);
+      ePnlEl.className = 'val ' + (cStats.segPnl.EQ>=0?'green':'red');
 
-      document.getElementById('homeFnoSub').textContent = `Free: ₹${Math.round(cStats.segFree.FNO).toLocaleString('en-IN')}`;
-      document.getElementById('homeFnoUsed').textContent = `Used: ₹${Math.round(cStats.segUsed.FNO).toLocaleString('en-IN')}`;
-      document.getElementById('homeEqSub').textContent = `Free: ₹${Math.round(cStats.segFree.EQ).toLocaleString('en-IN')}`;
-      document.getElementById('homeEqUsed').textContent = `Used: ₹${Math.round(cStats.segUsed.EQ).toLocaleString('en-IN')}`;
-      document.getElementById('homeMcxSub').textContent = `Free: ₹${Math.round(cStats.segFree.MCX).toLocaleString('en-IN')}`;
-      document.getElementById('homeMcxUsed').textContent = `Used: ₹${Math.round(cStats.segUsed.MCX).toLocaleString('en-IN')}`;
+      // 3. Update MCX Window Telemetry
+      document.getElementById('mcxPoolVal').textContent = '₹' + Math.round(cStats.segAlloc.MCX).toLocaleString('en-IN');
+      document.getElementById('mcxUsedVal').textContent = '₹' + Math.round(cStats.segUsed.MCX).toLocaleString('en-IN');
+      document.getElementById('mcxFreeVal').textContent = '₹' + Math.round(cStats.segFree.MCX).toLocaleString('en-IN');
+      const mPnlEl = document.getElementById('mcxPnlVal');
+      mPnlEl.textContent = (cStats.segPnl.MCX>=0?'+':'') + '₹' + cStats.segPnl.MCX.toFixed(1);
+      mPnlEl.className = 'val ' + (cStats.segPnl.MCX>=0?'green':'red');
 
-      const chips = [
-        ...FNO.slice(0, 4).map(f => ({ k:f.id, n:f.name, v:'₹'+f.ltp.toLocaleString('en-IN',{maximumFractionDigits:2}), tag:'ATM' })),
-        ...DYNAMIC_EQ.slice(0, 4).map(s => ({ k:'EQ_'+s.sym, n:s.sym, v:`${s.chg>=0?'+':''}${s.chg.toFixed(1)}%`, tag:'₹'+s.ltp.toFixed(0), isPos:s.chg>=0 }))
-      ];
-      document.getElementById('bgScanStrip').innerHTML = chips.map(c => `
-        <div class="scan-chip ${activeKey===c.k?'selected':''}" onclick="loadChart('${c.k}')">
-          <div class="s-name"><span>${c.n}</span><span>${c.tag}</span></div>
-          <div class="s-ltp ${c.isPos===undefined?'white':(c.isPos?'green':'red')}">${c.v}</div>
+      // 4. Update Combined Portfolio Header (Pos/P&L Window)
+      document.getElementById('totAccVal').textContent = '₹' + Math.round(cStats.netAccount).toLocaleString('en-IN');
+      document.getElementById('totUsedVal').textContent = '₹' + Math.round(cStats.totalUtilized).toLocaleString('en-IN');
+      document.getElementById('totFreeVal').textContent = '₹' + Math.round(cStats.remainingBalance).toLocaleString('en-IN');
+      const tPnlEl = document.getElementById('totPnlVal');
+      tPnlEl.textContent = (cStats.totalPnl>=0?'+':'') + '₹' + cStats.totalPnl.toFixed(1);
+      tPnlEl.className = 'val ' + (cStats.totalPnl>=0?'green':'red');
+
+      // Independent Watchlist Strips
+      document.getElementById('fnoStrip').innerHTML = FNO.map(f => `
+        <div class="scan-chip ${activeKey===f.id?'selected':''}" onclick="loadChart('${f.id}')">
+          <div class="s-name"><span>${f.name}</span><span>${f.dir}</span></div>
+          <div class="s-ltp white">₹${f.ltp.toFixed(2)}</div>
         </div>`).join('');
 
-      const pEl=document.getElementById('pnlVal');
-      pEl.textContent=(cStats.totalPnl>=0?'+':'')+'₹'+cStats.totalPnl.toFixed(1);
-      pEl.className='val '+(cStats.totalPnl>=0?'green':'red');
-      document.getElementById('chgVal').textContent='Charges: ₹'+st.charges.toFixed(1);
-      document.getElementById('openCntVal').textContent=st.pos.length+' Open';
-      document.getElementById('winVal').textContent=`Win: ${st.trades?Math.round(st.wins/st.trades*100):0}% (${st.trades})`;
+      document.getElementById('eqStrip').innerHTML = DYNAMIC_EQ.slice(0, 8).map(s => `
+        <div class="scan-chip ${activeKey==='EQ_'+s.sym?'selected':''}" onclick="loadChart('EQ_${s.sym}')">
+          <div class="s-name"><span>${s.sym}</span><span>₹${s.ltp.toFixed(0)}</span></div>
+          <div class="s-ltp ${s.chg>=0?'green':'red'}">${s.chg>=0?'+':''}${s.chg.toFixed(2)}%</div>
+        </div>`).join('');
 
-      document.getElementById('callCountBadge').textContent = st.calls.length + ' Retained';
-      document.getElementById('liveCallsList').innerHTML = st.calls.length ? st.calls.map(c=>`
-        <div class="card-item ${c.act==='BUY'?'bull':'bear'}">
-          <div>
-            <span class="badge ${c.act==='BUY'?'badge-green':'badge-gold'}">${c.act}</span>
-            <span class="badge">#${c.seq || 1} • ${c.score || 80}%</span>
-            <strong style="margin-left:4px;">${c.lbl}</strong>
-            <div style="font-size:10px;color:var(--sub);margin-top:3px;">${c.pat} • ATR ${c.atr || '—'} | RSI ${c.rsi || '—'}</div>
-            <div style="font-size:10px;color:var(--muted);">${c.t} IST • ₹${c.p.toFixed(2)} | SL ₹${c.sl.toFixed(2)} | Tgt ₹${c.tg.toFixed(2)}</div>
-          </div>
-          <div style="display:flex;gap:5px;"><button class="btn-ghost" onclick="viewChart('${c.ck}')">Chart</button><button class="btn-primary" onclick="${c.fn}">Trade</button></div>
-        </div>`).join('') : `<div style="font-size:11px;color:var(--muted);">No signals yet. High-confluence setups log here until 7:00 AM IST tomorrow.</div>`;
+      document.getElementById('mcxStrip').innerHTML = MCX.map(m => `
+        <div class="scan-chip ${activeKey===m.id?'selected':''}" onclick="loadChart('${m.id}')">
+          <div class="s-name"><span>${m.id}</span><span>MCX</span></div>
+          <div class="s-ltp white">₹${m.ltp.toLocaleString('en-IN',{maximumFractionDigits:1})}</div>
+        </div>`).join('');
 
+      // Independent Tables
       document.getElementById('fnoBody').innerHTML=FNO.map(f=>`<tr><td><strong>${f.name}</strong><div style="font-size:9px;color:var(--muted);">${f.exp} • Lot ${f.lot}</div></td><td><strong>₹${f.ltp.toFixed(2)}</strong></td><td style="font-size:10px;color:var(--sub);">${f.pat}</td><td style="white-space:nowrap;"><button class="btn-ghost" style="padding:4px 7px;font-size:10px;" onclick="viewChart('${f.id}')">Chart</button> <button class="btn-green" style="padding:4px 8px;font-size:10px;" onclick="tradeFno('${f.id}')">Buy</button></td></tr>`).join('');
 
       const q=(document.getElementById('eqSearch').value||'').toUpperCase();
       document.getElementById('eqBody').innerHTML=DYNAMIC_EQ.filter(s=>s.sym.includes(q)).map(s=>`<tr><td><strong>${s.sym}</strong></td><td>₹${s.ltp.toFixed(1)}</td><td class="${s.chg>=0?'green':'red'}"><strong>${s.chg>=0?'+':''}${s.chg.toFixed(2)}%</strong></td><td style="white-space:nowrap;"><button class="btn-ghost" style="padding:4px 7px;font-size:10px;" onclick="viewChart('EQ_${s.sym}')">Chart</button> <button class="btn-green" style="padding:4px 7px;font-size:10px;" onclick="tradeEq('${s.sym}','BUY')">B</button> <button class="btn-red" style="padding:4px 7px;font-size:10px;" onclick="tradeEq('${s.sym}','SHORT')">S</button></td></tr>`).join('');
 
-      document.getElementById('mcxBody').innerHTML=MCX.map(m=>`<tr><td><strong>${m.name}</strong><div style="font-size:9px;color:var(--muted);">${m.exp}</div></td><td>₹${m.ltp.toFixed(1)}</td><td style="font-size:10px;color:var(--sub);">${m.pat}</td><td style="white-space:nowrap;"><button class="btn-ghost" style="padding:4px 7px;font-size:10px;" onclick="viewChart('${m.id}')">Chart</button> <button class="btn-green" style="padding:4px 7px;font-size:10px;" onclick="tradeMcx('${m.id}','BUY')">B</button> <button class="btn-red" style="padding:4px 7px;font-size:10px;" onclick="tradeMcx('${m.id}','SHORT')">S</button></td></tr>`).join('');
+      const mcxOpen = isMcxTradingWindowOpen();
+      document.getElementById('mcxBody').innerHTML=MCX.map(m=>`<tr><td><strong>${m.name}</strong><div style="font-size:9px;color:var(--muted);">${m.exp}</div></td><td><strong>₹${m.ltp.toLocaleString('en-IN',{maximumFractionDigits:1})}</strong></td><td style="font-size:10px;color:var(--sub);">₹${m.margin.toLocaleString('en-IN')}</td><td style="white-space:nowrap;"><button class="btn-ghost" style="padding:4px 7px;font-size:10px;" onclick="viewChart('${m.id}')">Chart</button> <button class="btn-green" style="padding:4px 7px;font-size:10px;${mcxOpen?'':'opacity:.4;'}" onclick="tradeMcx('${m.id}','BUY')">B</button> <button class="btn-red" style="padding:4px 7px;font-size:10px;${mcxOpen?'':'opacity:.4;'}" onclick="tradeMcx('${m.id}','SHORT')">S</button></td></tr>`).join('');
 
-      document.getElementById('posCnt').textContent=st.pos.length+' Active';
-      document.getElementById('posList').innerHTML=st.pos.length?st.pos.map(p=>{
-        const pnl=(p.dir==='SHORT'?(p.entry-p.ltp):(p.ltp-p.entry))*(p.mult||p.qty);
-        const capUsed = Number(p.capitalUsed) || (p.seg === 'MCX' ? (p.qty * 15000) : (p.entry * p.qty));
-        const capPct = cStats.netAccount > 0 ? ((capUsed / cStats.netAccount) * 100).toFixed(1) : '0.0';
-        const roiPct = capUsed > 0 ? ((pnl / capUsed) * 100).toFixed(1) : '0.0';
-        return `
-        <div class="card-item ${pnl>=0?'bull':'bear'}">
-          <div style="flex:1;min-width:200px;">
-            <div>
-              <span class="badge">${p.seg}</span>
-              ${p.trails ? `<span class="badge badge-gold">TRAIL #${p.trails}</span>` : ''}
-              <strong style="margin-left:4px;">${p.label}</strong>
-            </div>
-            <div class="pos-metrics">
-              <span class="m-tag">Utilized: <strong class="gold">₹${Math.round(capUsed).toLocaleString('en-IN')}</strong> (${capPct}%)</span>
-              <span class="m-tag">Entry ₹${p.entry.toFixed(2)} → LTP ₹${p.ltp.toFixed(2)}</span>
-              <span class="m-tag">SL ₹${p.sl.toFixed(2)} • TGT ₹${p.tgt.toFixed(2)}</span>
-            </div>
-          </div>
-          <div style="text-align:right;">
-            <div class="${pnl>=0?'green':'red'}" style="font-weight:700;font-size:14px;">${pnl>=0?'+':''}₹${pnl.toFixed(1)}</div>
-            <div class="${pnl>=0?'green':'red'}" style="font-size:10px;">${pnl>=0?'+':''}${roiPct}% ROI</div>
-            <button class="btn-red" style="margin-top:5px;padding:4px 9px;font-size:10px;" onclick="exitPos(${p.id})">Exit</button>
-          </div>
-        </div>`;
-      }).join(''):`<div style="font-size:11px;color:var(--muted);">No active positions. Available Balance: <strong class="green">₹${Math.round(cStats.remainingBalance).toLocaleString('en-IN')}</strong>.</div>`;
+      // Separated Open Positions (Rendered in Both Segment Windows and Portfolio Window)
+      const fnoPos = st.pos.filter(p => p.seg === 'FNO');
+      const eqPos = st.pos.filter(p => p.seg === 'EQ');
+      const mcxPos = st.pos.filter(p => p.seg === 'MCX');
+
+      const fnoHtml = fnoPos.length ? fnoPos.map(p => renderPositionCard(p, cStats)).join('') : `<div style="font-size:11px;color:var(--muted);">No open F&O positions. Free F&O Capital: ₹${Math.round(cStats.segFree.FNO).toLocaleString('en-IN')}</div>`;
+      const eqHtml = eqPos.length ? eqPos.map(p => renderPositionCard(p, cStats)).join('') : `<div style="font-size:11px;color:var(--muted);">No open Equity positions. Free Equity Capital: ₹${Math.round(cStats.segFree.EQ).toLocaleString('en-IN')}</div>`;
+      const mcxHtml = mcxPos.length ? mcxPos.map(p => renderPositionCard(p, cStats)).join('') : `<div style="font-size:11px;color:var(--muted);">No open Commodities positions. Free MCX Capital: ₹${Math.round(cStats.segFree.MCX).toLocaleString('en-IN')}</div>`;
+
+      document.getElementById('fnoOpenBadge').textContent = `${fnoPos.length} Open`;
+      document.getElementById('posFnoCnt').textContent = `${fnoPos.length} Open`;
+      document.getElementById('fnoPosList').innerHTML = fnoHtml;
+      document.getElementById('posFnoContainer').innerHTML = fnoHtml;
+
+      document.getElementById('eqOpenBadge').textContent = `${eqPos.length} Open`;
+      document.getElementById('posEqCnt').textContent = `${eqPos.length} Open`;
+      document.getElementById('eqPosList').innerHTML = eqHtml;
+      document.getElementById('posEqContainer').innerHTML = eqHtml;
+
+      document.getElementById('mcxOpenBadge').textContent = `${mcxPos.length} Open`;
+      document.getElementById('posMcxCnt').textContent = `${mcxPos.length} Open`;
+      document.getElementById('mcxPosList').innerHTML = mcxHtml;
+      document.getElementById('posMcxContainer').innerHTML = mcxHtml;
+
+      // Separated AI Calls per Window
+      const fnoCalls = st.calls.filter(c => c.seg === 'FNO' || c.ck.startsWith('OPT|'));
+      const eqCalls = st.calls.filter(c => c.seg === 'EQ' || c.ck.startsWith('EQ_'));
+      const mcxCalls = st.calls.filter(c => c.seg === 'MCX' || MCX.some(m => m.id === c.ck));
+
+      document.getElementById('fnoCallBadge').textContent = `${fnoCalls.length} Calls`;
+      document.getElementById('fnoCallsList').innerHTML = fnoCalls.length ? fnoCalls.map(renderCallCard).join('') : `<div style="font-size:11px;color:var(--muted);">No F&O option signals yet.</div>`;
+
+      document.getElementById('eqCallBadge').textContent = `${eqCalls.length} Calls`;
+      document.getElementById('eqCallsList').innerHTML = eqCalls.length ? eqCalls.map(renderCallCard).join('') : `<div style="font-size:11px;color:var(--muted);">No Equity signals yet.</div>`;
+
+      document.getElementById('mcxCallBadge').textContent = `${mcxCalls.length} Calls`;
+      document.getElementById('mcxCallsList').innerHTML = mcxCalls.length ? mcxCalls.map(renderCallCard).join('') : `<div style="font-size:11px;color:var(--muted);">Commodities signals activate after NSE/BSE close at 15:30 IST.</div>`;
     }
 
-    // Run pre-close exit immediately on boot and whenever app returns to foreground
     syncInputsFromState();
     runPreCloseAutoExit();
-    populateSelector();
+    dockChartToWindow('fno');
+    populateSelectorForWindow('fno');
     loadChart(activeKey);
     render();
     renderPnl();
