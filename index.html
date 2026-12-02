@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="HKY-AI" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <link rel="manifest" href="./manifest.json" />
-  <title>HKY-AI Prestige — Option-Native AI Terminal</title>
+  <title>HKY-AI Prestige — ATR Scanner & Telegram Terminal</title>
   <script src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
   <style>
     :root{--bg:#060a12;--card:#0f172a;--card2:#16223d;--border:#233252;--gold:#f5b942;--green:#10b981;--red:#ef4444;--blue:#3b82f6;--purple:#a855f7;--text:#f8fafc;--muted:#94a3b8;}
@@ -63,9 +63,9 @@
     table{width:100%;border-collapse:collapse;font-size:11px;}
     th{text-align:left;color:var(--muted);font-size:10px;padding:6px 4px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--card);}
     td{padding:7px 4px;border-bottom:1px solid rgba(35,50,82,.45);}
-    .ctrl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px;}
+    .ctrl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;}
     .field{display:flex;flex-direction:column;gap:3px;font-size:10px;color:var(--muted);}
-    input[type="number"],input[type="text"],select{background:#090e1a;color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px 8px;font-size:12px;font-weight:600;width:100%;}
+    input[type="number"],input[type="text"],input[type="password"],select{background:#090e1a;color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px 8px;font-size:12px;font-weight:600;width:100%;}
     .pnl-bars{display:flex;align-items:flex-end;gap:6px;height:155px;padding:18px 4px 4px 4px;overflow-x:auto;border-bottom:1px solid var(--border);margin-bottom:8px;}
     .bar-col{display:flex;flex-direction:column;align-items:center;min-width:44px;flex:1;}
     .bar-val{font-size:9px;font-weight:800;margin-bottom:3px;white-space:nowrap;}
@@ -111,7 +111,6 @@
       </div>
     </div>
 
-    <!-- Live Option & Commodity Scanner Chips -->
     <div class="scan-strip" id="bgScanStrip"></div>
 
     <div class="kpi-grid">
@@ -131,9 +130,9 @@
         <div class="sub" id="winVal">Win Rate: 0%</div>
       </div>
       <div class="kpi" onclick="go('ai',document.querySelectorAll('.nav-btn')[4])">
-        <div class="lbl"><span>Target / SL Setup</span><span>🧠›</span></div>
-        <div class="val gold" id="tgtSlSummary">15% / 8% F&O</div>
-        <div class="sub" id="patBadge">Locked on Entry + Trail</div>
+        <div class="lbl"><span>ATR Confluence</span><span>🧠›</span></div>
+        <div class="val gold" id="atrKpiVal">ATR —</div>
+        <div class="sub" id="rsiKpiSub">RSI — • Score —%</div>
       </div>
     </div>
 
@@ -150,7 +149,6 @@
         <button class="tab-btn" onclick="setTF('1h',this)">1H</button>
       </div>
 
-      <!-- Groww-Style Selected Candle OHLC Bar -->
       <div class="ohlc-bar" id="ohlcBar">
         <span class="gold" style="font-weight:800;" id="ohlcTime">IST Session</span>
         <div class="ohlc-vals" id="ohlcValues">
@@ -163,19 +161,19 @@
       </div>
 
       <div class="zone-bar">
-        <span class="blue">Option LTP: <strong id="cLtp">—</strong></span>
+        <span class="blue">LTP: <strong id="cLtp">—</strong></span>
         <span class="green">Demand/Buy: <strong id="zDem">—</strong></span>
-        <span class="gold">Supply/Tgt: <strong id="zSup">—</strong></span>
-        <span class="purple">VWAP: <strong id="zVwap">—</strong></span>
-        <span class="red">SL: <strong id="zSl">—</strong></span>
+        <span class="gold">ATR Tgt: <strong id="zSup">—</strong></span>
+        <span class="purple">ATR(14): <strong id="zAtr">—</strong></span>
+        <span class="red">ATR SL: <strong id="zSl">—</strong></span>
       </div>
       <div id="chart"></div>
-      <div style="font-size:10px;color:var(--muted);margin-top:5px;" id="marketStateNote">Exact CE/PE option premium chart • Multiple calls highlighted along timeline</div>
+      <div style="font-size:10px;color:var(--muted);margin-top:5px;" id="marketStateNote">ATR(14) + RSI(14) + 9/21 EMA Confluence Scanner Active</div>
     </div>
 
     <div class="panel">
       <div class="panel-title">
-        <span>🧠 AI Calls Timeline (Repeated Calls Highlighted • Until 7 AM)</span>
+        <span>🧠 AI Calls Log (Telegram Synced • Until 7:00 AM IST)</span>
         <span class="pill p-blue" id="callCountBadge">0 Retained</span>
       </div>
       <div id="liveCallsList"></div>
@@ -189,7 +187,6 @@
       <button class="tab-btn" id="tEq" onclick="switchNse('EQ')">📈 Top 25 Equity</button>
     </div>
     <div id="nse-fno">
-      <!-- Add Any CE/PE Strike & Expiry -->
       <div class="panel" style="border-color:rgba(245,185,66,.4);">
         <div class="panel-title"><span>➕ Add Custom CE / PE Strike & Expiry</span><span class="pill p-gold">Auto-Charts Exact Premium</span></div>
         <div class="ctrl-grid">
@@ -265,7 +262,7 @@
   <!-- 4. POSITIONS & P&L -->
   <div id="scr-pos" class="screen">
     <div class="panel">
-      <div class="panel-title"><span>Live Positions (Option & Commodity Synced)</span><span id="posCnt" class="pill p-blue">0 Active</span></div>
+      <div class="panel-title"><span>Live Positions (ATR Trail + Pre-Close Guard)</span><span id="posCnt" class="pill p-blue">0 Active</span></div>
       <div id="posList"></div>
     </div>
 
@@ -297,8 +294,24 @@
     </div>
   </div>
 
-  <!-- 5. AI BRAIN -->
+  <!-- 5. AI BRAIN + TELEGRAM BOT CONFIG -->
   <div id="scr-ai" class="screen">
+    <div class="panel" style="border-color:rgba(59,130,246,.5);">
+      <div class="panel-title">
+        <span>📲 Telegram Bot Alerts & ATR Scanner</span>
+        <span id="tgStatusPill" class="pill p-blue">24/7 Server Alerts</span>
+      </div>
+      <div class="ctrl-grid">
+        <div class="field"><label>Telegram Bot Token</label><input type="password" id="tgTokenIn" placeholder="123456:AAH..." /></div>
+        <div class="field"><label>Telegram Chat ID</label><input type="text" id="tgChatIn" placeholder="e.g. 987654321" /></div>
+        <div class="field"><label>Min AI Confluence (%)</label><input type="number" id="minScoreIn" min="50" max="95" step="5" /></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap;">
+        <button class="b-blue" onclick="testTelegramAlert()">Save & Send Test Telegram Alert</button>
+        <span id="tgToast" style="font-size:11px;color:var(--green);font-weight:700;"></span>
+      </div>
+    </div>
+
     <div class="panel">
       <div class="panel-title">
         <span>💰 Capital & Segment Allocation (Live Sync)</span>
@@ -318,7 +331,7 @@
     </div>
 
     <div class="panel">
-      <div class="panel-title"><span>🎯 Target % & Stop-Loss % (Locked on Purchase)</span></div>
+      <div class="panel-title"><span>🎯 Fallback Target % & Stop-Loss % (When ATR Unavailable)</span></div>
       <div class="ctrl-grid">
         <div class="field"><label>F&O Target (%)</label><input type="number" id="fnoTgtIn" step="0.5" /></div>
         <div class="field"><label>F&O Stop-Loss (%)</label><input type="number" id="fnoSlIn" step="0.5" /></div>
@@ -330,11 +343,10 @@
     </div>
 
     <div class="panel">
-      <div class="panel-title"><span>🛡️ Pre-Close Auto-Square-Off & Auto-Update</span></div>
+      <div class="panel-title"><span>🛡️ Pre-Close Auto-Square-Off</span></div>
       <div class="ctrl-grid">
         <div class="field"><label>NSE Auto-Exit Time (IST)</label><input type="text" id="nseExitIn" /></div>
         <div class="field"><label>MCX Auto-Exit Time (IST)</label><input type="text" id="mcxExitIn" /></div>
-        <div class="field"><label>Pricing Mode</label><input type="text" value="Exact CE/PE Option Premiums" disabled /></div>
       </div>
       <div style="display:flex;gap:8px;margin-top:10px;">
         <button id="resetBtn" class="b-red">Reset Paper Account</button>
@@ -360,7 +372,7 @@
   </nav>
 
   <script>
-    const KEY = 'hky_ai_v8_options';
+    const KEY = 'hky_ai_v9_atr_tg';
     const IST_OFFSET_SEC = 19800;
     const toISTChartTime = (utcSec) => utcSec + IST_OFFSET_SEC;
 
@@ -433,7 +445,6 @@
       return Date.now() + (target.getTime() - ist.getTime());
     }
 
-    // Client-side Black-Scholes option pricer (matches backend.py identically)
     function erfApprox(x) {
       const sign = x >= 0 ? 1 : -1;
       x = Math.abs(x);
@@ -466,11 +477,11 @@
     const SPOT = { NIFTY: 25893.25, BANKNIFTY: 64350, SENSEX: 84800 };
 
     const DEFAULT_FNO = [
-      { id:'OPT|NIFTY|08 DEC 26|25900|PE', bs:'NIFTY', name:'NIFTY 25900 PE', exp:'08 DEC 26', strike:25900, lot:65, ltp:206.6, dir:'PE', pat:'Hammer @ Demand' },
-      { id:'OPT|NIFTY|08 DEC 26|25900|CE', bs:'NIFTY', name:'NIFTY 25900 CE', exp:'08 DEC 26', strike:25900, lot:65, ltp:199.8, dir:'CE', pat:'W-Bottom Breakout' },
-      { id:'OPT|BANKNIFTY|29 DEC 26|64300|CE', bs:'BANKNIFTY', name:'BANKNIFTY 64300 CE', exp:'29 DEC 26', strike:64300, lot:30, ltp:1220, dir:'CE', pat:'9/21 EMA Breakout' },
+      { id:'OPT|NIFTY|08 DEC 26|25900|PE', bs:'NIFTY', name:'NIFTY 25900 PE', exp:'08 DEC 26', strike:25900, lot:65, ltp:206.6, dir:'PE', pat:'ATR + EMA9 Confluence' },
+      { id:'OPT|NIFTY|08 DEC 26|25900|CE', bs:'NIFTY', name:'NIFTY 25900 CE', exp:'08 DEC 26', strike:25900, lot:65, ltp:199.8, dir:'CE', pat:'ATR + RSI Breakout' },
+      { id:'OPT|BANKNIFTY|29 DEC 26|64300|CE', bs:'BANKNIFTY', name:'BANKNIFTY 64300 CE', exp:'29 DEC 26', strike:64300, lot:30, ltp:1220, dir:'CE', pat:'9/21 EMA + ATR' },
       { id:'OPT|BANKNIFTY|29 DEC 26|64300|PE', bs:'BANKNIFTY', name:'BANKNIFTY 64300 PE', exp:'29 DEC 26', strike:64300, lot:30, ltp:1140, dir:'PE', pat:'Supply Rejection' },
-      { id:'OPT|SENSEX|03 DEC 26|84800|CE', bs:'SENSEX', name:'SENSEX 84800 CE', exp:'03 DEC 26', strike:84800, lot:20, ltp:310, dir:'CE', pat:'Falling Wedge Break' }
+      { id:'OPT|SENSEX|03 DEC 26|84800|CE', bs:'SENSEX', name:'SENSEX 84800 CE', exp:'03 DEC 26', strike:84800, lot:20, ltp:310, dir:'CE', pat:'ATR Expansion' }
     ];
 
     const EQ = [
@@ -482,10 +493,10 @@
     ].map(s=>({...s,open:s.ltp,chg:0}));
 
     const MCX = [
-      { id:'CRUDEOILM', bs:'CRUDEOILM', name:'CRUDE OIL MINI FUT', exp:'18 DEC 26', lot:10, margin:12000, ltp:7967.1, tick:10, pat:'Falling Wedge Break' },
-      { id:'GOLDM', bs:'GOLDM', name:'GOLD MINI FUT', exp:'05 JAN 27', lot:1, margin:18000, ltp:126340, tick:10, pat:'Hammer @ Demand' },
-      { id:'SILVERM', bs:'SILVERM', name:'SILVER MINI FUT', exp:'26 FEB 27', lot:1, margin:22000, ltp:158565, tick:5, pat:'W-Bottom Breakout' },
-      { id:'NATGASMINI', bs:'NATGASMINI', name:'NAT GAS MINI FUT', exp:'28 DEC 26', lot:250, margin:15000, ltp:327.4, tick:250, pat:'Volume Surge + EMA' }
+      { id:'CRUDEOILM', bs:'CRUDEOILM', name:'CRUDE OIL MINI FUT', exp:'18 DEC 26', lot:10, margin:12000, ltp:7967.1, tick:10, pat:'ATR Breakout + EMA9' },
+      { id:'GOLDM', bs:'GOLDM', name:'GOLD MINI FUT', exp:'05 JAN 27', lot:1, margin:18000, ltp:126340, tick:10, pat:'Bullish Hammer + RSI' },
+      { id:'SILVERM', bs:'SILVERM', name:'SILVER MINI FUT', exp:'26 FEB 27', lot:1, margin:22000, ltp:158565, tick:5, pat:'ATR Expansion' },
+      { id:'NATGASMINI', bs:'NATGASMINI', name:'NAT GAS MINI FUT', exp:'28 DEC 26', lot:250, margin:15000, ltp:327.4, tick:250, pat:'EMA9/21 + ATR' }
     ];
 
     let sv={}; try{sv=JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){}
@@ -503,12 +514,15 @@
       eqSl: Number(sv.eqSl) || 1.5,
       mcxTgt: Number(sv.mcxTgt) || 2.2,
       mcxSl: Number(sv.mcxSl) || 1.2,
+      nseExit: sv.nseExit || '15:15',
+      mcxExit: sv.mcxExit || '23:40',
+      tgToken: sv.tgToken || '',
+      tgChat: sv.tgChat || '',
+      minScore: Number(sv.minScore) || 75,
       realized: Number(sv.realized) || 0,
       charges: Number(sv.charges) || 0,
       wins: Number(sv.wins) || 0,
       trades: Number(sv.trades) || 0,
-      nseExit: sv.nseExit || '15:15',
-      mcxExit: sv.mcxExit || '23:40',
       pos: sv.pos || [],
       hist: sv.hist || [],
       calls: (sv.calls || []).filter(c => c.expiresAt > Date.now()),
@@ -529,9 +543,7 @@
         vertLine:{color:'#60a5fa',width:1,style:2,labelBackgroundColor:'#1e3a8a'},
         horzLine:{color:'#60a5fa',width:1,style:2,labelBackgroundColor:'#1e3a8a'}
       },
-      localization:{
-        timeFormatter: (time) => formatISTFromChartTime(time)
-      }
+      localization:{ timeFormatter: (time) => formatISTFromChartTime(time) }
     });
     const cSeries = chart.addCandlestickSeries({upColor:'#10b981',downColor:'#ef4444',borderVisible:false,wickUpColor:'#10b981',wickDownColor:'#ef4444'});
     const emaSeries = chart.addLineSeries({color:'#3b82f6',lineWidth:2});
@@ -541,6 +553,7 @@
     let activeKey = 'OPT|NIFTY|08 DEC 26|25900|PE', activeTF = '5m', pLines = [], ws = null;
     const tfSec = {'1m':60,'2m':120,'5m':300,'15m':900,'1h':3600};
     const cache = {};
+    const metricsMap = {};
 
     function updateOhlcDisplay(candle) {
       if (!candle) return;
@@ -568,11 +581,8 @@
         return;
       }
       const bar = (param.seriesData && param.seriesData.get(cSeries)) || arr.find(c => c.time === param.time);
-      if (bar && bar.open !== undefined) {
-        updateOhlcDisplay(bar);
-      } else if (arr.length) {
-        updateOhlcDisplay(arr[arr.length - 1]);
-      }
+      if (bar && bar.open !== undefined) updateOhlcDisplay(bar);
+      else if (arr.length) updateOhlcDisplay(arr[arr.length - 1]);
     });
 
     function syncInputsFromState(){
@@ -589,6 +599,9 @@
       document.getElementById('mcxSlIn').value = st.mcxSl;
       document.getElementById('nseExitIn').value = st.nseExit;
       document.getElementById('mcxExitIn').value = st.mcxExit;
+      document.getElementById('tgTokenIn').value = st.tgToken;
+      document.getElementById('tgChatIn').value = st.tgChat;
+      document.getElementById('minScoreIn').value = st.minScore;
       document.getElementById('wsUrl').value = st.wsUrl;
     }
 
@@ -596,6 +609,31 @@
       try {
         localStorage.setItem(KEY, JSON.stringify({...st, customFno: FNO, hist: st.hist.slice(0,120), calls: st.calls.slice(0,60)}));
       } catch(e) {}
+    };
+
+    window.testTelegramAlert = async () => {
+      st.tgToken = document.getElementById('tgTokenIn').value.trim();
+      st.tgChat = document.getElementById('tgChatIn').value.trim();
+      st.minScore = Number(document.getElementById('minScoreIn').value) || 75;
+      save();
+
+      if (ws && ws.readyState === 1) {
+        ws.send(JSON.stringify({ telegram: { token: st.tgToken, chat_id: st.tgChat, min_score: st.minScore } }));
+      }
+      const toast = document.getElementById('tgToast');
+      toast.textContent = 'Sending test alert to iPhone...';
+      try {
+        const httpBase = st.wsUrl.replace('wss://','https://').replace('ws://','http://').replace('/ws/live','');
+        const res = await fetch(`${httpBase}/telegram/test`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token: st.tgToken, chat_id: st.tgChat, min_score: st.minScore })
+        });
+        const data = await res.json();
+        toast.textContent = data.ok ? '✓ Telegram Alert Sent to iPhone!' : ('Error: ' + (data.error || 'Check Token/ID'));
+      } catch (e) {
+        toast.textContent = 'Server waking up — try again in 15s.';
+      }
     };
 
     window.saveSettings = (showToast = false) => {
@@ -619,6 +657,7 @@
       st.mcxSl = Math.max(0.2, Number(document.getElementById('mcxSlIn').value) || 1.2);
       st.nseExit = document.getElementById('nseExitIn').value || '15:15';
       st.mcxExit = document.getElementById('mcxExitIn').value || '23:40';
+      st.minScore = Number(document.getElementById('minScoreIn').value) || 75;
 
       const sum = st.fnoP + st.eqP + st.mcxP;
       const b = document.getElementById('allocSumBadge');
@@ -633,7 +672,7 @@
       }
     };
 
-    ['capIn','maxTrIn','fnoPctIn','eqPctIn','mcxPctIn','fnoTgtIn','fnoSlIn','eqTgtIn','eqSlIn','mcxTgtIn','mcxSlIn','nseExitIn','mcxExitIn'].forEach(id => {
+    ['capIn','maxTrIn','fnoPctIn','eqPctIn','mcxPctIn','fnoTgtIn','fnoSlIn','eqTgtIn','eqSlIn','mcxTgtIn','mcxSlIn','nseExitIn','mcxExitIn','minScoreIn'].forEach(id => {
       const el = document.getElementById(id);
       el.addEventListener('input', () => saveSettings(false));
       el.addEventListener('change', () => saveSettings(true));
@@ -650,7 +689,7 @@
       if (!FNO.some(x => x.id === id)) {
         const lot = u === 'NIFTY' ? 65 : (u === 'BANKNIFTY' ? 30 : 20);
         const ltp = calcOptionLtp(SPOT[u] || 25900, strike, dir, exp, u);
-        FNO.unshift({ id, bs: u, name: `${u} ${strike} ${dir}`, exp, strike, lot, ltp, dir, pat: '9/21 EMA + Demand' });
+        FNO.unshift({ id, bs: u, name: `${u} ${strike} ${dir}`, exp, strike, lot, ltp, dir, pat: 'ATR + EMA9 Confluence' });
       }
       save();
       populateSelector();
@@ -684,7 +723,6 @@
       return {k:f.id,ltp:liveOptLtp,pct:.14};
     }
 
-    // Builds exact option-premium or commodity candles anchored to real IST market hours
     function buildSessionCandles(k, basePrice, pct, step){
       const arr = [];
       let p = basePrice * (1 - pct * 0.45);
@@ -721,40 +759,28 @@
       return arr;
     }
 
-    // Plots ALL repeated AI calls (#1, #2, #3...) along the time chart without overwriting previous signals
     function applyChartMarkers(){
       const ck = activeKey + '_' + activeTF;
       const arr = cache[ck] || [];
       if(!arr.length) return;
       const step = tfSec[activeTF];
 
-      // Match all calls for this exact contract in chronological order
-      const relevantCalls = st.calls
-        .filter(c => c.ck === activeKey)
-        .slice()
-        .reverse();
-
+      const relevantCalls = st.calls.filter(c => c.ck === activeKey).slice().reverse();
       const markers = [];
-      const countAtCandle = new Map();
 
       relevantCalls.forEach((c, idx) => {
         const snapTime = c.candleTime ? (c.candleTime - (c.candleTime % step)) : arr[arr.length - 1].time;
         const nearest = arr.reduce((prev, curr) => Math.abs(curr.time - snapTime) < Math.abs(prev.time - snapTime) ? curr : prev);
-        const seen = (countAtCandle.get(nearest.time) || 0) + 1;
-        countAtCandle.set(nearest.time, seen);
-
-        const seqNum = idx + 1;
         const isBuy = c.act === 'BUY';
         markers.push({
           time: nearest.time,
           position: isBuy ? 'belowBar' : 'aboveBar',
           color: isBuy ? '#10b981' : '#ef4444',
           shape: isBuy ? 'arrowUp' : 'arrowDown',
-          text: `#${seqNum} ${c.act} ₹${c.p.toFixed(1)} (${c.t})`
+          text: `#${idx + 1} ${c.act} ₹${c.p.toFixed(1)} (${c.score || 80}%)`
         });
       });
 
-      // Baseline reference markers on historical session if no live calls received yet for this contract
       if(markers.length === 0 && arr.length >= 20){
         const lowCandle = arr.slice(-45, -15).reduce((a,b) => b.low < a.low ? b : a);
         const midCandle = arr.slice(-20, -6).reduce((a,b) => b.low < a.low ? b : a);
@@ -770,20 +796,25 @@
 
     function updateZones(ltp, pct, arr){
       pLines.forEach(l=>cSeries.removePriceLine(l)); pLines=[];
+      const m = metricsMap[activeKey];
       const dem = arr && arr.length > 3 ? Math.min(...arr.slice(-15).map(x=>x.low)) : ltp*(1-pct*.35);
-      const sup = arr && arr.length > 3 ? Math.max(...arr.slice(-15).map(x=>x.high)) : ltp*(1+pct*1.4);
-      const sl = dem * (1 - pct*0.3);
-      const vwap = arr && arr.length ? arr.slice(-20).reduce((a,b)=>a+(b.high+b.low+b.close)/3,0)/Math.min(20,arr.length) : ltp;
+      const sup = (m && m.tgt_dist) ? +(ltp + m.tgt_dist).toFixed(2) : (arr && arr.length > 3 ? Math.max(...arr.slice(-15).map(x=>x.high)) : ltp*(1+pct*1.4));
+      const sl = (m && m.sl_dist) ? +Math.max(1.5, ltp - m.sl_dist).toFixed(2) : dem * (1 - pct*0.3);
 
       pLines.push(cSeries.createPriceLine({price:dem,color:'#10b981',lineWidth:2,lineStyle:2,title:'DEMAND / BUY'}));
-      pLines.push(cSeries.createPriceLine({price:sup,color:'#f5b942',lineWidth:2,lineStyle:2,title:'SUPPLY / TGT'}));
-      pLines.push(cSeries.createPriceLine({price:sl,color:'#ef4444',lineWidth:1,lineStyle:2,title:'STOP-LOSS'}));
+      pLines.push(cSeries.createPriceLine({price:sup,color:'#f5b942',lineWidth:2,lineStyle:2,title:'ATR TARGET'}));
+      pLines.push(cSeries.createPriceLine({price:sl,color:'#ef4444',lineWidth:1,lineStyle:2,title:'ATR STOP-LOSS'}));
 
       document.getElementById('cLtp').textContent='₹'+ltp.toLocaleString('en-IN',{maximumFractionDigits:2});
       document.getElementById('zDem').textContent='₹'+dem.toFixed(1);
       document.getElementById('zSup').textContent='₹'+sup.toFixed(1);
-      document.getElementById('zVwap').textContent='₹'+vwap.toFixed(1);
+      document.getElementById('zAtr').textContent = m && m.atr ? `${m.atr} (${m.atr_pct}%)` : 'Calc...';
       document.getElementById('zSl').textContent='₹'+sl.toFixed(1);
+
+      if (m && m.atr) {
+        document.getElementById('atrKpiVal').textContent = `ATR ${m.atr}`;
+        document.getElementById('rsiKpiSub').textContent = `RSI ${m.rsi} • Score ${m.score}%`;
+      }
     }
 
     function renderSeriesData(arr, inst){
@@ -809,7 +840,8 @@
         const httpBase = st.wsUrl.replace('wss://','https://').replace('ws://','http://').replace('/ws/live','');
         const res = await fetch(`${httpBase}/history?symbol=${encodeURIComponent(k)}&interval=${activeTF}`);
         const json = await res.json();
-        if(json.status) document.getElementById('marketStateNote').textContent = `${json.status} • Exact option/contract pricing`;
+        if (json.metrics) metricsMap[k] = json.metrics;
+        if(json.status) document.getElementById('marketStateNote').textContent = `${json.status} • ATR(14) + RSI(14) + EMA Confluence`;
         if(json.candles && json.candles.length > 5 && activeKey === k){
           cache[ck] = json.candles.map(c => ({...c, time: toISTChartTime(c.time)}));
           const lastC = cache[ck][cache[ck].length - 1];
@@ -852,11 +884,8 @@
       if (prices.SENSEX) SPOT.SENSEX = prices.SENSEX;
 
       FNO.forEach(f => {
-        if (prices[f.id]) {
-          f.ltp = prices[f.id];
-        } else if (prices[f.bs]) {
-          f.ltp = calcOptionLtp(prices[f.bs], f.strike, f.dir, f.exp, f.bs);
-        }
+        if (prices[f.id]) f.ltp = prices[f.id];
+        else if (prices[f.bs]) f.ltp = calcOptionLtp(prices[f.bs], f.strike, f.dir, f.exp, f.bs);
       });
 
       Object.keys(prices).forEach(k => {
@@ -901,30 +930,28 @@
         const istCandleSec = toISTChartTime(sig.time);
         if (st.calls.some(c => c.ck === sym && c.candleTime === istCandleSec)) return;
 
-        let lbl = sym, fn = '', price = sig.price, seg = 'EQ';
+        let lbl = sig.name || sym, fn = '', price = sig.price, seg = 'EQ';
         if (sym.startsWith('OPT|')) {
           seg = 'FNO';
           const opt = FNO.find(f => f.id === sym);
           if (!opt) return;
           lbl = `${opt.name} (${opt.exp})`;
           price = opt.ltp;
-          fn = `tradeFno('${opt.id}')`;
+          fn = `tradeFno('${opt.id}', ${sig.sl || 0}, ${sig.target || 0})`;
         } else if (MCX.some(m => m.id === sym)) {
           seg = 'MCX';
           const m = MCX.find(x => x.id === sym);
           lbl = `${m.name} (${m.exp})`;
           price = m.ltp;
-          fn = `tradeMcx('${m.id}','${sig.action}')`;
+          fn = `tradeMcx('${m.id}','${sig.action}', ${sig.sl || 0}, ${sig.target || 0})`;
         } else if (sym.startsWith('EQ_')) {
           const clean = sym.slice(3);
           lbl = `NSE: ${clean}`;
-          fn = `tradeEq('${clean}','${sig.action}')`;
+          fn = `tradeEq('${clean}','${sig.action}', ${sig.sl || 0}, ${sig.target || 0})`;
         } else {
           return;
         }
 
-        const tPct = (seg === 'MCX' ? st.mcxTgt : seg === 'FNO' ? st.fnoTgt : st.eqTgt) / 100;
-        const sPct = (seg === 'MCX' ? st.mcxSl : seg === 'FNO' ? st.fnoSl : st.eqSl) / 100;
         const act = seg === 'FNO' ? 'BUY' : sig.action;
         const tStr = ist.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
         const prevCount = st.calls.filter(c => c.ck === sym).length;
@@ -933,19 +960,20 @@
           seq: prevCount + 1,
           candleTime: istCandleSec, expiresAt: getNext7AMTimestamp(),
           t: tStr, lbl, act, pat: sig.pattern, p: price,
-          sl: act === 'BUY' ? price * (1 - sPct) : price * (1 + sPct),
-          tg: act === 'BUY' ? price * (1 + tPct) : price * (1 - tPct),
+          sl: sig.sl || price * 0.92,
+          tg: sig.target || price * 1.15,
+          atr: sig.atr || 0, rsi: sig.rsi || 50, score: sig.score || 80,
           ck: sym, fn
         });
 
         if (seg === 'FNO' && document.getElementById('swFno').checked && curM >= 9 * 60 + 15 && curM < 15 * 60 + 10) {
-          if (!st.pos.some(p => p.ref === sym)) tradeFno(sym);
+          if (!st.pos.some(p => p.ref === sym)) tradeFno(sym, sig.sl, sig.target);
         } else if (seg === 'MCX' && document.getElementById('swMcx').checked && curM >= 9 * 60 && curM < 23 * 60 + 35) {
           if (!document.getElementById('mcxAfter330').checked || curM >= 15 * 60 + 30) {
-            if (!st.pos.some(p => p.ref === sym)) tradeMcx(sym, sig.action);
+            if (!st.pos.some(p => p.ref === sym)) tradeMcx(sym, sig.action, sig.sl, sig.target);
           }
         } else if (seg === 'EQ' && document.getElementById('swEq').checked && curM >= 9 * 60 + 15 && curM < 15 * 60 + 10) {
-          if (!st.pos.some(p => p.ref === sym)) tradeEq(sym.slice(3), sig.action);
+          if (!st.pos.some(p => p.ref === sym)) tradeEq(sym.slice(3), sig.action, sig.sl, sig.target);
         }
       });
 
@@ -959,9 +987,13 @@
       ws.onopen = () => {
         document.getElementById('liveDot').classList.add('live');
         const b = document.getElementById('feedBadge');
-        b.textContent = 'LIVE OPTION FEED'; b.className = 'pill p-green';
-        document.getElementById('wsMsg').textContent = 'Connected! Streaming option premiums & multi-scanner.';
-        ws.send(JSON.stringify({symbol: activeKey, options: FNO.map(x => x.id)}));
+        b.textContent = 'ATR + TG LIVE'; b.className = 'pill p-green';
+        document.getElementById('wsMsg').textContent = 'Connected! ATR Scanner & Telegram active.';
+        ws.send(JSON.stringify({
+          symbol: activeKey,
+          options: FNO.map(x => x.id),
+          telegram: { token: st.tgToken, chat_id: st.tgChat, min_score: st.minScore }
+        }));
       };
       ws.onmessage = (evt) => {
         const d = JSON.parse(evt.data);
@@ -969,11 +1001,12 @@
         if (d.type === 'market_closed' || d.market_closed) {
           const b = document.getElementById('feedBadge');
           b.textContent = 'MARKET CLOSED'; b.className = 'pill p-blue';
-          document.getElementById('marketStateNote').textContent = `${d.status} • Exact option/contract pricing`;
+          document.getElementById('marketStateNote').textContent = `${d.status} • ATR Scanner & Telegram armed`;
           return;
         }
 
         if (d.type === 'scan') {
+          if (d.metrics) Object.assign(metricsMap, d.metrics);
           syncAllMarketPrices(d.prices);
           handleBackgroundSignals(d.signals);
           save(); render();
@@ -982,7 +1015,7 @@
 
         if (d.close) {
           const b = document.getElementById('feedBadge');
-          b.textContent = 'LIVE OPTION FEED'; b.className = 'pill p-green';
+          b.textContent = 'ATR + TG LIVE'; b.className = 'pill p-green';
 
           const step = tfSec[activeTF], ck = activeKey + '_' + activeTF;
           if (!cache[ck]) cache[ck] = buildSessionCandles(activeKey, d.close, getInst(activeKey).pct, step);
@@ -1038,28 +1071,34 @@
       return br + svl*.00025 + tr*.000032 + bv*.00003 + (br+tr*.000032)*.18;
     }
 
-    window.tradeFno=(id)=>{ const f=FNO.find(x=>x.id===id); if(!f||st.pos.some(p=>p.ref===id))return;
+    window.tradeFno=(id, customSl = 0, customTgt = 0)=>{ const f=FNO.find(x=>x.id===id); if(!f||st.pos.some(p=>p.ref===id))return;
       const pool = Math.min(st.maxTr, (st.cap+st.realized)*(st.fnoP/100));
       if(pool <= 0) return;
       const lots = Math.max(1, Math.floor(pool / (f.ltp*f.lot)));
       const tPct = st.fnoTgt/100, sPct = st.fnoSl/100;
-      st.pos.push({id:st.id++,seg:'FNO',ref:id,label:`${f.name} (${f.exp} • ${lots}L)`,dir:f.dir,qty:lots*f.lot,entry:f.ltp,ltp:f.ltp,sl:f.ltp*(1-sPct),tgt:f.ltp*(1+tPct),step:f.ltp*sPct,trails:0});
+      const sl = customSl > 0 ? customSl : f.ltp*(1-sPct);
+      const tgt = customTgt > 0 ? customTgt : f.ltp*(1+tPct);
+      st.pos.push({id:st.id++,seg:'FNO',ref:id,label:`${f.name} (${f.exp} • ${lots}L)`,dir:f.dir,qty:lots*f.lot,entry:f.ltp,ltp:f.ltp,sl,tgt,step:Math.abs(f.ltp-sl),trails:0});
       save(); render();
     };
-    window.tradeEq=(sym,dir)=>{ const s=EQ.find(x=>x.sym===sym); if(!s||st.pos.some(p=>p.ref==='EQ_'+sym))return;
+    window.tradeEq=(sym,dir, customSl = 0, customTgt = 0)=>{ const s=EQ.find(x=>x.sym===sym); if(!s||st.pos.some(p=>p.ref==='EQ_'+sym))return;
       const pool = Math.min(st.maxTr, (st.cap+st.realized)*(st.eqP/100));
       if(pool <= 0) return;
       const qty = Math.max(1, Math.floor(pool / s.ltp));
       const tPct = st.eqTgt/100, sPct = st.eqSl/100;
-      st.pos.push({id:st.id++,seg:'EQ',ref:'EQ_'+sym,label:`${sym} (${dir} • ${qty})`,dir:dir==='BUY'?'LONG':'SHORT',qty,entry:s.ltp,ltp:s.ltp,sl:dir==='BUY'?s.ltp*(1-sPct):s.ltp*(1+sPct),tgt:dir==='BUY'?s.ltp*(1+tPct):s.ltp*(1-tPct),step:s.ltp*sPct,trails:0});
+      const sl = customSl > 0 ? customSl : (dir==='BUY'?s.ltp*(1-sPct):s.ltp*(1+sPct));
+      const tgt = customTgt > 0 ? customTgt : (dir==='BUY'?s.ltp*(1+tPct):s.ltp*(1-tPct));
+      st.pos.push({id:st.id++,seg:'EQ',ref:'EQ_'+sym,label:`${sym} (${dir} • ${qty})`,dir:dir==='BUY'?'LONG':'SHORT',qty,entry:s.ltp,ltp:s.ltp,sl,tgt,step:Math.abs(s.ltp-sl),trails:0});
       save(); render();
     };
-    window.tradeMcx=(id,dir)=>{ const m=MCX.find(x=>x.id===id); if(!m||st.pos.some(p=>p.ref===id))return;
+    window.tradeMcx=(id,dir, customSl = 0, customTgt = 0)=>{ const m=MCX.find(x=>x.id===id); if(!m||st.pos.some(p=>p.ref===id))return;
       const pool = Math.min(st.maxTr, (st.cap+st.realized)*(st.mcxP/100));
       if(pool <= 0) return;
       const lots = Math.max(1, Math.floor(pool / (m.margin || 15000)));
       const tPct = st.mcxTgt/100, sPct = st.mcxSl/100;
-      st.pos.push({id:st.id++,seg:'MCX',ref:id,label:`${m.name} (${dir} • ${lots}L)`,dir:dir==='BUY'?'LONG':'SHORT',qty:lots,mult:m.tick*lots,entry:m.ltp,ltp:m.ltp,sl:dir==='BUY'?m.ltp*(1-sPct):m.ltp*(1+sPct),tgt:dir==='BUY'?m.ltp*(1+tPct):m.ltp*(1-tPct),step:m.ltp*(sPct*0.85),trails:0});
+      const sl = customSl > 0 ? customSl : (dir==='BUY'?m.ltp*(1-sPct):m.ltp*(1+sPct));
+      const tgt = customTgt > 0 ? customTgt : (dir==='BUY'?m.ltp*(1+tPct):m.ltp*(1-tPct));
+      st.pos.push({id:st.id++,seg:'MCX',ref:id,label:`${m.name} (${dir} • ${lots}L)`,dir:dir==='BUY'?'LONG':'SHORT',qty:lots,mult:m.tick*lots,entry:m.ltp,ltp:m.ltp,sl,tgt,step:Math.abs(m.ltp-sl)*0.85,trails:0});
       save(); render();
     };
     window.exitPos=(id,rsn='MANUAL')=>{
@@ -1133,7 +1172,6 @@
       document.getElementById('homeFnoSub').textContent=`Pool: ₹${Math.round(bal*st.fnoP/100).toLocaleString('en-IN')}`;
       document.getElementById('homeEqSub').textContent=`Pool: ₹${Math.round(bal*st.eqP/100).toLocaleString('en-IN')}`;
       document.getElementById('homeMcxSub').textContent=`Pool: ₹${Math.round(bal*st.mcxP/100).toLocaleString('en-IN')}`;
-      document.getElementById('tgtSlSummary').textContent=`${st.fnoTgt}% / ${st.fnoSl}% F&O`;
 
       const pEl=document.getElementById('pnlVal'); pEl.textContent=(tot>=0?'+':'')+'₹'+tot.toFixed(1); pEl.className='val '+(tot>=0?'green':'red');
       document.getElementById('chgVal').textContent='Groww Chg: ₹'+st.charges.toFixed(1);
@@ -1147,14 +1185,14 @@
         <div class="card-item ${c.act==='BUY'?'bull':'bear'} ${isCurrent?'active-contract':''}">
           <div>
             <span class="pill ${c.act==='BUY'?'p-green':'p-red'}">${c.act}</span>
-            <span class="pill p-gold">CALL #${c.seq || 1}</span>
+            <span class="pill p-gold">CALL #${c.seq || 1} (${c.score || 80}%)</span>
             <strong>${c.lbl}</strong>
-            <div style="font-size:10px;color:var(--gold);margin-top:2px;">🧠 ${c.pat}</div>
-            <div style="font-size:10px;color:var(--muted);">${c.t} IST • Option ₹${c.p.toFixed(2)} | SL ₹${c.sl.toFixed(2)} | TGT ₹${c.tg.toFixed(2)}</div>
+            <div style="font-size:10px;color:var(--gold);margin-top:2px;">🧠 ${c.pat} • ATR ${c.atr || '—'} | RSI ${c.rsi || '—'}</div>
+            <div style="font-size:10px;color:var(--muted);">${c.t} IST • ₹${c.p.toFixed(2)} | ATR SL ₹${c.sl.toFixed(2)} | Tgt ₹${c.tg.toFixed(2)}</div>
           </div>
           <div style="display:flex;gap:5px;"><button class="b-blue" onclick="viewChart('${c.ck}')">Chart</button><button class="b-gold" onclick="${c.fn}">Trade</button></div>
         </div>`;
-      }).join('') : `<div style="font-size:11px;color:var(--muted);">No AI calls yet today. All repeated calls for each CE/PE contract are numbered (#1, #2, #3...) and plotted on the chart until 7:00 AM IST tomorrow.</div>`;
+      }).join('') : `<div style="font-size:11px;color:var(--muted);">No AI calls yet. High-confluence ATR + RSI + EMA signals trigger Telegram alerts and log here until 7:00 AM IST tomorrow.</div>`;
 
       document.getElementById('fnoBody').innerHTML=FNO.map(f=>`<tr><td><strong>${f.name}</strong><div style="font-size:9px;color:var(--gold);">${f.exp} • Lot ${f.lot}</div></td><td><strong>₹${f.ltp.toFixed(2)}</strong></td><td style="font-size:10px;color:#60a5fa;">${f.pat}</td><td style="white-space:nowrap;"><button class="b-blue" style="padding:4px 6px;font-size:10px;" onclick="viewChart('${f.id}')">Chart</button> <button class="b-green" style="padding:4px 7px;font-size:10px;" onclick="tradeFno('${f.id}')">Buy</button></td></tr>`).join('');
 
