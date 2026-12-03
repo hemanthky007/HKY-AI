@@ -8,94 +8,89 @@
   <meta name="apple-mobile-web-app-title" content="HKY-AI" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <link rel="manifest" href="./manifest.json" />
-  <title>HKY-AI Pro — 1-Week Dry-Run & Shadow Audit Terminal</title>
+  <title>HKY-AI Pro — Neural Dry-Run & Shadow Audit Terminal</title>
   <script src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
   <style>
-    :root{--bg:#0b0f19;--card:#111827;--card-elev:#161f32;--border:#1f2937;--gold:#eab308;--gold-soft:rgba(234,179,8,.12);--green:#10b981;--green-soft:rgba(16,185,129,.12);--red:#ef4444;--red-soft:rgba(239,68,68,.12);--blue:#3b82f6;--blue-soft:rgba(59,130,246,.12);--text:#f9fafb;--sub:#9ca3af;--muted:#6b7280;}
+    :root{--bg:#060913;--card:rgba(15,23,42,.78);--card-elev:rgba(30,41,59,.88);--border:rgba(148,163,184,.16);--gold:#f5b82e;--gold-soft:rgba(245,184,46,.14);--green:#10b981;--green-soft:rgba(16,185,129,.14);--red:#f43f5e;--red-soft:rgba(244,63,94,.14);--blue:#38bdf8;--blue-soft:rgba(56,189,248,.14);--text:#f8fafc;--sub:#94a3b8;--muted:#64748b;}
     *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter",sans-serif;}
-    body{background:var(--bg);color:var(--text);padding:calc(10px + env(safe-area-inset-top)) 12px 92px 12px;min-height:100vh;-webkit-font-smoothing:antialiased;}
-    .header{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:10px 13px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;}
-    .brand{display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
-    .dot{width:8px;height:8px;border-radius:50%;background:var(--muted);}
-    .dot.live{background:var(--green);}
-    .brand h1{font-size:15px;font-weight:700;color:var(--text);letter-spacing:.3px;}
-    .badge{font-size:10px;padding:3px 7px;border-radius:6px;font-weight:600;background:#1f2937;color:var(--sub);border:1px solid #374151;}
-    .badge-gold{background:var(--gold-soft);color:var(--gold);border-color:rgba(234,179,8,.3);}
-    .badge-green{background:var(--green-soft);color:var(--green);border-color:rgba(16,185,129,.3);}
-    .badge-red{background:var(--red-soft);color:var(--red);border-color:rgba(239,68,68,.35);}
-    .badge-blue{background:var(--blue-soft);color:var(--blue);border-color:rgba(59,130,246,.3);}
-    .sent-bar{display:flex;gap:10px;overflow-x:auto;padding:7px 10px;margin-bottom:6px;background:var(--card);border:1px solid var(--border);border-radius:11px;font-size:10px;font-weight:600;scrollbar-width:none;align-items:center;}
+    body{background:radial-gradient(circle at top right,#111d38 0%,#060913 55%,#04060d 100%);color:var(--text);padding:calc(10px + env(safe-area-inset-top)) 12px 94px 12px;min-height:100vh;-webkit-font-smoothing:antialiased;}
+    .header{background:var(--card);backdrop-filter:blur(16px);border:1px solid var(--border);border-radius:16px;padding:11px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;box-shadow:0 8px 28px rgba(0,0,0,.35);}
+    .brand{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+    .dot{width:9px;height:9px;border-radius:50%;background:var(--muted);}
+    .dot.live{background:var(--green);box-shadow:0 0 10px var(--green);animation:pulseDot 1.8s infinite;}
+    @keyframes pulseDot{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.55;transform:scale(1.25);}}
+    .brand h1{font-size:15px;font-weight:800;background:linear-gradient(90deg,#f8fafc,#f5b82e);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:.5px;}
+    .badge{font-size:10px;padding:3px 7px;border-radius:7px;font-weight:600;background:rgba(30,41,59,.85);color:var(--sub);border:1px solid var(--border);}
+    .badge-gold{background:var(--gold-soft);color:var(--gold);border-color:rgba(245,184,46,.35);}
+    .badge-green{background:var(--green-soft);color:var(--green);border-color:rgba(16,185,129,.35);}
+    .badge-red{background:var(--red-soft);color:var(--red);border-color:rgba(244,63,94,.4);}
+    .badge-blue{background:var(--blue-soft);color:var(--blue);border-color:rgba(56,189,248,.35);}
+    .sent-bar,.news-strip{display:flex;gap:10px;overflow-x:auto;padding:8px 11px;margin-bottom:7px;background:var(--card);backdrop-filter:blur(12px);border:1px solid var(--border);border-radius:12px;font-size:10px;font-weight:600;scrollbar-width:none;align-items:center;}
     .sent-item{white-space:nowrap;color:var(--sub);display:flex;align-items:center;gap:4px;}
     .sent-item strong{color:var(--text);}
-    .news-strip{display:flex;align-items:center;gap:8px;padding:7px 10px;margin-bottom:10px;background:var(--card);border:1px solid var(--border);border-radius:11px;font-size:10px;overflow:hidden;}
     .news-text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--sub);flex:1;}
-    button{border:none;border-radius:8px;padding:7px 11px;font-size:11px;font-weight:600;cursor:pointer;color:var(--text);transition:opacity .15s;}
-    button:active{opacity:.8;transform:scale(.98);}
-    .btn-primary{background:var(--gold);color:#0b0f19;font-weight:700;}
-    .btn-green{background:var(--green);color:#052e16;font-weight:700;}
-    .btn-red{background:var(--red-soft);color:var(--red);border:1px solid rgba(239,68,68,.3);}
-    .btn-ghost{background:#1f2937;color:var(--sub);border:1px solid #374151;}
+    button{border:none;border-radius:9px;padding:7px 11px;font-size:11px;font-weight:600;cursor:pointer;color:var(--text);transition:all .15s;}
+    button:active{opacity:.82;transform:scale(.97);}
+    .btn-primary{background:linear-gradient(135deg,#f5b82e,#eab308);color:#060913;font-weight:700;box-shadow:0 4px 14px rgba(245,184,46,.25);}
+    .btn-green{background:linear-gradient(135deg,#10b981,#059669);color:#022c22;font-weight:700;}
+    .btn-red{background:var(--red-soft);color:var(--red);border:1px solid rgba(244,63,94,.35);}
+    .btn-ghost{background:rgba(30,41,59,.85);color:var(--sub);border:1px solid var(--border);}
     .screen{display:none;} .screen.active{display:block;}
-    .win-banner{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin-bottom:10px;}
+    .win-banner,.panel{background:var(--card);backdrop-filter:blur(14px);border:1px solid var(--border);border-radius:16px;padding:13px 14px;margin-bottom:10px;box-shadow:0 6px 24px rgba(0,0,0,.28);}
     .win-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;}
     .win-title{font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px;}
     .win-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
-    .toggle-pill{display:flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--border);padding:5px 9px;border-radius:8px;font-size:11px;font-weight:600;}
-    .seg-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;}
+    .toggle-pill{display:flex;align-items:center;gap:6px;background:rgba(6,9,19,.65);border:1px solid var(--border);padding:5px 9px;border-radius:9px;font-size:11px;font-weight:600;}
+    .seg-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;}
     @media(min-width:640px){.seg-grid{grid-template-columns:repeat(4,1fr);}}
-    .seg-box{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:8px 9px;}
-    .seg-box .lbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.3px;margin-bottom:3px;}
-    .seg-box .val{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;}
-    .gate-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;padding:9px 11px;border-radius:10px;margin-bottom:10px;font-size:11px;font-weight:600;border:1px solid var(--border);background:var(--bg);}
-    .gate-bar.locked{border-color:rgba(234,179,8,.4);background:rgba(234,179,8,.08);color:var(--gold);}
+    .seg-box,.kpi{background:rgba(6,9,19,.65);border:1px solid var(--border);border-radius:11px;padding:9px 10px;}
+    .seg-box .lbl,.kpi .lbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px;}
+    .seg-box .val,.kpi .val{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;}
+    .kpi .sub-val{font-size:10px;color:var(--muted);margin-top:2px;}
+    .gate-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;padding:9px 11px;border-radius:11px;margin-bottom:10px;font-size:11px;font-weight:600;border:1px solid var(--border);background:rgba(6,9,19,.6);}
+    .gate-bar.locked{border-color:rgba(245,184,46,.4);background:rgba(245,184,46,.08);color:var(--gold);}
     .gate-bar.open{border-color:rgba(16,185,129,.4);background:rgba(16,185,129,.08);color:var(--green);}
     .green{color:var(--green);} .red{color:var(--red);} .gold{color:var(--gold);} .white{color:var(--text);} .blue{color:var(--blue);}
     .scan-strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px;scrollbar-width:none;}
-    .scan-chip{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:8px 10px;min-width:128px;flex-shrink:0;cursor:pointer;}
-    .scan-chip.selected{border-color:var(--gold);background:var(--card-elev);}
+    .scan-chip{background:var(--card);border:1px solid var(--border);border-radius:11px;padding:8px 10px;min-width:130px;flex-shrink:0;cursor:pointer;transition:border-color .15s;}
+    .scan-chip.selected{border-color:var(--gold);background:var(--card-elev);box-shadow:0 0 12px rgba(245,184,46,.16);}
     .scan-chip .s-name{font-size:10px;color:var(--sub);font-weight:600;display:flex;justify-content:space-between;gap:4px;}
     .scan-chip .s-ltp{font-size:13px;font-weight:700;margin-top:3px;font-variant-numeric:tabular-nums;}
-    .panel{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin-bottom:10px;}
-    .panel-title{font-size:11px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.4px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;}
+    .panel-title{font-size:11px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;}
     .tabs{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;}
     .tf-group{display:flex;gap:5px;flex-wrap:wrap;}
-    .tab-btn{background:var(--bg);border:1px solid var(--border);color:var(--sub);padding:5px 9px;border-radius:7px;font-size:10px;font-weight:600;}
-    .tab-btn.active{background:var(--gold);color:#0b0f19;border-color:var(--gold);font-weight:700;}
-    #chart{width:100%;height:255px;}
-    .ohlc-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;font-size:11px;margin-bottom:8px;background:var(--bg);padding:8px 10px;border-radius:8px;border:1px solid var(--border);font-variant-numeric:tabular-nums;}
+    .tab-btn{background:rgba(6,9,19,.65);border:1px solid var(--border);color:var(--sub);padding:5px 9px;border-radius:8px;font-size:10px;font-weight:600;}
+    .tab-btn.active{background:var(--gold);color:#060913;border-color:var(--gold);font-weight:700;}
+    #chart{width:100%;height:260px;border-radius:10px;overflow:hidden;}
+    .ohlc-bar,.zone-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:10px;margin-bottom:8px;background:rgba(6,9,19,.65);padding:8px 10px;border-radius:9px;border:1px solid var(--border);font-variant-numeric:tabular-nums;}
     .ohlc-vals{display:flex;gap:9px;flex-wrap:wrap;font-weight:600;}
     .ohlc-vals span b{color:var(--muted);font-weight:500;margin-right:3px;}
-    .zone-bar{display:flex;gap:10px;flex-wrap:wrap;font-size:10px;color:var(--sub);margin-bottom:8px;background:var(--bg);padding:7px 10px;border-radius:8px;border:1px solid var(--border);}
-    .zone-bar strong{color:var(--text);}
-    .card-item{background:var(--bg);border:1px solid var(--border);border-left:3px solid var(--gold);border-radius:10px;padding:10px 11px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;}
+    .zone-bar{color:var(--sub);justify-content:flex-start;} .zone-bar strong{color:var(--text);}
+    .card-item{background:rgba(6,9,19,.65);border:1px solid var(--border);border-left:3px solid var(--gold);border-radius:11px;padding:10px 11px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;}
     .card-item.bull{border-left-color:var(--green);} .card-item.bear{border-left-color:var(--red);}
-    .card-item.rejected{border-color:rgba(239,68,68,.35);border-left:3px solid var(--red);background:rgba(239,68,68,.04);}
-    .reject-banner{margin-top:6px;padding:5px 8px;border-radius:6px;background:var(--red-soft);border:1px solid rgba(239,68,68,.28);color:#fca5a5;font-size:10px;font-weight:600;}
+    .card-item.rejected{border-color:rgba(244,63,94,.38);border-left:3px solid var(--red);background:rgba(244,63,94,.05);}
+    .reject-banner{margin-top:6px;padding:5px 8px;border-radius:7px;background:var(--red-soft);border:1px solid rgba(244,63,94,.3);color:#fda4af;font-size:10px;font-weight:600;}
     .pos-metrics{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;}
-    .m-tag{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:3px 7px;font-size:10px;color:var(--sub);font-variant-numeric:tabular-nums;}
+    .m-tag{background:rgba(15,23,42,.9);border:1px solid var(--border);border-radius:6px;padding:3px 7px;font-size:10px;color:var(--sub);font-variant-numeric:tabular-nums;}
     .table-wrap{overflow-x:auto;max-height:360px;overflow-y:auto;}
     table{width:100%;border-collapse:collapse;font-size:11px;}
-    th{text-align:left;color:var(--muted);font-size:10px;font-weight:600;padding:7px 4px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--card);}
+    th{text-align:left;color:var(--muted);font-size:10px;font-weight:600;padding:7px 4px;border-bottom:1px solid var(--border);position:sticky;top:0;background:#0f172a;}
     td{padding:7px 4px;border-bottom:1px solid var(--border);}
-    .atm-row{background:rgba(234,179,8,.08);}
+    .atm-row{background:rgba(245,184,46,.09);}
     .ctrl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;}
     .field{display:flex;flex-direction:column;gap:4px;font-size:10px;color:var(--sub);}
-    input[type="number"],input[type="text"],input[type="password"],select{background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 9px;font-size:12px;font-weight:500;width:100%;}
+    input[type="number"],input[type="text"],input[type="password"],select{background:rgba(6,9,19,.8);color:var(--text);border:1px solid var(--border);border-radius:9px;padding:8px 9px;font-size:12px;font-weight:500;width:100%;}
     .kpi-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px;}
     @media(min-width:700px){.kpi-grid{grid-template-columns:repeat(3,1fr);}}
-    .kpi{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px;}
-    .kpi .lbl{font-size:9px;color:var(--sub);text-transform:uppercase;letter-spacing:.3px;}
-    .kpi .val{font-size:15px;font-weight:700;margin-top:3px;font-variant-numeric:tabular-nums;}
-    .kpi .sub-val{font-size:10px;color:var(--muted);margin-top:2px;}
     .pnl-bars{display:flex;align-items:flex-end;gap:8px;height:140px;padding:18px 4px 4px 4px;overflow-x:auto;border-bottom:1px solid var(--border);margin-bottom:10px;}
     .bar-col{display:flex;flex-direction:column;align-items:center;min-width:46px;flex:1;}
     .bar-val{font-size:9px;font-weight:600;margin-bottom:4px;white-space:nowrap;}
-    .bar-fill{width:18px;border-radius:4px 4px 0 0;min-height:4px;}
+    .bar-fill{width:18px;border-radius:5px 5px 0 0;min-height:4px;}
     .bar-lbl{font-size:9px;color:var(--muted);margin-top:5px;}
-    .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:rgba(17,24,39,.98);backdrop-filter:blur(12px);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:7px 2px calc(9px + env(safe-area-inset-bottom)) 2px;z-index:999;}
+    .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:rgba(6,9,19,.94);backdrop-filter:blur(18px);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:7px 2px calc(9px + env(safe-area-inset-bottom)) 2px;z-index:999;}
     .nav-btn{background:none;border:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:9px;font-weight:600;padding:4px 2px;border-radius:8px;flex:1;}
     .nav-btn .ico{font-size:15px;} .nav-btn.active{color:var(--gold);}
-    #updBanner{display:none;background:var(--gold);color:#0b0f19;text-align:center;font-size:11px;font-weight:700;padding:6px;border-radius:8px;margin-bottom:10px;}
+    #updBanner{display:none;background:var(--gold);color:#060913;text-align:center;font-size:11px;font-weight:700;padding:6px;border-radius:8px;margin-bottom:10px;}
   </style>
 </head>
 <body>
@@ -117,7 +112,7 @@
   <div class="sent-bar">
     <div class="sent-item"><span>Mode:</span><strong class="gold">1-WK DRY RUN</strong></div>
     <div class="sent-item"><span>Macro:</span><strong id="sentLabel">SCANNING</strong></div>
-    <div class="sent-item"><span>VIX:</span><strong id="sentVix">15.0%</strong></div>
+    <div class="sent-item"><span>VIX:</span><strong id="sentVix">15.31%</strong></div>
     <div class="sent-item"><span>PCR:</span><strong id="pcrVal">0.85</strong></div>
     <div class="sent-item"><span>USD/INR:</span><strong id="sentInr">₹93.0</strong></div>
   </div>
@@ -327,17 +322,15 @@
       </div>
     </div>
 
-    <!-- Rejected Orders — Insufficient Funds (Groww-style Shadow Tracker) -->
-    <div class="panel" style="border-color:rgba(239,68,68,.35);">
+    <div class="panel" style="border-color:rgba(244,63,94,.35);">
       <div class="panel-title">
-        <span style="color:#fca5a5;">⚠️ Rejected Orders — Insufficient Funds (Live Shadow)</span>
+        <span style="color:#fda4af;">⚠️ Rejected Orders — Insufficient Funds (Live Shadow)</span>
         <span class="badge badge-red" id="rejPosCnt">0 Rejected</span>
       </div>
       <div style="font-size:10px;color:var(--sub);margin-bottom:8px;">Signals blocked due to insufficient segment margin are tracked live below so you can verify exact hypothetical gains or losses.</div>
       <div id="rejectedPosContainer"></div>
     </div>
 
-    <!-- Executed Open Positions by Segment -->
     <div class="panel">
       <div class="panel-title"><span>⚡ F&O Executed Positions</span><div style="display:flex;gap:6px;align-items:center;"><span class="badge badge-blue" id="posFnoCnt">0 Open</span><button class="btn-red" style="padding:3px 8px;font-size:10px;" onclick="exitSegment('FNO')">Exit F&O</button></div></div>
       <div id="posFnoContainer"></div>
@@ -439,7 +432,7 @@
     </div>
 
     <div class="panel">
-      <div class="panel-title"><span>AI Confluence & Reversal Controls</span><span class="badge badge-gold">v21 Dry-Run</span></div>
+      <div class="panel-title"><span>AI Confluence & Reversal Controls</span><span class="badge badge-gold">v22 Neural</span></div>
       <div class="ctrl-grid">
         <div class="field"><label>F&O / Equity Min Score (%)</label><input type="number" id="minScoreIn" min="50" max="95" step="2" /></div>
         <div class="field"><label>MCX Evening Min Score (%)</label><input type="number" id="mcxScoreIn" min="50" max="95" step="2" /></div>
@@ -474,7 +467,7 @@
   </nav>
 
   <script>
-    const KEY = 'hky_ai_v21_dryrun_shadow';
+    const KEY = 'hky_ai_v22_neural_audit';
     const IST_OFFSET_SEC = 19800;
     const toISTChartTime = (utcSec) => utcSec + IST_OFFSET_SEC;
 
@@ -520,8 +513,7 @@
       const wd = d.getDay();
       if (wd === 0 || wd === 6) return true;
       const mmdd = `${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-      if (FIXED_HOLIDAYS.has(mmdd)) return true;
-      return DATED_HOLIDAYS.has(`${d.getFullYear()}-${mmdd}`);
+      return FIXED_HOLIDAYS.has(mmdd) || DATED_HOLIDAYS.has(`${d.getFullYear()}-${mmdd}`);
     }
 
     function adjustHolidayJS(d) {
@@ -533,9 +525,7 @@
       return cur;
     }
 
-    function formatExpiryTagJS(d) {
-      return `${String(d.getDate()).padStart(2,'0')} ${MONTHS_UP[d.getMonth()]} ${String(d.getFullYear()).slice(2)}`;
-    }
+    const formatExpiryTagJS = (d) => `${String(d.getDate()).padStart(2,'0')} ${MONTHS_UP[d.getMonth()]} ${String(d.getFullYear()).slice(2)}`;
 
     function getLastWeekdayOfMonthJS(year, month, targetJsDay) {
       const lastDay = new Date(year, month + 1, 0);
@@ -619,7 +609,7 @@
       return 0.5 * (1.0 + s * y);
     }
 
-    let LIVE_VIX = 15.0;
+    let LIVE_VIX = 15.31;
     function calcOptionLtp(spot, strike, optType, expiryStr, underlying) {
       const months = {JAN:0,FEB:1,MAR:2,APR:3,MAY:4,JUN:5,JUL:6,AUG:7,SEP:8,OCT:9,NOV:10,DEC:11};
       const parts = expiryStr.trim().split(' ');
@@ -629,12 +619,11 @@
         dte = Math.max((expUtc - Date.now()) / 86400000, 0.06);
       }
       const T = dte / 365.0, r = 0.065, isIdx = (underlying === 'NIFTY' || underlying === 'SENSEX' || underlying === 'BANKNIFTY');
-      const q = isIdx ? 0.011 : 0.006;
-      const F = spot * Math.exp((r - q) * T);
+      const F = spot * Math.exp((r - (isIdx ? 0.011 : 0.006)) * T);
       const baseVix = (LIVE_VIX / 100.0) * (isIdx ? (underlying === 'BANKNIFTY' ? 1.05 : 1.0) : 1.65);
       const termFactor = dte <= 1.5 ? 1.02 : (dte <= 12.0 ? 0.90 : 0.96);
       const m = (strike - F) / Math.max(F, 1.0);
-      const iv = Math.max(0.08, Math.min(1.30, baseVix * termFactor * Math.max(0.88, min(1.24, 1.0 - 0.22*m + 2.0*m*m))));
+      const iv = Math.max(0.08, Math.min(1.30, baseVix * termFactor * Math.max(0.88, Math.min(1.24, 1.0 - 0.22*m + 2.0*m*m))));
       const vst = iv * Math.sqrt(T), d1 = (Math.log(F / strike) + 0.5 * iv * iv * T) / vst, d2 = d1 - vst, disc = Math.exp(-r * T);
       const val = optType === 'CE' ? disc * (F * normCdf(d1) - strike * normCdf(d2)) : disc * (strike * normCdf(-d2) - F * normCdf(-d1));
       return +Math.max(val, 1.0).toFixed(2);
@@ -663,7 +652,7 @@
     ];
 
     let sv={};
-    try{ sv = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem('hky_ai_v19_future_ready') || '{}'); }catch(e){}
+    try{ sv = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem('hky_ai_v21_dryrun_shadow') || '{}'); }catch(e){}
     const FNO = (sv.customFno && sv.customFno.length) ? sv.customFno : DEFAULT_FNO;
 
     const st = {
@@ -730,16 +719,16 @@
 
     const chartEl = document.getElementById('chart');
     const chart = LightweightCharts.createChart(chartEl, {
-      layout:{background:{color:'#111827'},textColor:'#9ca3af'},
-      grid:{vertLines:{color:'#1f2937'},horzLines:{color:'#1f2937'}},
-      timeScale:{timeVisible:true,secondsVisible:false,borderColor:'#374151'},
-      rightPriceScale:{borderColor:'#374151'},
-      crosshair:{mode:LightweightCharts.CrosshairMode.Normal,vertLine:{color:'#eab308',width:1,style:2,labelBackgroundColor:'#1f2937'},horzLine:{color:'#eab308',width:1,style:2,labelBackgroundColor:'#1f2937'}},
+      layout:{background:{color:'#0f172a'},textColor:'#94a3b8'},
+      grid:{vertLines:{color:'rgba(148,163,184,.08)'},horzLines:{color:'rgba(148,163,184,.08)'}},
+      timeScale:{timeVisible:true,secondsVisible:false,borderColor:'#334155'},
+      rightPriceScale:{borderColor:'#334155'},
+      crosshair:{mode:LightweightCharts.CrosshairMode.Normal,vertLine:{color:'#f5b82e',width:1,style:2,labelBackgroundColor:'#1e293b'},horzLine:{color:'#f5b82e',width:1,style:2,labelBackgroundColor:'#1e293b'}},
       localization:{timeFormatter:(t)=>formatISTFromChartTime(t)}
     });
-    const cSeries = chart.addCandlestickSeries({upColor:'#10b981',downColor:'#ef4444',borderVisible:false,wickUpColor:'#10b981',wickDownColor:'#ef4444'});
-    const emaSeries = chart.addLineSeries({color:'#eab308',lineWidth:2});
-    const vwapSeries = chart.addLineSeries({color:'#6b7280',lineWidth:1,lineStyle:2});
+    const cSeries = chart.addCandlestickSeries({upColor:'#10b981',downColor:'#f43f5e',borderVisible:false,wickUpColor:'#10b981',wickDownColor:'#f43f5e'});
+    const emaSeries = chart.addLineSeries({color:'#f5b82e',lineWidth:2});
+    const vwapSeries = chart.addLineSeries({color:'#38bdf8',lineWidth:1,lineStyle:2});
     window.addEventListener('resize',()=>chart.applyOptions({width:chartEl.clientWidth}));
 
     let currentWindow = 'fno';
@@ -1004,10 +993,10 @@
         const snapTime = c.candleTime ? (c.candleTime - (c.candleTime % step)) : arr[arr.length - 1].time;
         const nearest = arr.reduce((prev, curr) => Math.abs(curr.time - snapTime) < Math.abs(prev.time - snapTime) ? curr : prev);
         const isBuy = c.act === 'BUY';
-        return { time: nearest.time, position: isBuy ? 'belowBar' : 'aboveBar', color: isBuy ? '#10b981' : '#ef4444', shape: isBuy ? 'arrowUp' : 'arrowDown', text: `#${idx + 1} ${c.act} ₹${c.p.toFixed(1)}` };
+        return { time: nearest.time, position: isBuy ? 'belowBar' : 'aboveBar', color: isBuy ? '#10b981' : '#f43f5e', shape: isBuy ? 'arrowUp' : 'arrowDown', text: `#${idx + 1} ${c.act} ₹${c.p.toFixed(1)}` };
       });
       const latestBar = arr[arr.length - 1];
-      markers.push({ time: latestBar.time, position: 'aboveBar', color: '#eab308', shape: 'circle', text: `LIVE ${activeTF} ₹${latestBar.close.toFixed(1)}` });
+      markers.push({ time: latestBar.time, position: 'aboveBar', color: '#f5b82e', shape: 'circle', text: `LIVE ${activeTF} ₹${latestBar.close.toFixed(1)}` });
       markers.sort((a,b) => a.time - b.time);
       cSeries.setMarkers(markers);
     }
@@ -1019,10 +1008,10 @@
       const sup = (m && m.t1_dist) ? +(ltp + m.t1_dist).toFixed(2) : (arr && arr.length > 3 ? Math.max(...arr.slice(-15).map(x=>x.high)) : ltp*(1+pct*1.1));
       const sl = (m && m.sl_dist) ? +Math.max(1.5, ltp - m.sl_dist).toFixed(2) : dem * (1 - pct*0.3);
 
-      pLines.push(cSeries.createPriceLine({price:ltp,color:'#eab308',lineWidth:1,lineStyle:0,title:`LIVE ${activeTF}`}));
+      pLines.push(cSeries.createPriceLine({price:ltp,color:'#f5b82e',lineWidth:1,lineStyle:0,title:`LIVE ${activeTF}`}));
       pLines.push(cSeries.createPriceLine({price:dem,color:'#10b981',lineWidth:1,lineStyle:2,title:'DEMAND'}));
-      pLines.push(cSeries.createPriceLine({price:sup,color:'#9ca3af',lineWidth:1,lineStyle:2,title:'MIN MILESTONE'}));
-      pLines.push(cSeries.createPriceLine({price:sl,color:'#ef4444',lineWidth:1,lineStyle:2,title:'INITIAL SL'}));
+      pLines.push(cSeries.createPriceLine({price:sup,color:'#94a3b8',lineWidth:1,lineStyle:2,title:'MIN MILESTONE'}));
+      pLines.push(cSeries.createPriceLine({price:sl,color:'#f43f5e',lineWidth:1,lineStyle:2,title:'INITIAL SL'}));
 
       document.getElementById('cLtp').textContent='₹'+ltp.toLocaleString('en-IN',{maximumFractionDigits:2});
       document.getElementById('zDem').textContent='₹'+dem.toFixed(1);
@@ -1130,7 +1119,6 @@
         const m = MCX.find(x => x.id === k); if (m) m.ltp = prices[k];
       });
 
-      // Update live LTP on shadow-rejected positions too
       st.shadowPos.forEach(sp => {
         if (prices[sp.ref] && prices[sp.ref] > 0) sp.ltp = prices[sp.ref];
         else if (sp.seg === 'FNO') { const f = FNO.find(x => x.id === sp.ref); if (f) sp.ltp = f.ltp; }
@@ -1148,7 +1136,7 @@
         const pts = sh ? (p.entry - p.ltp) : (p.ltp - p.entry);
         const gainPct = (pts / Math.max(p.entry, 0.1)) * 100.0;
         p.peak = sh ? Math.min(p.peak || p.entry, p.ltp) : Math.max(p.peak || p.entry, p.ltp);
-        const peakPts = Math.abs(p.peak - p.entry), peakPct = (peakPts / max(p.entry, 0.1)) * 100.0;
+        const peakPts = Math.abs(p.peak - p.entry), peakPct = (peakPts / Math.max(p.entry, 0.1)) * 100.0;
 
         const [beTh, fl1Th, fl1Lk, fl2Th, fl2Lk] = isOpt ? [6.0, 9.5, 6.0, 14.0, 10.0] : [0.65, 1.15, 0.70, 1.80, 1.25];
         p.floorStage = p.floorStage || 0;
@@ -1170,7 +1158,6 @@
       if (!Array.isArray(serverPositions)) return;
       const ist = getISTDate(), curM = ist.getHours() * 60 + ist.getMinutes();
 
-      // Keep shadow-rejected positions synced 1:1 with server
       const activeServerShadows = serverPositions.filter(sp => sp.is_shadow || sp.status === 'REJECTED');
       st.shadowPos = activeServerShadows.map(sp => ({
         ref: sp.symbol, seg: sp.segment, label: sp.name || sp.symbol,
@@ -1182,7 +1169,6 @@
         runnerMode: Boolean(sp.runner_mode), floorStage: sp.floor_stage || 0
       }));
 
-      // Mirror executed server positions into app
       serverPositions.filter(sp => !sp.is_shadow && sp.status !== 'REJECTED').forEach(sp => {
         const sym = sp.symbol, seg = sp.segment;
         if (!sym || st.pos.some(p => p.ref === sym)) return;
@@ -1423,8 +1409,7 @@
       const rejNet = SERVER_AUDIT_SUMMARY ? SERVER_AUDIT_SUMMARY.rejected_shadow_pnl : rejList.reduce((a,b)=>a+b.net,0);
       const execCnt = SERVER_AUDIT_SUMMARY ? Math.max(SERVER_AUDIT_SUMMARY.executed_count, execList.length) : execList.length;
       const rejCnt = SERVER_AUDIT_SUMMARY ? Math.max(SERVER_AUDIT_SUMMARY.rejected_count, rejList.length) : rejList.length;
-      const combNet = execNet + rejNet;
-      const totalCnt = execCnt + rejCnt;
+      const combNet = execNet + rejNet, totalCnt = execCnt + rejCnt;
       const wins = st.hist.filter(h => h.net > 0).length;
       const winPct = totalCnt ? Math.round((wins / Math.max(st.hist.length, 1)) * 100) : (SERVER_AUDIT_SUMMARY ? SERVER_AUDIT_SUMMARY.win_rate_pct : 0);
       const daysTracked = Math.max(1, new Set(st.hist.map(h => h.date || getISTDateKey())).size);
@@ -1445,7 +1430,6 @@
       document.getElementById('repAvgComb').textContent = `Comb: ${avgComb>=0?'+':''}₹${Math.round(avgComb).toLocaleString('en-IN')}/d`;
       document.getElementById('repChg').textContent = '₹' + Math.round(st.charges).toLocaleString('en-IN');
 
-      // Group P&L by Date for the 1-Week Bar Chart
       const byDate = {};
       filtered.forEach(h => { const k = (h.date || getISTDateKey()).slice(5); byDate[k] = (byDate[k] || 0) + h.net; });
       const barEntries = Object.keys(byDate).length ? Object.entries(byDate).slice(-7).map(([l, v]) => ({ l, v })) : [{ l: getISTDateKey().slice(5), v: 0 }];
@@ -1457,7 +1441,7 @@
         return `<tr>
           <td>${h.time}</td>
           <td><span class="badge ${isRej ? 'badge-red' : 'badge-green'}">${isRej ? 'REJECTED' : 'EXECUTED'}</span></td>
-          <td><strong>${h.label}</strong><div style="font-size:9px;color:${isRej ? '#fca5a5' : 'var(--muted)'};">${isRej ? (h.rejectReason || 'Insufficient funds') : (h.rsn || 'EXIT')}</div></td>
+          <td><strong>${h.label}</strong><div style="font-size:9px;color:${isRej ? '#fda4af' : 'var(--muted)'};">${isRej ? (h.rejectReason || 'Insufficient funds') : (h.rsn || 'EXIT')}</div></td>
           <td>₹${Number(h.entry).toFixed(1)}→₹${Number(h.exit).toFixed(1)}</td>
           <td class="${h.net>=0?'green':'red'}"><strong>${h.net>=0?'+':''}₹${Math.round(h.net).toLocaleString('en-IN')}</strong></td>
         </tr>`;
@@ -1539,11 +1523,10 @@
       const mcxOpen = isMcxTradingWindowOpen();
       document.getElementById('mcxBody').innerHTML=MCX.map(m=>`<tr><td><strong>${m.name}</strong><div style="font-size:9px;color:var(--gold);">${m.exp} FUT</div></td><td><strong>₹${m.ltp.toLocaleString('en-IN',{maximumFractionDigits:1})}</strong></td><td style="font-size:10px;color:var(--sub);">₹${m.margin.toLocaleString('en-IN')}</td><td style="white-space:nowrap;"><button class="btn-ghost" style="padding:4px 7px;font-size:10px;" onclick="viewChart('${m.id}')">Chart</button> <button class="btn-green" style="padding:4px 7px;font-size:10px;${mcxOpen?'':'opacity:.4;'}" onclick="tradeMcx('${m.id}','BUY')">Buy</button> <button class="btn-red" style="padding:4px 7px;font-size:10px;${mcxOpen?'':'opacity:.4;'}" onclick="tradeMcx('${m.id}','SHORT')">Short</button></td></tr>`).join('');
 
-      // Render Dedicated Positions Screen (Rejected Insufficient Funds + Executed F&O / Equity / MCX)
       document.getElementById('rejPosCnt').textContent = `${st.shadowPos.length} Rejected`;
       document.getElementById('rejectedPosContainer').innerHTML = st.shadowPos.length
         ? st.shadowPos.map(renderShadowRejectedCard).join('')
-        : `<div style="font-size:11px;color:var(--muted);">No insufficient-funds rejections right now. All qualified signals within pool limits execute automatically.</div>`;
+        : `<div style="font-size:11px;color:var(--muted);">No insufficient-funds rejections right now. Qualified signals within pool limits execute automatically.</div>`;
 
       const fnoPos = st.pos.filter(p => p.seg === 'FNO'), eqPos = st.pos.filter(p => p.seg === 'EQ'), mcxPos = st.pos.filter(p => p.seg === 'MCX');
       document.getElementById('posFnoCnt').textContent = `${fnoPos.length} Open`;
