@@ -163,7 +163,7 @@
   <div id="scr-fno" class="screen active">
     <div class="win-banner">
       <div class="win-top">
-        <div class="win-title"><span>⚡ F&O Options</span><span class="badge badge-blue">Runner + Reversal</span></div>
+        <div class="win-title"><span>⚡ F&O Options</span><span class="badge badge-blue">Server Synced</span></div>
         <div class="win-actions">
           <label class="toggle-pill"><input type="checkbox" id="swFno" checked /> Auto-Trade F&O</label>
           <button class="btn-red" onclick="exitSegment('FNO')">Exit F&O</button>
@@ -179,7 +179,6 @@
     <div class="scan-strip" id="fnoStrip"></div>
     <div id="chartDock-fno"></div>
 
-    <!-- Live Option Chain + Greeks Panel -->
     <div class="panel">
       <div class="panel-title">
         <span>Live Option Chain & Greeks</span>
@@ -359,7 +358,7 @@
     </div>
 
     <div class="panel">
-      <div class="panel-title"><span>Adaptive Reversal & Profit Floor Controls</span><span class="badge badge-gold">v18 Engine</span></div>
+      <div class="panel-title"><span>Adaptive Reversal & Profit Floor Controls</span><span class="badge badge-gold">v18 Sync</span></div>
       <div class="ctrl-grid">
         <div class="field"><label>F&O / Equity Min Score (%)</label><input type="number" id="minScoreIn" min="50" max="95" step="2" /></div>
         <div class="field"><label>MCX Evening Min Score (%)</label><input type="number" id="mcxScoreIn" min="50" max="95" step="2" /></div>
@@ -659,10 +658,7 @@
     }
 
     const save = () => { try { localStorage.setItem(KEY, JSON.stringify({...st, customFno: FNO, hist: st.hist.slice(0,120), calls: st.calls.slice(0,60)})); } catch(e) {} };
-
-    function getBackendHttpBase() {
-      return st.wsUrl.replace('wss://','https://').replace('ws://','http://').replace('/ws/live','');
-    }
+    const getBackendHttpBase = () => st.wsUrl.replace('wss://','https://').replace('ws://','http://').replace('/ws/live','');
 
     window.testTelegramAlert = async () => {
       st.tgToken = document.getElementById('tgTokenIn').value.trim();
@@ -769,8 +765,7 @@
     window.refreshNewsFeed = async () => {
       try {
         const res = await fetch(`${getBackendHttpBase()}/news`);
-        const data = await res.json();
-        updateNewsUI(data);
+        updateNewsUI(await res.json());
       } catch (e) {}
     };
 
@@ -961,7 +956,6 @@
 
       const ist = getISTDate(), curM = ist.getHours() * 60 + ist.getMinutes();
 
-      // Min Profit Floor (+6% to +10%) -> Unlimited Velocity Runner + Trend-Reversal Flip
       [...st.pos].forEach(p => {
         if (p.seg === 'FNO') { const f = FNO.find(x => x.id === p.ref); if (f) p.ltp = f.ltp; }
         else if (p.seg === 'EQ') { const s = DYNAMIC_EQ.find(x => 'EQ_' + x.sym === p.ref); if (s) p.ltp = s.ltp; }
@@ -1003,7 +997,6 @@
           p.tgt = +(sh ? p.ltp * 0.92 : p.ltp * 1.15).toFixed(2);
         }
 
-        // Trend-Reversal Detection & Opposite-Leg Flip
         const nn = metricsMap[p.ref];
         if (st.autoFlip && nn) {
           const rev = (!sh && nn.supertrend === 'BEARISH' && p.ltp < nn.vwap && nn.bear_score >= 68) || (sh && nn.supertrend === 'BULLISH' && p.ltp > nn.vwap && nn.bull_score >= 68);
@@ -1080,6 +1073,48 @@
       applyChartMarkers();
     }
 
+    // Mirrors active Render server positions into the app automatically even after screen lock
+    function syncServerPositions(serverPositions) {
+      if (!Array.isArray(serverPositions)) return;
+      const ist = getISTDate(), curM = ist.getHours() * 60 + ist.getMinutes();
+
+      serverPositions.forEach(sp => {
+        const sym = sp.symbol, seg = sp.segment;
+        if (!sym || st.pos.some(p => p.ref === sym)) return;
+
+        if (seg === 'FNO' && (!document.getElementById('swFno').checked || curM < 555 || curM >= 910)) return;
+        if (seg === 'EQ' && (!document.getElementById('swEq').checked || curM < 555 || curM >= 910)) return;
+        if (seg === 'MCX' && (!document.getElementById('swMcx').checked || !isMcxTradingWindowOpen(ist))) return;
+
+        const entryChartSec = toISTChartTime(sp.entry_ts || Math.floor(Date.now() / 1000));
+        if (!st.calls.some(c => c.ck === sym && Math.abs((c.candleTime || 0) - entryChartSec) < 360)) {
+          const fn = seg === 'FNO' ? `tradeFno('${sym}', ${sp.sl}, ${sp.target})`
+            : (seg === 'MCX' ? `tradeMcx('${sym}', '${sp.action}', ${sp.sl}, ${sp.target})`
+            : `tradeEq('${sym.slice(3)}', '${sp.action}', ${sp.sl}, ${sp.target})`);
+          st.calls.unshift({
+            seq: st.calls.filter(c => c.ck === sym).length + 1, seg,
+            candleTime: entryChartSec, expiresAt: getNext7AMTimestamp(),
+            t: ist.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            lbl: sp.name || sym, act: seg === 'FNO' ? 'BUY' : sp.action, pat: sp.pattern || 'Server Sync',
+            p: sp.entry, sl: sp.sl, tg: sp.target, atr: sp.atr || 0, rsi: sp.rsi || 55, score: sp.score || 76, ck: sym, fn
+          });
+        }
+
+        if (seg === 'FNO') {
+          if (!FNO.some(x => x.id === sym)) {
+            const p = sym.split('|'), u = p[1], exp = p[2], strike = Number(p[3]), dir = p[4];
+            const lot = u === 'NIFTY' ? 65 : (u === 'BANKNIFTY' ? 30 : 20);
+            FNO.unshift({ id: sym, bs: u, name: `${u} ${strike} ${dir}`, exp, strike, lot, ltp: sp.entry, dir, pat: 'Server Sync', isAtm: false });
+          }
+          tradeFno(sym, sp.sl, sp.target);
+        } else if (seg === 'MCX') {
+          tradeMcx(sym, sp.action, sp.sl, sp.target);
+        } else if (seg === 'EQ') {
+          tradeEq(sym.slice(3), sp.action, sp.sl, sp.target);
+        }
+      });
+    }
+
     function processScanBatch(d) {
       if (!d || d.type === 'market_closed') return;
       if (d.vix) LIVE_VIX = d.vix;
@@ -1090,6 +1125,7 @@
       applyDynamicAtmAndMovers(d);
       syncAllMarketPrices(d.prices);
       handleBackgroundSignals(d.signals);
+      syncServerPositions(d.server_positions);
       runPreCloseAutoExit();
 
       if (d.prices && d.prices[activeKey]) {
@@ -1333,6 +1369,11 @@
     refreshNewsFeed();
     render();
     renderPnl();
+    if ('wakeLock' in navigator) {
+      const reqWake = () => navigator.wakeLock.request('screen').catch(() => {});
+      reqWake();
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reqWake(); });
+    }
     connectWS();
     setInterval(runPreCloseAutoExit, 5000);
     document.addEventListener('visibilitychange', () => {
