@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="HKY-AI" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <link rel="manifest" href="./manifest.json" />
-  <title>HKY-AI Pro — Future-Ready Trading Terminal</title>
+  <title>HKY-AI Pro — 1-Week Dry-Run & Shadow Audit Terminal</title>
   <script src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
   <style>
     :root{--bg:#0b0f19;--card:#111827;--card-elev:#161f32;--border:#1f2937;--gold:#eab308;--gold-soft:rgba(234,179,8,.12);--green:#10b981;--green-soft:rgba(16,185,129,.12);--red:#ef4444;--red-soft:rgba(239,68,68,.12);--blue:#3b82f6;--blue-soft:rgba(59,130,246,.12);--text:#f9fafb;--sub:#9ca3af;--muted:#6b7280;}
@@ -19,10 +19,10 @@
     .dot{width:8px;height:8px;border-radius:50%;background:var(--muted);}
     .dot.live{background:var(--green);}
     .brand h1{font-size:15px;font-weight:700;color:var(--text);letter-spacing:.3px;}
-    .badge{font-size:10px;padding:3px 8px;border-radius:6px;font-weight:600;background:#1f2937;color:var(--sub);border:1px solid #374151;}
+    .badge{font-size:10px;padding:3px 7px;border-radius:6px;font-weight:600;background:#1f2937;color:var(--sub);border:1px solid #374151;}
     .badge-gold{background:var(--gold-soft);color:var(--gold);border-color:rgba(234,179,8,.3);}
     .badge-green{background:var(--green-soft);color:var(--green);border-color:rgba(16,185,129,.3);}
-    .badge-red{background:var(--red-soft);color:var(--red);border-color:rgba(239,68,68,.3);}
+    .badge-red{background:var(--red-soft);color:var(--red);border-color:rgba(239,68,68,.35);}
     .badge-blue{background:var(--blue-soft);color:var(--blue);border-color:rgba(59,130,246,.3);}
     .sent-bar{display:flex;gap:10px;overflow-x:auto;padding:7px 10px;margin-bottom:6px;background:var(--card);border:1px solid var(--border);border-radius:11px;font-size:10px;font-weight:600;scrollbar-width:none;align-items:center;}
     .sent-item{white-space:nowrap;color:var(--sub);display:flex;align-items:center;gap:4px;}
@@ -59,9 +59,9 @@
     .panel-title{font-size:11px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.4px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;}
     .tabs{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;}
     .tf-group{display:flex;gap:5px;flex-wrap:wrap;}
-    .tab-btn{background:var(--bg);border:1px solid var(--border);color:var(--sub);padding:5px 10px;border-radius:7px;font-size:11px;font-weight:600;}
+    .tab-btn{background:var(--bg);border:1px solid var(--border);color:var(--sub);padding:5px 9px;border-radius:7px;font-size:10px;font-weight:600;}
     .tab-btn.active{background:var(--gold);color:#0b0f19;border-color:var(--gold);font-weight:700;}
-    #chart{width:100%;height:260px;}
+    #chart{width:100%;height:255px;}
     .ohlc-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;font-size:11px;margin-bottom:8px;background:var(--bg);padding:8px 10px;border-radius:8px;border:1px solid var(--border);font-variant-numeric:tabular-nums;}
     .ohlc-vals{display:flex;gap:9px;flex-wrap:wrap;font-weight:600;}
     .ohlc-vals span b{color:var(--muted);font-weight:500;margin-right:3px;}
@@ -69,6 +69,8 @@
     .zone-bar strong{color:var(--text);}
     .card-item{background:var(--bg);border:1px solid var(--border);border-left:3px solid var(--gold);border-radius:10px;padding:10px 11px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;}
     .card-item.bull{border-left-color:var(--green);} .card-item.bear{border-left-color:var(--red);}
+    .card-item.rejected{border-color:rgba(239,68,68,.35);border-left:3px solid var(--red);background:rgba(239,68,68,.04);}
+    .reject-banner{margin-top:6px;padding:5px 8px;border-radius:6px;background:var(--red-soft);border:1px solid rgba(239,68,68,.28);color:#fca5a5;font-size:10px;font-weight:600;}
     .pos-metrics{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;}
     .m-tag{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:3px 7px;font-size:10px;color:var(--sub);font-variant-numeric:tabular-nums;}
     .table-wrap{overflow-x:auto;max-height:360px;overflow-y:auto;}
@@ -80,18 +82,19 @@
     .field{display:flex;flex-direction:column;gap:4px;font-size:10px;color:var(--sub);}
     input[type="number"],input[type="text"],input[type="password"],select{background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 9px;font-size:12px;font-weight:500;width:100%;}
     .kpi-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px;}
-    @media(min-width:700px){.kpi-grid{grid-template-columns:repeat(4,1fr);}}
+    @media(min-width:700px){.kpi-grid{grid-template-columns:repeat(3,1fr);}}
     .kpi{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px;}
-    .kpi .lbl{font-size:10px;color:var(--sub);text-transform:uppercase;}
+    .kpi .lbl{font-size:9px;color:var(--sub);text-transform:uppercase;letter-spacing:.3px;}
     .kpi .val{font-size:15px;font-weight:700;margin-top:3px;font-variant-numeric:tabular-nums;}
-    .pnl-bars{display:flex;align-items:flex-end;gap:8px;height:145px;padding:18px 4px 4px 4px;overflow-x:auto;border-bottom:1px solid var(--border);margin-bottom:10px;}
-    .bar-col{display:flex;flex-direction:column;align-items:center;min-width:44px;flex:1;}
+    .kpi .sub-val{font-size:10px;color:var(--muted);margin-top:2px;}
+    .pnl-bars{display:flex;align-items:flex-end;gap:8px;height:140px;padding:18px 4px 4px 4px;overflow-x:auto;border-bottom:1px solid var(--border);margin-bottom:10px;}
+    .bar-col{display:flex;flex-direction:column;align-items:center;min-width:46px;flex:1;}
     .bar-val{font-size:9px;font-weight:600;margin-bottom:4px;white-space:nowrap;}
     .bar-fill{width:18px;border-radius:4px 4px 0 0;min-height:4px;}
     .bar-lbl{font-size:9px;color:var(--muted);margin-top:5px;}
-    .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:rgba(17,24,39,.97);backdrop-filter:blur(12px);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:7px 2px calc(9px + env(safe-area-inset-bottom)) 2px;z-index:999;}
-    .nav-btn{background:none;border:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;font-weight:600;padding:4px 6px;border-radius:8px;flex:1;}
-    .nav-btn .ico{font-size:16px;} .nav-btn.active{color:var(--gold);}
+    .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:rgba(17,24,39,.98);backdrop-filter:blur(12px);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:7px 2px calc(9px + env(safe-area-inset-bottom)) 2px;z-index:999;}
+    .nav-btn{background:none;border:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:9px;font-weight:600;padding:4px 2px;border-radius:8px;flex:1;}
+    .nav-btn .ico{font-size:15px;} .nav-btn.active{color:var(--gold);}
     #updBanner{display:none;background:var(--gold);color:#0b0f19;text-align:center;font-size:11px;font-weight:700;padding:6px;border-radius:8px;margin-bottom:10px;}
   </style>
 </head>
@@ -112,11 +115,11 @@
   </div>
 
   <div class="sent-bar">
-    <div class="sent-item"><span>Macro:</span><strong class="gold" id="sentLabel">SCANNING</strong></div>
+    <div class="sent-item"><span>Mode:</span><strong class="gold">1-WK DRY RUN</strong></div>
+    <div class="sent-item"><span>Macro:</span><strong id="sentLabel">SCANNING</strong></div>
     <div class="sent-item"><span>VIX:</span><strong id="sentVix">15.0%</strong></div>
     <div class="sent-item"><span>PCR:</span><strong id="pcrVal">0.85</strong></div>
     <div class="sent-item"><span>USD/INR:</span><strong id="sentInr">₹93.0</strong></div>
-    <div class="sent-item"><span>Brent:</span><strong id="sentCrude">$95.0</strong></div>
   </div>
 
   <div class="news-strip">
@@ -159,7 +162,7 @@
     <div id="chart"></div>
   </div>
 
-  <!-- WINDOW 1: F&O INDEX + EQUITY OPTIONS & OPTION CHAIN -->
+  <!-- WINDOW 1: F&O INDEX + EQUITY OPTIONS -->
   <div id="scr-fno" class="screen active">
     <div class="win-banner">
       <div class="win-top">
@@ -181,7 +184,7 @@
 
     <div class="panel">
       <div class="panel-title">
-        <span>Live Option Chain & Greeks (Index & Stocks)</span>
+        <span>Live Option Chain & Greeks</span>
         <div style="display:flex;gap:6px;align-items:center;">
           <select id="chainUnderlying" style="width:auto;padding:4px 8px;font-size:11px;" onchange="loadOptionChain()">
             <option value="NIFTY">NIFTY (Weekly Tue)</option>
@@ -198,7 +201,7 @@
         </div>
       </div>
       <div id="chainMeta" style="font-size:10px;color:var(--sub);margin-bottom:8px;">Loading ATM strikes, Delta, Theta & IV...</div>
-      <div class="table-wrap" style="max-height:260px;">
+      <div class="table-wrap" style="max-height:250px;">
         <table>
           <thead><tr><th>CE Action</th><th>CE LTP / Δ</th><th>Strike</th><th>PE LTP / Δ</th><th>PE Action</th></tr></thead>
           <tbody id="chainBody"></tbody>
@@ -213,22 +216,19 @@
           <select id="optIdxIn" onchange="onOptionUnderlyingChange()">
             <optgroup label="Index Options">
               <option value="NIFTY">NIFTY (Lot 65 • Tue)</option>
-              <option value="SENSEX">SENSEX (Lot 20 • Thu)</option>
+              <option value="SENSEX">SENSEX (Lot 20/25 • Thu)</option>
               <option value="BANKNIFTY">BANKNIFTY (Lot 30 • Last Tue)</option>
             </optgroup>
             <optgroup label="Equity Stock Options (Last Tue)">
               <option value="RELIANCE">RELIANCE (Lot 500)</option>
-              <option value="BEL">BEL (Lot 2850)</option>
-              <option value="TCS">TCS (Lot 175)</option>
+              <option value="BEL">BEL (Lot 1425)</option>
+              <option value="TCS">TCS (Lot 225)</option>
               <option value="HAL">HAL (Lot 150)</option>
               <option value="SBIN">SBIN (Lot 750)</option>
-              <option value="HDFCBANK">HDFCBANK (Lot 550)</option>
+              <option value="HDFCBANK">HDFCBANK (Lot 650)</option>
               <option value="ICICIBANK">ICICIBANK (Lot 700)</option>
               <option value="INFY">INFY (Lot 400)</option>
-              <option value="TATAMOTORS">TATAMOTORS (Lot 550)</option>
               <option value="ADANIPORTS">ADANIPORTS (Lot 475)</option>
-              <option value="BAJFINANCE">BAJFINANCE (Lot 750)</option>
-              <option value="TRENT">TRENT (Lot 100)</option>
             </optgroup>
           </select>
         </div>
@@ -240,12 +240,8 @@
     </div>
 
     <div class="panel">
-      <div class="panel-title"><span>Active ATM Index & Stock Options</span><span class="badge">Live Premiums</span></div>
+      <div class="panel-title"><span>Active ATM Option Contracts</span><span class="badge">Live Premiums</span></div>
       <div class="table-wrap"><table><thead><tr><th>Contract</th><th>LTP</th><th>Expiry</th><th>Action</th></tr></thead><tbody id="fnoBody"></tbody></table></div>
-    </div>
-    <div class="panel">
-      <div class="panel-title"><span>F&O Open Positions</span><span class="badge badge-gold" id="fnoOpenBadge">0 Open</span></div>
-      <div id="fnoPosList"></div>
     </div>
     <div class="panel">
       <div class="panel-title"><span>F&O AI Signals</span><span class="badge" id="fnoCallBadge">0 Calls</span></div>
@@ -276,10 +272,6 @@
       <div class="panel-title"><span>Live Top Market Movers</span><span class="badge">Auto-Exit 15:15 IST</span></div>
       <input type="text" id="eqSearch" placeholder="Search stocks (BEL, TCS, RELIANCE, HAL...)" style="margin-bottom:8px;" />
       <div class="table-wrap"><table><thead><tr><th>Stock</th><th>LTP</th><th>Move %</th><th>Action</th></tr></thead><tbody id="eqBody"></tbody></table></div>
-    </div>
-    <div class="panel">
-      <div class="panel-title"><span>Equity Open Positions</span><span class="badge badge-gold" id="eqOpenBadge">0 Open</span></div>
-      <div id="eqPosList"></div>
     </div>
     <div class="panel">
       <div class="panel-title"><span>Equity AI Signals</span><span class="badge" id="eqCallBadge">0 Calls</span></div>
@@ -315,67 +307,111 @@
       <div class="table-wrap"><table><thead><tr><th>Groww Contract & Expiry</th><th>LTP</th><th>Margin / Lot</th><th>Action</th></tr></thead><tbody id="mcxBody"></tbody></table></div>
     </div>
     <div class="panel">
-      <div class="panel-title"><span>Commodities Open Positions</span><span class="badge badge-gold" id="mcxOpenBadge">0 Open</span></div>
-      <div id="mcxPosList"></div>
-    </div>
-    <div class="panel">
       <div class="panel-title"><span>Commodities AI Signals (Post 15:30 IST)</span><span class="badge" id="mcxCallBadge">0 Calls</span></div>
       <div id="mcxCallsList"></div>
     </div>
   </div>
 
-  <!-- WINDOW 4: SEPARATED POSITIONS & P&L -->
+  <!-- WINDOW 4: DEDICATED POSITIONS & REJECTED (INSUFFICIENT FUNDS) SCREEN -->
   <div id="scr-pos" class="screen">
     <div class="win-banner">
       <div class="win-top">
-        <div class="win-title"><span>💼 Portfolio & Separated Positions</span></div>
-        <button class="btn-red" id="closeAllBtn">Exit All Segments</button>
+        <div class="win-title"><span>📋 Live Positions & Order Book</span></div>
+        <button class="btn-red" id="closeAllBtn">Exit All Active</button>
       </div>
       <div class="seg-grid">
         <div class="seg-box"><div class="lbl">Net Account</div><div class="val white" id="totAccVal">₹1,00,000</div></div>
-        <div class="seg-box"><div class="lbl">Total Utilized</div><div class="val gold" id="totUsedVal">₹0</div></div>
-        <div class="seg-box"><div class="lbl">Free Balance</div><div class="val green" id="totFreeVal">₹1,00,000</div></div>
-        <div class="seg-box"><div class="lbl">Combined P&L</div><div class="val" id="totPnlVal">₹0.0</div></div>
+        <div class="seg-box"><div class="lbl">Utilized / Free</div><div class="val gold" id="totUsedFreeVal">₹0 / ₹1L</div></div>
+        <div class="seg-box"><div class="lbl">Executed Live P&L</div><div class="val" id="totPnlVal">₹0.0</div></div>
+        <div class="seg-box"><div class="lbl">Rejected Shadow P&L</div><div class="val" id="totShadowLiveVal">₹0.0</div></div>
       </div>
     </div>
+
+    <!-- Rejected Orders — Insufficient Funds (Groww-style Shadow Tracker) -->
+    <div class="panel" style="border-color:rgba(239,68,68,.35);">
+      <div class="panel-title">
+        <span style="color:#fca5a5;">⚠️ Rejected Orders — Insufficient Funds (Live Shadow)</span>
+        <span class="badge badge-red" id="rejPosCnt">0 Rejected</span>
+      </div>
+      <div style="font-size:10px;color:var(--sub);margin-bottom:8px;">Signals blocked due to insufficient segment margin are tracked live below so you can verify exact hypothetical gains or losses.</div>
+      <div id="rejectedPosContainer"></div>
+    </div>
+
+    <!-- Executed Open Positions by Segment -->
     <div class="panel">
-      <div class="panel-title"><span>⚡ F&O Open Positions</span><div style="display:flex;gap:6px;align-items:center;"><span class="badge badge-blue" id="posFnoCnt">0 Open</span><button class="btn-red" style="padding:3px 8px;font-size:10px;" onclick="exitSegment('FNO')">Exit F&O</button></div></div>
+      <div class="panel-title"><span>⚡ F&O Executed Positions</span><div style="display:flex;gap:6px;align-items:center;"><span class="badge badge-blue" id="posFnoCnt">0 Open</span><button class="btn-red" style="padding:3px 8px;font-size:10px;" onclick="exitSegment('FNO')">Exit F&O</button></div></div>
       <div id="posFnoContainer"></div>
     </div>
     <div class="panel">
-      <div class="panel-title"><span>📈 Equity Open Positions</span><div style="display:flex;gap:6px;align-items:center;"><span class="badge badge-green" id="posEqCnt">0 Open</span><button class="btn-red" style="padding:3px 8px;font-size:10px;" onclick="exitSegment('EQ')">Exit Equity</button></div></div>
+      <div class="panel-title"><span>📈 Equity Executed Positions</span><div style="display:flex;gap:6px;align-items:center;"><span class="badge badge-green" id="posEqCnt">0 Open</span><button class="btn-red" style="padding:3px 8px;font-size:10px;" onclick="exitSegment('EQ')">Exit Equity</button></div></div>
       <div id="posEqContainer"></div>
     </div>
     <div class="panel">
-      <div class="panel-title"><span>🪙 Commodities (MCX) Open Positions</span><div style="display:flex;gap:6px;align-items:center;"><span class="badge badge-gold" id="posMcxCnt">0 Open</span><button class="btn-red" style="padding:3px 8px;font-size:10px;" onclick="exitSegment('MCX')">Exit MCX</button></div></div>
+      <div class="panel-title"><span>🪙 MCX Executed Positions</span><div style="display:flex;gap:6px;align-items:center;"><span class="badge badge-gold" id="posMcxCnt">0 Open</span><button class="btn-red" style="padding:3px 8px;font-size:10px;" onclick="exitSegment('MCX')">Exit MCX</button></div></div>
       <div id="posMcxContainer"></div>
-    </div>
-    <div class="panel" id="pnlSection">
-      <div class="panel-title"><span>Segment-Separated P&L Report</span><button class="btn-ghost" onclick="exportCSV()" style="padding:4px 8px;font-size:10px;">Export CSV</button></div>
-      <div class="tabs"><div class="tf-group"><button class="tab-btn active" onclick="setPnlSeg('ALL',this)">All</button><button class="tab-btn" onclick="setPnlSeg('FNO',this)">⚡ F&O</button><button class="tab-btn" onclick="setPnlSeg('EQ',this)">📈 Equity</button><button class="tab-btn" onclick="setPnlSeg('MCX',this)">🪙 Commodities</button></div></div>
-      <div class="tabs"><div class="tf-group"><button class="tab-btn active" onclick="setPnlTf('DAY',this)">Day-wise</button><button class="tab-btn" onclick="setPnlTf('WEEK',this)">Week-wise</button><button class="tab-btn" onclick="setPnlTf('MONTH',this)">1-Year</button></div></div>
-      <div class="kpi-grid">
-        <div class="kpi"><div class="lbl">Net P&L</div><div class="val" id="repNet">₹0</div></div>
-        <div class="kpi"><div class="lbl">Gross P&L</div><div class="val" id="repGross">₹0</div></div>
-        <div class="kpi"><div class="lbl">Charges</div><div class="val gold" id="repChg">₹0</div></div>
-        <div class="kpi"><div class="lbl">Win Rate</div><div class="val white" id="repWin">0%</div></div>
-      </div>
-      <div class="pnl-bars" id="pnlBars"></div>
-      <div class="table-wrap" style="max-height:220px;"><table><thead><tr><th>Time</th><th>Seg</th><th>Instrument</th><th>Entry→Exit</th><th>Net ₹</th></tr></thead><tbody id="historyBody"></tbody></table></div>
     </div>
   </div>
 
-  <!-- WINDOW 5: AI BRAIN, LIVE NEWS & CONTROLS -->
+  <!-- WINDOW 5: DEDICATED 1-WEEK DRY-RUN P&L AUDIT SCREEN -->
+  <div id="scr-pnl" class="screen">
+    <div class="win-banner">
+      <div class="win-top">
+        <div class="win-title"><span>📊 1-Week Dry-Run P&L Audit</span><span class="badge badge-gold" id="auditDaysBadge">Day 1 / 7</span></div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn-ghost" style="padding:5px 8px;font-size:10px;" onclick="refreshServerAudit()">Sync Audit</button>
+          <button class="btn-primary" style="padding:5px 8px;font-size:10px;" onclick="exportCSV()">Export CSV</button>
+        </div>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="lbl">Executed Net P&L</div><div class="val" id="repExecNet">₹0</div><div class="sub-val" id="repExecCnt">0 executed trades</div></div>
+        <div class="kpi"><div class="lbl">Rejected (Shadow) P&L</div><div class="val" id="repRejNet">₹0</div><div class="sub-val" id="repRejCnt">0 missed by funds</div></div>
+        <div class="kpi"><div class="lbl">Combined AI P&L</div><div class="val" id="repCombNet">₹0</div><div class="sub-val">Executed + Shadow</div></div>
+        <div class="kpi"><div class="lbl">AI Win Rate</div><div class="val white" id="repWin">0%</div><div class="sub-val" id="repWinSub">0W / 0L</div></div>
+        <div class="kpi"><div class="lbl">Avg Profit / Day</div><div class="val" id="repAvgDay">₹0/d</div><div class="sub-val" id="repAvgComb">Comb: ₹0/d</div></div>
+        <div class="kpi"><div class="lbl">Est. Charges</div><div class="val gold" id="repChg">₹0</div><div class="sub-val">Brokerage & STT</div></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title"><span>Filter Audit Ledger</span></div>
+      <div class="tabs">
+        <div class="tf-group">
+          <button class="tab-btn active" onclick="setAuditStatus('ALL',this)">All Orders</button>
+          <button class="tab-btn" onclick="setAuditStatus('EXECUTED',this)">✅ Executed Only</button>
+          <button class="tab-btn" onclick="setAuditStatus('REJECTED',this)">⚠️ Rejected (Funds)</button>
+        </div>
+      </div>
+      <div class="tabs">
+        <div class="tf-group">
+          <button class="tab-btn active" onclick="setPnlSeg('ALL',this)">All Segments</button>
+          <button class="tab-btn" onclick="setPnlSeg('FNO',this)">⚡ F&O</button>
+          <button class="tab-btn" onclick="setPnlSeg('EQ',this)">📈 Equity</button>
+          <button class="tab-btn" onclick="setPnlSeg('MCX',this)">🪙 MCX</button>
+        </div>
+      </div>
+      <div class="pnl-bars" id="pnlBars"></div>
+      <div class="table-wrap" style="max-height:320px;">
+        <table>
+          <thead><tr><th>Time</th><th>Status</th><th>Contract & Reason</th><th>Entry→Exit</th><th>P&L ₹</th></tr></thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- WINDOW 6: AI BRAIN, TOTP & CONTROLS -->
   <div id="scr-ai" class="screen">
     <div class="panel">
-      <div class="panel-title"><span>Telegram & Groww API Configuration</span><span class="badge badge-green">Server Synced</span></div>
+      <div class="panel-title"><span>Telegram & Groww API Keys (After 1-Week Trial)</span><span class="badge badge-green">Server Synced</span></div>
       <div class="ctrl-grid">
         <div class="field"><label>Telegram Bot Token</label><input type="password" id="tgTokenIn" placeholder="123456:AAH..." /></div>
         <div class="field"><label>Telegram Chat ID</label><input type="text" id="tgChatIn" placeholder="e.g. 8595814383" /></div>
-        <div class="field"><label>Groww API Token (Optional)</label><input type="password" id="growwTokenIn" placeholder="Live exchange ticks" /></div>
+        <div class="field"><label>Groww Access Token</label><input type="password" id="growwTokenIn" placeholder="Optional daily token" /></div>
+        <div class="field"><label>Groww TOTP Token</label><input type="password" id="growwTotpTokIn" placeholder="Permanent API key" /></div>
+        <div class="field"><label>Groww TOTP Secret</label><input type="password" id="growwTotpSecIn" placeholder="Auto 6:05 AM refresh" /></div>
       </div>
       <div style="display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap;">
-        <button class="btn-primary" onclick="testTelegramAlert()">Save & Verify Connection</button>
+        <button class="btn-primary" onclick="testTelegramAlert()">Save & Sync Server</button>
         <span id="tgToast" style="font-size:11px;color:var(--green);font-weight:600;"></span>
       </div>
     </div>
@@ -386,52 +422,36 @@
     </div>
 
     <div class="panel">
-      <div class="panel-title"><span>Adaptive Reversal & Profit Floor Controls</span><span class="badge badge-gold">v19 Future-Ready</span></div>
-      <div class="ctrl-grid">
-        <div class="field"><label>F&O / Equity Min Score (%)</label><input type="number" id="minScoreIn" min="50" max="95" step="2" /></div>
-        <div class="field"><label>MCX Evening Min Score (%)</label><input type="number" id="mcxScoreIn" min="50" max="95" step="2" /></div>
-      </div>
-      <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px;">
-        <label style="font-size:11px;font-weight:600;display:flex;align-items:center;gap:7px;"><input type="checkbox" id="autoFlipChk" checked /> Auto Trend-Reversal Exit & Opposite-Leg Flip (CE ↔ PE / BUY ↔ SHORT)</label>
-        <label style="font-size:11px;font-weight:600;display:flex;align-items:center;gap:7px;"><input type="checkbox" id="mcxAfterCloseChk" checked /> Strictly Trade MCX Only After NSE/BSE Close (15:30 IST)</label>
-      </div>
-    </div>
-
-    <div class="panel">
-      <div class="panel-title"><span>Capital & Segment Allocation</span><span id="allocSumBadge" class="badge badge-green">Total: 100%</span></div>
+      <div class="panel-title"><span>Capital, Allocation & Daily Loss Kill-Switch</span><span id="allocSumBadge" class="badge badge-green">Total: 100%</span></div>
       <div class="ctrl-grid">
         <div class="field"><label>Total Capital (₹)</label><input type="number" id="capIn" step="5000" /></div>
         <div class="field"><label>Max / Single Trade (₹)</label><input type="number" id="maxTrIn" step="1000" /></div>
+        <div class="field"><label>Daily Max Loss Limit (₹)</label><input type="number" id="maxLossIn" step="500" /></div>
         <div class="field"><label>F&O Allocation (%)</label><input type="number" id="fnoPctIn" min="0" max="100" /></div>
         <div class="field"><label>Equity Allocation (%)</label><input type="number" id="eqPctIn" min="0" max="100" /></div>
-        <div class="field"><label>Commodities Allocation (%)</label><input type="number" id="mcxPctIn" min="0" max="100" /></div>
+        <div class="field"><label>MCX Allocation (%)</label><input type="number" id="mcxPctIn" min="0" max="100" /></div>
       </div>
       <div style="display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap;">
         <button class="btn-green" onclick="saveSettings(true)">Save Allocation</button>
+        <button class="btn-ghost" onclick="resetKillSwitch()">Reset Kill-Switch</button>
         <span id="saveToast" style="font-size:11px;color:var(--green);font-weight:600;"></span>
       </div>
     </div>
 
     <div class="panel">
-      <div class="panel-title"><span>Initial Stop-Loss % & Min Target Milestone %</span></div>
+      <div class="panel-title"><span>AI Confluence & Reversal Controls</span><span class="badge badge-gold">v21 Dry-Run</span></div>
       <div class="ctrl-grid">
-        <div class="field"><label>F&O Min Milestone (%)</label><input type="number" id="fnoTgtIn" step="1" /></div>
-        <div class="field"><label>F&O Initial SL (%)</label><input type="number" id="fnoSlIn" step="1" /></div>
-        <div class="field"><label>Equity Milestone (%)</label><input type="number" id="eqTgtIn" step="0.2" /></div>
-        <div class="field"><label>Equity Initial SL (%)</label><input type="number" id="eqSlIn" step="0.2" /></div>
-        <div class="field"><label>MCX Milestone (%)</label><input type="number" id="mcxTgtIn" step="0.2" /></div>
-        <div class="field"><label>MCX Initial SL (%)</label><input type="number" id="mcxSlIn" step="0.2" /></div>
-      </div>
-    </div>
-
-    <div class="panel">
-      <div class="panel-title"><span>Auto-Square-Off Schedule & Reset</span></div>
-      <div class="ctrl-grid">
+        <div class="field"><label>F&O / Equity Min Score (%)</label><input type="number" id="minScoreIn" min="50" max="95" step="2" /></div>
+        <div class="field"><label>MCX Evening Min Score (%)</label><input type="number" id="mcxScoreIn" min="50" max="95" step="2" /></div>
         <div class="field"><label>NSE/BSE Auto-Exit (IST)</label><input type="text" id="nseExitIn" /></div>
         <div class="field"><label>MCX Auto-Exit (IST)</label><input type="text" id="mcxExitIn" /></div>
       </div>
+      <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px;">
+        <label style="font-size:11px;font-weight:600;display:flex;align-items:center;gap:7px;"><input type="checkbox" id="autoFlipChk" checked /> Auto Trend-Reversal Exit & Opposite-Leg Flip</label>
+        <label style="font-size:11px;font-weight:600;display:flex;align-items:center;gap:7px;"><input type="checkbox" id="mcxAfterCloseChk" checked /> Strictly Trade MCX Only After NSE/BSE Close (15:30 IST)</label>
+      </div>
       <div style="display:flex;gap:8px;margin-top:10px;">
-        <button id="resetBtn" class="btn-red">Reset Paper Account</button>
+        <button id="resetBtn" class="btn-red">Reset Dry-Run Ledger</button>
         <button class="btn-ghost" onclick="clearExpiredCalls(true)">Clear Calls Log</button>
       </div>
     </div>
@@ -448,12 +468,13 @@
     <button class="nav-btn active" onclick="go('fno',this)"><span class="ico">⚡</span><span>F&O</span></button>
     <button class="nav-btn" onclick="go('eq',this)"><span class="ico">📈</span><span>Equity</span></button>
     <button class="nav-btn" onclick="go('mcx',this)"><span class="ico">🪙</span><span>MCX</span></button>
-    <button class="nav-btn" onclick="go('pos',this)"><span class="ico">💼</span><span>Pos/P&L</span></button>
+    <button class="nav-btn" onclick="go('pos',this)"><span class="ico">📋</span><span>Positions</span></button>
+    <button class="nav-btn" onclick="go('pnl',this)"><span class="ico">📊</span><span>P&L Audit</span></button>
     <button class="nav-btn" onclick="go('ai',this)"><span class="ico">🧠</span><span>AI Brain</span></button>
   </nav>
 
   <script>
-    const KEY = 'hky_ai_v19_future_ready';
+    const KEY = 'hky_ai_v21_dryrun_shadow';
     const IST_OFFSET_SEC = 19800;
     const toISTChartTime = (utcSec) => utcSec + IST_OFFSET_SEC;
 
@@ -491,7 +512,6 @@
     const getISTDateKey = (d = getISTDate()) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
     const getNext7AMTimestamp = () => { const ist = getISTDate(), t = new Date(ist); t.setHours(7,0,0,0); if(ist.getHours()>=7) t.setDate(t.getDate()+1); return Date.now() + (t.getTime() - ist.getTime()); };
 
-    // --- Future-Ready Dynamic Expiry Engine (Index Options + Stock Options + MCX Futures) ---
     const MONTHS_UP = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
     const FIXED_HOLIDAYS = new Set(['01-26','05-01','08-15','10-02','12-25']);
     const DATED_HOLIDAYS = new Set(['2026-12-25','2027-01-26','2027-03-08','2027-03-22','2027-03-26','2027-04-14','2027-04-15','2027-05-01','2027-08-15','2027-10-02','2027-10-29','2027-11-15','2027-12-25']);
@@ -501,8 +521,7 @@
       if (wd === 0 || wd === 6) return true;
       const mmdd = `${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
       if (FIXED_HOLIDAYS.has(mmdd)) return true;
-      const iso = `${d.getFullYear()}-${mmdd}`;
-      return DATED_HOLIDAYS.has(iso);
+      return DATED_HOLIDAYS.has(`${d.getFullYear()}-${mmdd}`);
     }
 
     function adjustHolidayJS(d) {
@@ -520,23 +539,19 @@
 
     function getLastWeekdayOfMonthJS(year, month, targetJsDay) {
       const lastDay = new Date(year, month + 1, 0);
-      const offset = (lastDay.getDay() - targetJsDay + 7) % 7;
-      lastDay.setDate(lastDay.getDate() - offset);
+      lastDay.setDate(lastDay.getDate() - ((lastDay.getDay() - targetJsDay + 7) % 7));
       return adjustHolidayJS(lastDay);
     }
 
     function getUpcomingExpiriesJS(underlying, count = 4) {
-      const u = underlying.toUpperCase();
-      const ist = getISTDate();
+      const u = underlying.toUpperCase(), ist = getISTDate();
       const today = new Date(ist.getFullYear(), ist.getMonth(), ist.getDate());
       const pastClose = ist.getHours() > 15 || (ist.getHours() === 15 && ist.getMinutes() >= 30);
       const out = [];
-
       if (u === 'NIFTY' || u === 'SENSEX') {
-        const targetJsDay = u === 'SENSEX' ? 4 : 2; // Thu=4 for Sensex, Tue=2 for Nifty
-        const diff = (targetJsDay - today.getDay() + 7) % 7;
+        const targetJsDay = u === 'SENSEX' ? 4 : 2;
         const cand = new Date(today);
-        cand.setDate(cand.getDate() + diff);
+        cand.setDate(cand.getDate() + ((targetJsDay - today.getDay() + 7) % 7));
         for (let i = 0; i < count + 2 && out.length < count; i++) {
           const adj = adjustHolidayJS(cand);
           if (adj > today || (adj.getTime() === today.getTime() && !pastClose)) {
@@ -546,31 +561,26 @@
           cand.setDate(cand.getDate() + 7);
         }
       } else {
-        // BANKNIFTY, FINNIFTY & ALL Equity Stock Options -> Last Tuesday of month
-        const targetJsDay = u === 'BANKEX' ? 4 : 2;
         let y = today.getFullYear(), m = today.getMonth();
         for (let i = 0; i < count + 2 && out.length < count; i++) {
-          const adj = getLastWeekdayOfMonthJS(y, m, targetJsDay);
+          const adj = getLastWeekdayOfMonthJS(y, m, 2);
           if (adj > today || (adj.getTime() === today.getTime() && !pastClose)) {
             const tag = formatExpiryTagJS(adj);
             if (!out.includes(tag)) out.push(tag);
           }
-          m++;
-          if (m > 11) { m = 0; y++; }
+          m++; if (m > 11) { m = 0; y++; }
         }
       }
       return out;
     }
 
-    function getActiveExpiryJS(underlying) {
-      return getUpcomingExpiriesJS(underlying, 1)[0] || formatExpiryTagJS(getISTDate());
-    }
+    const getActiveExpiryJS = (u) => getUpcomingExpiriesJS(u, 1)[0] || formatExpiryTagJS(getISTDate());
 
     function getMcxExpiryTagJS(sym) {
       const ist = getISTDate();
       let y = ist.getFullYear(), m = ist.getMonth(), day = ist.getDate();
       if (sym === 'SILVERMIC') {
-        const cycle = [1, 3, 5, 7, 10]; // Feb, Apr, Jun, Aug, Nov (0-indexed)
+        const cycle = [1, 3, 5, 7, 10];
         let targetM = cycle.find(cm => cm > m || (cm === m && day <= 22));
         if (targetM === undefined) { targetM = 1; y++; }
         const maxD = new Date(y, targetM + 1, 0).getDate();
@@ -585,11 +595,12 @@
 
     const STOCK_LOTS = {
       NIFTY: 65, BANKNIFTY: 30, SENSEX: 20, FINNIFTY: 60,
-      RELIANCE: 500, TCS: 175, HDFCBANK: 550, ICICIBANK: 700, INFY: 400,
-      SBIN: 750, BEL: 2850, HAL: 150, RVNL: 1375, ADANIPORTS: 475,
+      RELIANCE: 500, TCS: 225, HDFCBANK: 650, ICICIBANK: 700, INFY: 400,
+      SBIN: 750, BEL: 1425, HAL: 150, RVNL: 1925, ADANIPORTS: 475,
       BAJAJ_AUTO: 75, TATAMOTORS: 550, LT: 175, AXISBANK: 625,
       TRENT: 100, BAJFINANCE: 750, TITAN: 175, ASIANPAINT: 250
     };
+    const getLotJS = (u) => (u === 'SENSEX' ? (getISTDate().getFullYear() >= 2027 ? 25 : 20) : (STOCK_LOTS[u] || 250));
 
     function getStrikeStepJS(spot, u) {
       if (u === 'NIFTY' || u === 'FINNIFTY') return 50;
@@ -634,8 +645,8 @@
     const DEFAULT_FNO = [
       { id:`OPT|NIFTY|${nExp0}|25650|CE`, bs:'NIFTY', name:'NIFTY 25650 CE', exp:nExp0, strike:25650, lot:65, ltp:185.0, dir:'CE', pat:'Auto ATM', isAtm:true },
       { id:`OPT|NIFTY|${nExp0}|25650|PE`, bs:'NIFTY', name:'NIFTY 25650 PE', exp:nExp0, strike:25650, lot:65, ltp:175.0, dir:'PE', pat:'Auto ATM', isAtm:true },
-      { id:`OPT|SENSEX|${sExp0}|83500|CE`, bs:'SENSEX', name:'SENSEX 83500 CE', exp:sExp0, strike:83500, lot:20, ltp:290.0, dir:'CE', pat:'Auto ATM', isAtm:true },
-      { id:`OPT|SENSEX|${sExp0}|83500|PE`, bs:'SENSEX', name:'SENSEX 83500 PE', exp:sExp0, strike:83500, lot:20, ltp:310.0, dir:'PE', pat:'Auto ATM', isAtm:true },
+      { id:`OPT|SENSEX|${sExp0}|83500|CE`, bs:'SENSEX', name:'SENSEX 83500 CE', exp:sExp0, strike:83500, lot:getLotJS('SENSEX'), ltp:290.0, dir:'CE', pat:'Auto ATM', isAtm:true },
+      { id:`OPT|SENSEX|${sExp0}|83500|PE`, bs:'SENSEX', name:'SENSEX 83500 PE', exp:sExp0, strike:83500, lot:getLotJS('SENSEX'), ltp:310.0, dir:'PE', pat:'Auto ATM', isAtm:true },
       { id:`OPT|BANKNIFTY|${bExp0}|63800|CE`, bs:'BANKNIFTY', name:'BANKNIFTY 63800 CE', exp:bExp0, strike:63800, lot:30, ltp:1050.0, dir:'CE', pat:'Monthly ATM', isAtm:true }
     ];
     let DYNAMIC_EQ = [
@@ -644,39 +655,40 @@
       {sym:'RVNL',ltp:194.6,chg:1.70},{sym:'RELIANCE',ltp:1383,chg:-0.85},{sym:'SBIN',ltp:1135.7,chg:-1.40}
     ];
     const MCX = [
-      { id:'CRUDEOILM', bs:'CRUDEOILM', name:'CRUDEOILM (10 bbl)', exp:getMcxExpiryTagJS('CRUDEOILM'), lot:10, margin:22000, ltp:8093.0, tick:10, pat:'Evening Trend' },
+      { id:'CRUDEOILM', bs:'CRUDEOILM', name:'CRUDEOILM (10 bbl)', exp:getMcxExpiryTagJS('CRUDEOILM'), lot:10, margin:25000, ltp:8093.0, tick:10, pat:'Evening Trend' },
       { id:'NATGASMINI', bs:'NATGASMINI', name:'NATGASMINI (250)', exp:getMcxExpiryTagJS('NATGASMINI'), lot:250, margin:14500, ltp:326.4, tick:250, pat:'EMA9/21 Trend' },
       { id:'GOLDGUINEA', bs:'GOLDGUINEA', name:'GOLDGUINEA (8g)', exp:getMcxExpiryTagJS('GOLDGUINEA'), lot:1, margin:11000, ltp:101478, tick:1, pat:'Trend Follow' },
       { id:'SILVERMIC', bs:'SILVERMIC', name:'SILVERMIC (1kg)', exp:getMcxExpiryTagJS('SILVERMIC'), lot:1, margin:21000, ltp:130635, tick:1, pat:'ATR Expansion' },
-      { id:'ALUMINI', bs:'ALUMINI', name:'ALUMINI (1 MT)', exp:getMcxExpiryTagJS('ALUMINI'), lot:1000, margin:22000, ltp:305.4, tick:1000, pat:'ATR Surge' }
+      { id:'ALUMINI', bs:'ALUMINI', name:'ALUMINI (1 MT)', exp:getMcxExpiryTagJS('ALUMINI'), lot:1000, margin:24000, ltp:305.4, tick:1000, pat:'ATR Surge' }
     ];
 
     let sv={};
-    try{ sv = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem('hky_ai_v18_1_mcx_sync') || '{}'); }catch(e){}
+    try{ sv = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem('hky_ai_v19_future_ready') || '{}'); }catch(e){}
     const FNO = (sv.customFno && sv.customFno.length) ? sv.customFno : DEFAULT_FNO;
-    const cleanOldPos = (sv.pos || []).filter(p => p.ref !== 'COPPERM');
 
     const st = {
-      cap: Number(sv.cap) || 100000, maxTr: Number(sv.maxTr) || 25000,
+      cap: Number(sv.cap) || 100000, maxTr: Number(sv.maxTr) || 25000, maxLoss: Number(sv.maxLoss) || 3500,
       fnoP: sv.fnoP !== undefined ? Number(sv.fnoP) : 50,
       eqP: sv.eqP !== undefined ? Number(sv.eqP) : 25,
       mcxP: sv.mcxP !== undefined ? Number(sv.mcxP) : 25,
-      fnoTgt: Number(sv.fnoTgt) || 10.0, fnoSl: Number(sv.fnoSl) || 14.0,
-      eqTgt: Number(sv.eqTgt) || 1.2, eqSl: Number(sv.eqSl) || 1.0,
-      mcxTgt: Number(sv.mcxTgt) || 1.2, mcxSl: Number(sv.mcxSl) || 0.9,
       nseExit: sv.nseExit || '15:15', mcxExit: sv.mcxExit || '23:40',
-      tgToken: sv.tgToken || '', tgChat: sv.tgChat || '', growwToken: sv.growwToken || '',
+      tgToken: sv.tgToken || '', tgChat: sv.tgChat || '',
+      growwToken: sv.growwToken || '', growwTotpTok: sv.growwTotpTok || '', growwTotpSec: sv.growwTotpSec || '',
       minScore: Number(sv.minScore) || 74, mcxMinScore: Number(sv.mcxMinScore) || 72,
       autoFlip: sv.autoFlip !== undefined ? Boolean(sv.autoFlip) : true,
       mcxAfterClose: sv.mcxAfterClose !== undefined ? Boolean(sv.mcxAfterClose) : true,
       realized: Number(sv.realized) || 0, charges: Number(sv.charges) || 0,
       wins: Number(sv.wins) || 0, trades: Number(sv.trades) || 0,
-      pos: cleanOldPos, hist: sv.hist || [],
+      pos: (sv.pos || []).filter(p => p.ref !== 'COPPERM'),
+      shadowPos: sv.shadowPos || [],
+      hist: sv.hist || [],
       calls: (sv.calls || []).filter(c => c.expiresAt > Date.now() && c.ck !== 'COPPERM'),
       customFno: FNO, id: sv.id || 1,
       wsUrl: sv.wsUrl || 'wss://hky-ai-free-backend.onrender.com/ws/live',
-      pnlSeg: 'ALL', pnlTf: 'DAY'
+      pnlSeg: 'ALL', auditStatus: 'ALL'
     };
+
+    let SERVER_AUDIT_SUMMARY = null;
 
     function isMcxTradingWindowOpen(ist = getISTDate()) {
       if (ist.getDay() === 0 || ist.getDay() === 6) return false;
@@ -685,16 +697,20 @@
     }
 
     function getCapitalStats() {
-      let unrealized = 0, totalUtilized = 0;
+      let unrealized = 0, totalUtilized = 0, shadowLivePnl = 0;
       const segUsed = { FNO: 0, EQ: 0, MCX: 0 }, segPnl = { FNO: 0, EQ: 0, MCX: 0 };
       st.pos.forEach(p => {
         const mult = p.mult || p.qty;
         const upnl = (p.dir === 'SHORT' ? (p.entry - p.ltp) : (p.ltp - p.entry)) * mult;
         unrealized += upnl;
-        const used = Number(p.capitalUsed) || (p.seg === 'MCX' ? (p.qty * 15000) : (p.entry * p.qty));
+        const used = Number(p.capitalUsed) || (p.seg === 'MCX' ? (p.qty * 20000) : (p.entry * p.qty));
         totalUtilized += used;
         if (segUsed[p.seg] !== undefined) segUsed[p.seg] += used;
         if (segPnl[p.seg] !== undefined) segPnl[p.seg] += upnl;
+      });
+      st.shadowPos.forEach(sp => {
+        const mult = sp.mult || sp.qty || 1;
+        shadowLivePnl += (sp.dir === 'SHORT' ? (sp.entry - sp.ltp) : (sp.ltp - sp.entry)) * mult;
       });
       const netAccount = st.cap + st.realized + unrealized;
       const remainingBalance = Math.max(0, netAccount - totalUtilized);
@@ -702,7 +718,7 @@
       const eqAlloc = Math.max(0, netAccount * (st.eqP / 100));
       const mcxAlloc = Math.max(0, netAccount * (st.mcxP / 100));
       return {
-        unrealized, totalPnl: st.realized + unrealized, netAccount, totalUtilized, remainingBalance,
+        unrealized, shadowLivePnl, totalPnl: st.realized + unrealized, netAccount, totalUtilized, remainingBalance,
         segAlloc: { FNO: fnoAlloc, EQ: eqAlloc, MCX: mcxAlloc }, segUsed, segPnl,
         segFree: {
           FNO: Math.max(0, Math.min(remainingBalance, fnoAlloc - segUsed.FNO)),
@@ -784,58 +800,60 @@
     });
 
     function syncInputsFromState(){
-      document.getElementById('capIn').value = st.cap; document.getElementById('maxTrIn').value = st.maxTr;
+      document.getElementById('capIn').value = st.cap; document.getElementById('maxTrIn').value = st.maxTr; document.getElementById('maxLossIn').value = st.maxLoss;
       document.getElementById('fnoPctIn').value = st.fnoP; document.getElementById('eqPctIn').value = st.eqP; document.getElementById('mcxPctIn').value = st.mcxP;
-      document.getElementById('fnoTgtIn').value = st.fnoTgt; document.getElementById('fnoSlIn').value = st.fnoSl;
-      document.getElementById('eqTgtIn').value = st.eqTgt; document.getElementById('eqSlIn').value = st.eqSl;
-      document.getElementById('mcxTgtIn').value = st.mcxTgt; document.getElementById('mcxSlIn').value = st.mcxSl;
       document.getElementById('nseExitIn').value = st.nseExit; document.getElementById('mcxExitIn').value = st.mcxExit;
       document.getElementById('tgTokenIn').value = st.tgToken; document.getElementById('tgChatIn').value = st.tgChat;
-      document.getElementById('growwTokenIn').value = st.growwToken;
+      document.getElementById('growwTokenIn').value = st.growwToken; document.getElementById('growwTotpTokIn').value = st.growwTotpTok; document.getElementById('growwTotpSecIn').value = st.growwTotpSec;
       document.getElementById('minScoreIn').value = st.minScore; document.getElementById('mcxScoreIn').value = st.mcxMinScore;
       document.getElementById('autoFlipChk').checked = st.autoFlip; document.getElementById('mcxAfterCloseChk').checked = st.mcxAfterClose;
       document.getElementById('wsUrl').value = st.wsUrl;
     }
 
-    const save = () => { try { localStorage.setItem(KEY, JSON.stringify({...st, customFno: FNO, hist: st.hist.slice(0,120), calls: st.calls.slice(0,60)})); } catch(e) {} };
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify({...st, customFno: FNO, hist: st.hist.slice(0,180), calls: st.calls.slice(0,60)})); } catch(e) {} };
     const getBackendHttpBase = () => st.wsUrl.replace('wss://','https://').replace('ws://','http://').replace('/ws/live','');
+
+    function buildConfigPayload() {
+      return {
+        token: st.tgToken, chat_id: st.tgChat, min_score: st.minScore, mcx_min_score: st.mcxMinScore,
+        mcx_after_close_only: st.mcxAfterClose, groww_token: st.growwToken,
+        groww_totp_token: st.growwTotpTok, groww_totp_secret: st.growwTotpSec,
+        capital: st.cap, max_trade_cap: st.maxTr, fno_pct: st.fnoP, eq_pct: st.eqP, mcx_pct: st.mcxP,
+        daily_max_loss: st.maxLoss, live_orders: false
+      };
+    }
 
     window.testTelegramAlert = async () => {
       st.tgToken = document.getElementById('tgTokenIn').value.trim();
       st.tgChat = document.getElementById('tgChatIn').value.trim();
       st.growwToken = document.getElementById('growwTokenIn').value.trim();
-      st.minScore = Number(document.getElementById('minScoreIn').value) || 74;
-      st.mcxMinScore = Number(document.getElementById('mcxScoreIn').value) || 72;
-      st.autoFlip = document.getElementById('autoFlipChk').checked;
-      st.mcxAfterClose = document.getElementById('mcxAfterCloseChk').checked;
+      st.growwTotpTok = document.getElementById('growwTotpTokIn').value.trim();
+      st.growwTotpSec = document.getElementById('growwTotpSecIn').value.trim();
       save();
-
-      const payload = { token: st.tgToken, chat_id: st.tgChat, min_score: st.minScore, mcx_min_score: st.mcxMinScore, mcx_after_close_only: st.mcxAfterClose, groww_token: st.growwToken, capital: st.cap, max_trade_cap: st.maxTr };
+      const payload = buildConfigPayload();
       if (ws && ws.readyState === 1) ws.send(JSON.stringify({ telegram: payload }));
-
-      const toast = document.getElementById('tgToast'); toast.textContent = 'Verifying connection...';
+      const toast = document.getElementById('tgToast'); toast.textContent = 'Syncing server...';
       try {
         const res = await fetch(`${getBackendHttpBase()}/telegram/test`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
         const data = await res.json();
-        toast.textContent = data.ok ? '✓ Connected & Synced' : ('Error: ' + (data.error || 'Check Token/ID'));
+        toast.textContent = data.ok ? '✓ Synced & Verified' : ('Error: ' + (data.error || 'Check Token/ID'));
       } catch (e) { toast.textContent = 'Server waking up — retry in 15s.'; }
     };
 
+    window.resetKillSwitch = async () => {
+      try { await fetch(`${getBackendHttpBase()}/killswitch/reset`, { method: 'POST' }); } catch (e) {}
+      const t = document.getElementById('saveToast'); t.textContent = '✓ Kill-Switch Reset'; setTimeout(() => t.textContent = '', 3000);
+    };
+
     window.saveSettings = (showToast = false) => {
-      const capVal = Number(document.getElementById('capIn').value), maxVal = Number(document.getElementById('maxTrIn').value);
+      const capVal = Number(document.getElementById('capIn').value), maxVal = Number(document.getElementById('maxTrIn').value), lossVal = Number(document.getElementById('maxLossIn').value);
       const fP = Number(document.getElementById('fnoPctIn').value), eP = Number(document.getElementById('eqPctIn').value), mP = Number(document.getElementById('mcxPctIn').value);
       if(capVal > 0) st.cap = capVal;
       if(maxVal > 0) st.maxTr = maxVal;
+      if(lossVal > 0) st.maxLoss = lossVal;
       if(!isNaN(fP) && fP >= 0) st.fnoP = fP;
       if(!isNaN(eP) && eP >= 0) st.eqP = eP;
       if(!isNaN(mP) && mP >= 0) st.mcxP = mP;
-
-      st.fnoTgt = Math.max(2.0, Number(document.getElementById('fnoTgtIn').value) || 10);
-      st.fnoSl = Math.max(2.0, Number(document.getElementById('fnoSlIn').value) || 14);
-      st.eqTgt = Math.max(0.3, Number(document.getElementById('eqTgtIn').value) || 1.2);
-      st.eqSl = Math.max(0.3, Number(document.getElementById('eqSlIn').value) || 1.0);
-      st.mcxTgt = Math.max(0.3, Number(document.getElementById('mcxTgtIn').value) || 1.2);
-      st.mcxSl = Math.max(0.3, Number(document.getElementById('mcxSlIn').value) || 0.9);
       st.nseExit = document.getElementById('nseExitIn').value || '15:15';
       st.mcxExit = document.getElementById('mcxExitIn').value || '23:40';
       st.minScore = Number(document.getElementById('minScoreIn').value) || 74;
@@ -846,10 +864,11 @@
       const sum = st.fnoP + st.eqP + st.mcxP, b = document.getElementById('allocSumBadge');
       b.textContent = `Total: ${sum}%`; b.className = sum === 100 ? 'badge badge-green' : 'badge badge-gold';
       save(); render(); updateTimersAndMcxGate();
+      if (ws && ws.readyState === 1) ws.send(JSON.stringify({ telegram: buildConfigPayload() }));
       if(showToast){ const t = document.getElementById('saveToast'); t.textContent = '✓ Saved'; setTimeout(() => t.textContent = '', 3000); }
     };
 
-    ['capIn','maxTrIn','fnoPctIn','eqPctIn','mcxPctIn','fnoTgtIn','fnoSlIn','eqTgtIn','eqSlIn','mcxTgtIn','mcxSlIn','nseExitIn','mcxExitIn','minScoreIn','mcxScoreIn','autoFlipChk','mcxAfterCloseChk'].forEach(id => {
+    ['capIn','maxTrIn','maxLossIn','fnoPctIn','eqPctIn','mcxPctIn','nseExitIn','mcxExitIn','minScoreIn','mcxScoreIn','autoFlipChk','mcxAfterCloseChk'].forEach(id => {
       const el = document.getElementById(id);
       el.addEventListener('input', () => saveSettings(false));
       el.addEventListener('change', () => saveSettings(true));
@@ -861,13 +880,11 @@
       const expSel = document.getElementById('optExpIn');
       const cycleNote = (u === 'NIFTY') ? 'Weekly Tue' : (u === 'SENSEX' ? 'Weekly Thu' : 'Monthly Last Tue');
       expSel.innerHTML = exps.map((e, i) => `<option value="${e}">${e} (${i === 0 ? 'Active • ' + cycleNote : cycleNote})</option>`).join('');
-
       const eqObj = DYNAMIC_EQ.find(x => x.sym === u);
       const spot = SPOT[u] || (eqObj ? eqObj.ltp : 1000);
       const step = getStrikeStepJS(spot, u);
       const strikeIn = document.getElementById('optStrikeIn');
-      strikeIn.step = step;
-      strikeIn.value = Math.round(spot / step) * step;
+      strikeIn.step = step; strikeIn.value = Math.round(spot / step) * step;
     };
 
     window.addCustomOption = () => {
@@ -876,11 +893,8 @@
       if (!strike || strike <= 0 || !exp) return;
       const id = `OPT|${u}|${exp}|${strike}|${dir}`;
       if (!FNO.some(x => x.id === id)) {
-        const lot = STOCK_LOTS[u] || 250;
-        const eqObj = DYNAMIC_EQ.find(x => x.sym === u);
-        const spot = SPOT[u] || (eqObj ? eqObj.ltp : strike);
-        const ltp = calcOptionLtp(spot, strike, dir, exp, u);
-        FNO.unshift({ id, bs: u, name: `${u} ${strike} ${dir}`, exp, strike, lot, ltp, dir, pat: 'Custom Strike', isAtm: false });
+        const lot = getLotJS(u), eqObj = DYNAMIC_EQ.find(x => x.sym === u), spot = SPOT[u] || (eqObj ? eqObj.ltp : strike);
+        FNO.unshift({ id, bs: u, name: `${u} ${strike} ${dir}`, exp, strike, lot, ltp: calcOptionLtp(spot, strike, dir, exp, u), dir, pat: 'Custom Strike', isAtm: false });
       }
       save();
       if (ws && ws.readyState === 1) ws.send(JSON.stringify({ symbol: id, options: FNO.map(x => x.id) }));
@@ -888,14 +902,13 @@
     };
 
     window.loadOptionChain = async () => {
-      const u = document.getElementById('chainUnderlying').value;
-      const metaEl = document.getElementById('chainMeta');
+      const u = document.getElementById('chainUnderlying').value, metaEl = document.getElementById('chainMeta');
       metaEl.textContent = `Fetching live ${u} Option Chain & Greeks...`;
       try {
         const res = await fetch(`${getBackendHttpBase()}/chain?underlying=${encodeURIComponent(u)}`);
         const data = await res.json();
         if (!data.rows || !data.rows.length) { metaEl.textContent = 'Option chain unavailable.'; return; }
-        metaEl.innerHTML = `Spot: <strong class="white">₹${data.spot}</strong> • ATM: <strong class="gold">${data.atm}</strong> • Expiry: <strong class="green">${data.expiry}</strong> • Lot: <strong>${data.lot_size}</strong> • Straddle: <strong>₹${data.atm_straddle}</strong>`;
+        metaEl.innerHTML = `Spot: <strong class="white">₹${data.spot}</strong> • ATM: <strong class="gold">${data.atm}</strong> • Expiry: <strong class="green">${data.expiry}</strong> • Lot: <strong>${data.lot_size}</strong>`;
         document.getElementById('chainBody').innerHTML = data.rows.map(r => `
           <tr class="${r.is_atm ? 'atm-row' : ''}">
             <td style="white-space:nowrap;"><button class="btn-green" style="padding:3px 7px;font-size:10px;" onclick="tradeChainOpt('${r.ce.key}',${r.ce.ltp})">Buy</button> <button class="btn-ghost" style="padding:3px 6px;font-size:10px;" onclick="viewChart('${r.ce.key}')">Chart</button></td>
@@ -905,24 +918,29 @@
             <td style="white-space:nowrap;"><button class="btn-green" style="padding:3px 7px;font-size:10px;" onclick="tradeChainOpt('${r.pe.key}',${r.pe.ltp})">Buy</button> <button class="btn-ghost" style="padding:3px 6px;font-size:10px;" onclick="viewChart('${r.pe.key}')">Chart</button></td>
           </tr>
         `).join('');
-      } catch (e) {
-        metaEl.textContent = 'Server waking up — tap Refresh in 10s.';
-      }
+      } catch (e) { metaEl.textContent = 'Server waking up — tap Refresh in 10s.'; }
     };
 
     window.tradeChainOpt = (optKey, ltp) => {
       if (!FNO.some(x => x.id === optKey)) {
         const p = optKey.split('|'), u = p[1], exp = p[2], strike = Number(p[3]), dir = p[4];
-        const lot = STOCK_LOTS[u] || 250;
-        FNO.unshift({ id: optKey, bs: u, name: `${u} ${strike} ${dir}`, exp, strike, lot, ltp, dir, pat: 'Option Chain', isAtm: false });
+        FNO.unshift({ id: optKey, bs: u, name: `${u} ${strike} ${dir}`, exp, strike, lot: getLotJS(u), ltp, dir, pat: 'Option Chain', isAtm: false });
       }
       tradeFno(optKey);
     };
 
     window.refreshNewsFeed = async () => {
+      try { const res = await fetch(`${getBackendHttpBase()}/news`); updateNewsUI(await res.json()); } catch (e) {}
+    };
+
+    window.refreshServerAudit = async () => {
       try {
-        const res = await fetch(`${getBackendHttpBase()}/news`);
-        updateNewsUI(await res.json());
+        const res = await fetch(`${getBackendHttpBase()}/audit`);
+        const data = await res.json();
+        if (data.summary) SERVER_AUDIT_SUMMARY = data.summary;
+        if (Array.isArray(data.closed_trades)) mergeServerClosedAudit(data.closed_trades);
+        if (Array.isArray(data.open_positions)) syncServerPositions(data.open_positions);
+        renderPnl(); render();
       } catch (e) {}
     };
 
@@ -1063,7 +1081,6 @@
       if (s.vix) document.getElementById('sentVix').textContent = s.vix + '%';
       if (s.pcr_nifty) document.getElementById('pcrVal').textContent = s.pcr_nifty;
       if (s.usdinr) document.getElementById('sentInr').textContent = '₹' + s.usdinr;
-      if (s.crude) document.getElementById('sentCrude').textContent = '$' + s.crude;
     }
 
     function runPreCloseAutoExit(){
@@ -1085,9 +1102,7 @@
         const keepCustom = FNO.filter(f => !f.isAtm || st.pos.some(p => p.ref === f.id) || f.id === activeBySeg.fno);
         const freshAtm = d.atm_options.map(optId => {
           const parts = optId.split('|'), u = parts[1], exp = parts[2], strike = Number(parts[3]), dir = parts[4];
-          const lot = STOCK_LOTS[u] || 250;
-          const eqObj = DYNAMIC_EQ.find(x => x.sym === u);
-          const spot = SPOT[u] || (eqObj ? eqObj.ltp : strike);
+          const lot = getLotJS(u), eqObj = DYNAMIC_EQ.find(x => x.sym === u), spot = SPOT[u] || (eqObj ? eqObj.ltp : strike);
           const ltp = (d.prices && d.prices[optId]) || calcOptionLtp(spot, strike, dir, exp, u);
           return { id: optId, bs: u, name: `${u} ${strike} ${dir}`, exp, strike, lot, ltp, dir, pat: 'Auto ATM', isAtm: true };
         });
@@ -1115,7 +1130,13 @@
         const m = MCX.find(x => x.id === k); if (m) m.ltp = prices[k];
       });
 
-      const ist = getISTDate(), curM = ist.getHours() * 60 + ist.getMinutes();
+      // Update live LTP on shadow-rejected positions too
+      st.shadowPos.forEach(sp => {
+        if (prices[sp.ref] && prices[sp.ref] > 0) sp.ltp = prices[sp.ref];
+        else if (sp.seg === 'FNO') { const f = FNO.find(x => x.id === sp.ref); if (f) sp.ltp = f.ltp; }
+        else if (sp.seg === 'EQ') { const s = DYNAMIC_EQ.find(x => 'EQ_' + x.sym === sp.ref); if (s) sp.ltp = s.ltp; }
+        else if (sp.seg === 'MCX') { const m = MCX.find(x => x.id === sp.ref); if (m) sp.ltp = m.ltp; }
+      });
 
       [...st.pos].forEach(p => {
         if (prices[p.ref] && prices[p.ref] > 0) p.ltp = prices[p.ref];
@@ -1127,145 +1148,52 @@
         const pts = sh ? (p.entry - p.ltp) : (p.ltp - p.entry);
         const gainPct = (pts / Math.max(p.entry, 0.1)) * 100.0;
         p.peak = sh ? Math.min(p.peak || p.entry, p.ltp) : Math.max(p.peak || p.entry, p.ltp);
-        const peakPts = Math.abs(p.peak - p.entry);
-        const peakPct = (peakPts / Math.max(p.entry, 0.1)) * 100.0;
+        const peakPts = Math.abs(p.peak - p.entry), peakPct = (peakPts / max(p.entry, 0.1)) * 100.0;
 
         const [beTh, fl1Th, fl1Lk, fl2Th, fl2Lk] = isOpt ? [6.0, 9.5, 6.0, 14.0, 10.0] : [0.65, 1.15, 0.70, 1.80, 1.25];
         p.floorStage = p.floorStage || 0;
-
-        if (p.floorStage < 1 && gainPct >= beTh) {
-          p.floorStage = 1; p.slHits = 0;
-          const buf = isOpt ? 0.004 : 0.0005;
-          p.sl = +(sh ? p.entry * (1 - buf) : p.entry * (1 + buf)).toFixed(2);
-        }
-        if (p.floorStage < 2 && gainPct >= fl1Th) {
-          p.floorStage = 2; p.slHits = 0;
-          p.sl = +(sh ? p.entry * (1 - fl1Lk / 100) : p.entry * (1 + fl1Lk / 100)).toFixed(2);
-        }
-        if (p.floorStage < 3 && gainPct >= fl2Th) {
-          p.floorStage = 3; p.runnerMode = true; p.slHits = 0;
-          p.sl = +(sh ? p.entry * (1 - fl2Lk / 100) : p.entry * (1 + fl2Lk / 100)).toFixed(2);
-        }
-
+        if (p.floorStage < 1 && gainPct >= beTh) { p.floorStage = 1; p.slHits = 0; p.sl = +(sh ? p.entry * (1 - (isOpt?0.004:0.0005)) : p.entry * (1 + (isOpt?0.004:0.0005))).toFixed(2); }
+        if (p.floorStage < 2 && gainPct >= fl1Th) { p.floorStage = 2; p.slHits = 0; p.sl = +(sh ? p.entry * (1 - fl1Lk / 100) : p.entry * (1 + fl1Lk / 100)).toFixed(2); }
+        if (p.floorStage < 3 && gainPct >= fl2Th) { p.floorStage = 3; p.runnerMode = true; p.slHits = 0; p.sl = +(sh ? p.entry * (1 - fl2Lk / 100) : p.entry * (1 + fl2Lk / 100)).toFixed(2); }
         if (p.runnerMode) {
-          let newSl;
-          if (isOpt && peakPct >= 90.0) newSl = +(p.entry + peakPts * 0.82).toFixed(2);
-          else if (isOpt && peakPct >= 45.0) newSl = +(p.entry + peakPts * 0.72).toFixed(2);
-          else {
-            const trailFrac = isOpt ? 0.065 : 0.0075;
-            newSl = +(sh ? p.peak * (1 + trailFrac) : p.peak * (1 - trailFrac)).toFixed(2);
-          }
+          let newSl = isOpt && peakPct >= 90 ? +(p.entry + peakPts * 0.82).toFixed(2) : (isOpt && peakPct >= 45 ? +(p.entry + peakPts * 0.72).toFixed(2) : +(sh ? p.peak * (1 + (isOpt?0.065:0.0075)) : p.peak * (1 - (isOpt?0.065:0.0075))).toFixed(2));
           if ((!sh && newSl > p.sl) || (sh && newSl < p.sl)) p.sl = newSl;
-          p.tgt = +(sh ? p.ltp * 0.92 : p.ltp * 1.15).toFixed(2);
         }
-
-        const nn = metricsMap[p.ref];
-        if (st.autoFlip && nn) {
-          const rev = (!sh && nn.supertrend === 'BEARISH' && p.ltp < nn.vwap && nn.bear_score >= 68) || (sh && nn.supertrend === 'BULLISH' && p.ltp > nn.vwap && nn.bull_score >= 68);
-          if (rev) {
-            const oldRef = p.ref, oldSeg = p.seg, oldDir = p.dir;
-            exitPos(p.id, 'TREND REVERSAL');
-            if (oldSeg === 'FNO' && document.getElementById('swFno').checked && curM >= 555 && curM < 910) {
-              const parts = oldRef.split('|');
-              const oppRef = `OPT|${parts[1]}|${parts[2]}|${parts[3]}|${parts[4] === 'CE' ? 'PE' : 'CE'}`;
-              const oppNn = metricsMap[oppRef];
-              if (oppNn && oppNn.bull_score >= (st.minScore - 4)) tradeFno(oppRef);
-            } else if (oldSeg === 'EQ' && document.getElementById('swEq').checked && curM >= 555 && curM < 910) {
-              tradeEq(oldRef.slice(3), oldDir === 'SHORT' ? 'BUY' : 'SHORT');
-            } else if (oldSeg === 'MCX' && document.getElementById('swMcx').checked && isMcxTradingWindowOpen(ist)) {
-              tradeMcx(oldRef, oldDir === 'SHORT' ? 'BUY' : 'SHORT');
-            }
-            return;
-          }
-        }
-
         if ((!sh && p.ltp <= p.sl) || (sh && p.ltp >= p.sl)) {
           p.slHits = (p.slHits || 0) + 1;
-          if (p.floorStage > 0 || p.slHits >= 3) {
-            exitPos(p.id, p.runnerMode ? 'PROFIT BOOKED (RUNNER)' : (p.floorStage >= 2 ? 'PROFIT BOOKED (FLOOR)' : (p.floorStage === 1 ? 'BREAKEVEN EXIT' : 'STOP-LOSS EXIT')));
-          }
-        } else {
-          p.slHits = 0;
-        }
+          if (p.floorStage > 0 || p.slHits >= 3) exitPos(p.id, p.runnerMode ? 'PROFIT BOOKED (RUNNER)' : (p.floorStage >= 2 ? 'PROFIT BOOKED (FLOOR)' : (p.floorStage === 1 ? 'BREAKEVEN EXIT' : 'STOP-LOSS EXIT')));
+        } else { p.slHits = 0; }
       });
-    }
-
-    function handleBackgroundSignals(signals) {
-      if (!signals || !signals.length) return;
-      const ist = getISTDate(), curM = ist.getHours() * 60 + ist.getMinutes();
-
-      signals.forEach(sig => {
-        const sym = sig.symbol, istCandleSec = toISTChartTime(sig.time);
-        if (st.calls.some(c => c.ck === sym && c.candleTime === istCandleSec)) return;
-
-        let lbl = sig.name || sym, fn = '', price = sig.price, seg = 'EQ';
-        if (sym.startsWith('OPT|')) {
-          seg = 'FNO'; const opt = FNO.find(f => f.id === sym); if (!opt) return;
-          lbl = `${opt.name} (${opt.exp})`; price = opt.ltp;
-          fn = `tradeFno('${opt.id}', ${sig.sl || 0}, ${sig.target || 0})`;
-        } else if (MCX.some(m => m.id === sym)) {
-          seg = 'MCX'; if (!isMcxTradingWindowOpen(ist)) return;
-          const m = MCX.find(x => x.id === sym);
-          lbl = `${m.name} (${m.exp})`; price = m.ltp;
-          fn = `tradeMcx('${m.id}','${sig.action}', ${sig.sl || 0}, ${sig.target || 0})`;
-        } else if (sym.startsWith('EQ_')) {
-          const clean = sym.slice(3); lbl = `NSE: ${clean}`;
-          fn = `tradeEq('${clean}','${sig.action}', ${sig.sl || 0}, ${sig.target || 0})`;
-        } else return;
-
-        const act = seg === 'FNO' ? 'BUY' : sig.action;
-        const tStr = ist.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        const prevCount = st.calls.filter(c => c.ck === sym).length;
-
-        st.calls.unshift({
-          seq: prevCount + 1, seg, candleTime: istCandleSec, expiresAt: getNext7AMTimestamp(),
-          t: tStr, lbl, act, pat: sig.pattern, p: price,
-          sl: sig.sl || price * 0.86, tg: sig.target || price * 1.12,
-          atr: sig.atr || 0, rsi: sig.rsi || 55, score: sig.score || 76, ck: sym, fn
-        });
-
-        if (seg === 'FNO' && document.getElementById('swFno').checked && curM >= 555 && curM < 910) {
-          if (!st.pos.some(p => p.ref === sym)) tradeFno(sym, sig.sl, sig.target);
-        } else if (seg === 'MCX' && document.getElementById('swMcx').checked && isMcxTradingWindowOpen(ist)) {
-          if (!st.pos.some(p => p.ref === sym)) tradeMcx(sym, sig.action, sig.sl, sig.target);
-        } else if (seg === 'EQ' && document.getElementById('swEq').checked && curM >= 555 && curM < 910) {
-          if (!st.pos.some(p => p.ref === sym)) tradeEq(sym.slice(3), sig.action, sig.sl, sig.target);
-        }
-      });
-      applyChartMarkers();
     }
 
     function syncServerPositions(serverPositions) {
       if (!Array.isArray(serverPositions)) return;
       const ist = getISTDate(), curM = ist.getHours() * 60 + ist.getMinutes();
 
-      serverPositions.forEach(sp => {
+      // Keep shadow-rejected positions synced 1:1 with server
+      const activeServerShadows = serverPositions.filter(sp => sp.is_shadow || sp.status === 'REJECTED');
+      st.shadowPos = activeServerShadows.map(sp => ({
+        ref: sp.symbol, seg: sp.segment, label: sp.name || sp.symbol,
+        dir: sp.action === 'SHORT' ? 'SHORT' : 'LONG',
+        qty: sp.qty || 1, mult: sp.mult || 1,
+        reqCap: sp.required_cap || 25000, availCap: sp.avail_cap || 0,
+        rejectReason: sp.reject_reason || 'Insufficient funds',
+        entry: sp.entry, ltp: sp.ltp || sp.entry, sl: sp.sl, tgt: sp.target,
+        runnerMode: Boolean(sp.runner_mode), floorStage: sp.floor_stage || 0
+      }));
+
+      // Mirror executed server positions into app
+      serverPositions.filter(sp => !sp.is_shadow && sp.status !== 'REJECTED').forEach(sp => {
         const sym = sp.symbol, seg = sp.segment;
         if (!sym || st.pos.some(p => p.ref === sym)) return;
-
         if (seg === 'FNO' && (!document.getElementById('swFno').checked || curM < 555 || curM >= 910)) return;
         if (seg === 'EQ' && (!document.getElementById('swEq').checked || curM < 555 || curM >= 910)) return;
         if (seg === 'MCX' && (!document.getElementById('swMcx').checked || !isMcxTradingWindowOpen(ist))) return;
 
-        const entryChartSec = toISTChartTime(sp.entry_ts || Math.floor(Date.now() / 1000));
-        if (!st.calls.some(c => c.ck === sym && Math.abs((c.candleTime || 0) - entryChartSec) < 360)) {
-          const fn = seg === 'FNO' ? `tradeFno('${sym}', ${sp.sl}, ${sp.target})`
-            : (seg === 'MCX' ? `tradeMcx('${sym}', '${sp.action}', ${sp.sl}, ${sp.target})`
-            : `tradeEq('${sym.slice(3)}', '${sp.action}', ${sp.sl}, ${sp.target})`);
-          st.calls.unshift({
-            seq: st.calls.filter(c => c.ck === sym).length + 1, seg,
-            candleTime: entryChartSec, expiresAt: getNext7AMTimestamp(),
-            t: ist.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-            lbl: sp.name || sym, act: seg === 'FNO' ? 'BUY' : sp.action, pat: sp.pattern || 'Server Sync',
-            p: sp.entry, sl: sp.sl, tg: sp.target, atr: sp.atr || 0, rsi: sp.rsi || 55, score: sp.score || 76, ck: sym, fn
-          });
-        }
-
         if (seg === 'FNO') {
           if (!FNO.some(x => x.id === sym)) {
             const p = sym.split('|'), u = p[1], exp = p[2], strike = Number(p[3]), dir = p[4];
-            const lot = STOCK_LOTS[u] || 250;
-            FNO.unshift({ id: sym, bs: u, name: `${u} ${strike} ${dir}`, exp, strike, lot, ltp: sp.entry, dir, pat: 'Server Sync', isAtm: false });
+            FNO.unshift({ id: sym, bs: u, name: `${u} ${strike} ${dir}`, exp, strike, lot: getLotJS(u), ltp: sp.entry, dir, pat: 'Server Sync', isAtm: false });
           }
           tradeFno(sym, sp.sl, sp.target);
         } else if (seg === 'MCX') {
@@ -1276,6 +1204,49 @@
       });
     }
 
+    function mergeServerClosedAudit(closedList) {
+      if (!Array.isArray(closedList)) return;
+      closedList.forEach(item => {
+        const uid = `${item.date}_${item.time}_${item.symbol}_${item.status}`;
+        if (!st.hist.some(h => h.uid === uid)) {
+          st.hist.unshift({
+            uid, date: item.date, time: item.time, seg: item.segment,
+            status: item.status || 'EXECUTED', rejectReason: item.reject_reason || '',
+            label: item.name || item.symbol, qty: 1, entry: item.entry, exit: item.exit,
+            gross: item.net_inr, chg: item.status === 'REJECTED' ? 0 : 45,
+            net: item.net_inr, rsn: item.exit_reason || 'EXIT'
+          });
+        }
+      });
+    }
+
+    function handleBackgroundSignals(signals) {
+      if (!signals || !signals.length) return;
+      const ist = getISTDate();
+      signals.forEach(sig => {
+        const sym = sig.symbol, istCandleSec = toISTChartTime(sig.time);
+        if (st.calls.some(c => c.ck === sym && c.candleTime === istCandleSec)) return;
+        let lbl = sig.name || sym, fn = '', price = sig.price, seg = 'EQ';
+        if (sym.startsWith('OPT|')) {
+          seg = 'FNO'; const opt = FNO.find(f => f.id === sym); if (!opt) return;
+          lbl = `${opt.name} (${opt.exp})`; price = opt.ltp; fn = `tradeFno('${opt.id}', ${sig.sl || 0}, ${sig.target || 0})`;
+        } else if (MCX.some(m => m.id === sym)) {
+          seg = 'MCX'; if (!isMcxTradingWindowOpen(ist)) return;
+          const m = MCX.find(x => x.id === sym); lbl = `${m.name} (${m.exp})`; price = m.ltp; fn = `tradeMcx('${m.id}','${sig.action}', ${sig.sl || 0}, ${sig.target || 0})`;
+        } else if (sym.startsWith('EQ_')) {
+          const clean = sym.slice(3); lbl = `NSE: ${clean}`; fn = `tradeEq('${clean}','${sig.action}', ${sig.sl || 0}, ${sig.target || 0})`;
+        } else return;
+
+        st.calls.unshift({
+          seq: st.calls.filter(c => c.ck === sym).length + 1, seg, candleTime: istCandleSec, expiresAt: getNext7AMTimestamp(),
+          t: ist.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), lbl, act: seg === 'FNO' ? 'BUY' : sig.action,
+          pat: sig.pattern, p: price, sl: sig.sl || price * 0.86, tg: sig.target || price * 1.12,
+          atr: sig.atr || 0, rsi: sig.rsi || 55, score: sig.score || 76, ck: sym, fn
+        });
+      });
+      applyChartMarkers();
+    }
+
     function processScanBatch(d) {
       if (!d || d.type === 'market_closed') return;
       if (d.vix) LIVE_VIX = d.vix;
@@ -1283,6 +1254,8 @@
       if (d.news) updateNewsUI(d.news);
       if (d.feed_source) document.getElementById('feedBadge').textContent = d.feed_source;
       if (d.metrics) Object.assign(metricsMap, d.metrics);
+      if (d.audit_summary) SERVER_AUDIT_SUMMARY = d.audit_summary;
+      if (d.closed_audit) mergeServerClosedAudit(d.closed_audit);
       applyDynamicAtmAndMovers(d);
       syncAllMarketPrices(d.prices);
       handleBackgroundSignals(d.signals);
@@ -1301,6 +1274,7 @@
         renderSeriesData(arr, getInst(activeKey));
       }
       save(); render();
+      if (currentWindow === 'pnl') renderPnl();
     }
 
     setInterval(async () => {
@@ -1321,10 +1295,7 @@
         document.getElementById('liveDot').classList.add('live');
         const b = document.getElementById('feedBadge'); b.textContent = 'LIVE'; b.className = 'badge badge-green';
         document.getElementById('wsMsg').textContent = 'Connected.';
-        ws.send(JSON.stringify({
-          symbol: activeKey, options: FNO.map(x => x.id),
-          telegram: { token: st.tgToken, chat_id: st.tgChat, min_score: st.minScore, mcx_min_score: st.mcxMinScore, mcx_after_close_only: st.mcxAfterClose, capital: st.cap, max_trade_cap: st.maxTr, groww_token: st.growwToken }
-        }));
+        ws.send(JSON.stringify({ symbol: activeKey, options: FNO.map(x => x.id), telegram: buildConfigPayload() }));
       };
       ws.onmessage = (evt) => {
         lastWsTickAt = Date.now();
@@ -1361,7 +1332,7 @@
       if(btn) btn.classList.add('active');
       if (name === 'fno' || name === 'eq' || name === 'mcx') { dockChartToWindow(name); loadChart(explicitKey || activeBySeg[name]); }
       if (name === 'fno') loadOptionChain();
-      if (name === 'pos') renderPnl();
+      if (name === 'pnl') { refreshServerAudit(); renderPnl(); }
       if (name === 'ai') refreshNewsFeed();
     };
 
@@ -1373,26 +1344,42 @@
       return br + svl*.00025 + tr*.000032 + bv*.00003 + (br+tr*.000032)*.18;
     }
 
+    function recordLocalShadowReject(seg, ref, label, dir, qty, mult, reqCap, availCap, entry, sl, tgt) {
+      if (st.shadowPos.some(x => x.ref === ref)) return;
+      st.shadowPos.unshift({
+        ref, seg, label, dir, qty, mult, reqCap, availCap,
+        rejectReason: `Insufficient funds: Required ₹${Math.round(reqCap).toLocaleString('en-IN')} • Available ₹${Math.round(availCap).toLocaleString('en-IN')}`,
+        entry, ltp: entry, sl, tgt, runnerMode: false, floorStage: 0
+      });
+      save(); render();
+    }
+
     window.tradeFno=(id, customSl = 0, customTgt = 0)=>{
       const f=FNO.find(x=>x.id===id); if(!f||st.pos.some(p=>p.ref===id)) return;
       const cStats = getCapitalStats(), lotCost = f.ltp * f.lot;
+      const sl = customSl > 0 ? customSl : +(f.ltp * 0.86).toFixed(2);
+      const tgt = customTgt > 0 ? customTgt : +(f.ltp * 1.12).toFixed(2);
       const budget = Math.min(Math.max(st.maxTr, lotCost), cStats.segFree.FNO, cStats.remainingBalance);
-      if(budget < lotCost || lotCost <= 0) return;
+      if(budget < lotCost || lotCost <= 0) {
+        recordLocalShadowReject('FNO', id, `${f.name} (${f.exp})`, f.dir, f.lot, f.lot, lotCost, cStats.segFree.FNO, f.ltp, sl, tgt);
+        return;
+      }
       const lots = Math.max(1, Math.floor(budget / lotCost)), qty = lots * f.lot, capitalUsed = +(f.ltp * qty).toFixed(2);
-      const sl = customSl > 0 ? customSl : f.ltp*(1 - st.fnoSl/100);
-      const tgt = customTgt > 0 ? customTgt : f.ltp*(1 + st.fnoTgt/100);
       st.pos.push({id:st.id++,seg:'FNO',ref:id,label:`${f.name} (${f.exp} • ${lots}L)`,dir:f.dir,qty,lots,capitalUsed,entryDate:getISTDateKey(),entry:f.ltp,peak:f.ltp,ltp:f.ltp,sl,tgt,floorStage:0,runnerMode:false,slHits:0});
       save(); render();
     };
 
     window.tradeEq=(sym,dir, customSl = 0, customTgt = 0)=>{
       const s=DYNAMIC_EQ.find(x=>x.sym===sym); if(!s||st.pos.some(p=>p.ref==='EQ_'+sym)) return;
-      const cStats = getCapitalStats(), budget = Math.min(st.maxTr, cStats.segFree.EQ, cStats.remainingBalance);
-      if(budget < s.ltp || s.ltp <= 0) return;
+      const cStats = getCapitalStats();
+      const sl = customSl > 0 ? customSl : +(dir==='BUY'?s.ltp*0.99:s.ltp*1.01).toFixed(2);
+      const tgt = customTgt > 0 ? customTgt : +(dir==='BUY'?s.ltp*1.012:s.ltp*0.988).toFixed(2);
+      const budget = Math.min(st.maxTr, cStats.segFree.EQ, cStats.remainingBalance);
+      if(budget < s.ltp || s.ltp <= 0) {
+        recordLocalShadowReject('EQ', 'EQ_'+sym, `${sym} (${dir})`, dir==='BUY'?'LONG':'SHORT', 1, 1, s.ltp, cStats.segFree.EQ, s.ltp, sl, tgt);
+        return;
+      }
       const qty = Math.max(1, Math.floor(budget / s.ltp)), capitalUsed = +(s.ltp * qty).toFixed(2);
-      const tPct = st.eqTgt/100, sPct = st.eqSl/100;
-      const sl = customSl > 0 ? customSl : (dir==='BUY'?s.ltp*(1-sPct):s.ltp*(1+sPct));
-      const tgt = customTgt > 0 ? customTgt : (dir==='BUY'?s.ltp*(1+tPct):s.ltp*(1-tPct));
       st.pos.push({id:st.id++,seg:'EQ',ref:'EQ_'+sym,label:`${sym} (${dir} • ${qty} sh)`,dir:dir==='BUY'?'LONG':'SHORT',qty,capitalUsed,entryDate:getISTDateKey(),entry:s.ltp,peak:s.ltp,ltp:s.ltp,sl,tgt,floorStage:0,runnerMode:false,slHits:0});
       save(); render();
     };
@@ -1400,13 +1387,15 @@
     window.tradeMcx=(id,dir, customSl = 0, customTgt = 0)=>{
       if (!isMcxTradingWindowOpen()) return;
       const m=MCX.find(x=>x.id===id); if(!m||st.pos.some(p=>p.ref===id)) return;
-      const cStats = getCapitalStats(), lotMargin = m.margin || 15000;
+      const cStats = getCapitalStats(), lotMargin = m.margin || 20000;
+      const sl = customSl > 0 ? customSl : +(dir==='BUY'?m.ltp*0.991:m.ltp*1.009).toFixed(2);
+      const tgt = customTgt > 0 ? customTgt : +(dir==='BUY'?m.ltp*1.012:m.ltp*0.988).toFixed(2);
       const budget = Math.min(Math.max(st.maxTr, lotMargin), cStats.segFree.MCX, cStats.remainingBalance);
-      if(budget < lotMargin) return;
+      if(budget < lotMargin) {
+        recordLocalShadowReject('MCX', id, `${m.name} (${m.exp} • ${dir})`, dir==='BUY'?'LONG':'SHORT', 1, m.tick, lotMargin, cStats.segFree.MCX, m.ltp, sl, tgt);
+        return;
+      }
       const lots = Math.max(1, Math.floor(budget / lotMargin)), capitalUsed = +(lotMargin * lots).toFixed(2);
-      const tPct = st.mcxTgt/100, sPct = st.mcxSl/100;
-      const sl = customSl > 0 ? customSl : (dir==='BUY'?m.ltp*(1-sPct):m.ltp*(1+sPct));
-      const tgt = customTgt > 0 ? customTgt : (dir==='BUY'?m.ltp*(1+tPct):m.ltp*(1-tPct));
       st.pos.push({id:st.id++,seg:'MCX',ref:id,label:`${m.name} (${m.exp} • ${dir} • ${lots}L)`,dir:dir==='BUY'?'LONG':'SHORT',qty:lots,lots,capitalUsed,entryDate:getISTDateKey(),mult:m.tick*lots,entry:m.ltp,peak:m.ltp,ltp:m.ltp,sl,tgt,floorStage:0,runnerMode:false,slHits:0});
       save(); render();
     };
@@ -1417,33 +1406,67 @@
       const gross=(p.dir==='SHORT'?(p.entry-p.ltp):(p.ltp-p.entry))*mult;
       const chg=charges(p.seg,p.entry,p.ltp,p.qty), net=gross-chg;
       st.realized+=net; st.charges+=chg; st.trades++; if(net>0)st.wins++;
-      st.hist.unshift({time:getISTDate().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),seg:p.seg,label:p.label,qty:p.qty,entry:p.entry,exit:p.ltp,gross,chg,net,rsn});
+      st.hist.unshift({date:getISTDateKey(),time:getISTDate().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),seg:p.seg,status:'EXECUTED',rejectReason:'',label:p.label,qty:p.qty,entry:p.entry,exit:p.ltp,gross,chg,net,rsn});
       st.pos.splice(i,1); save(); render(); renderPnl();
     };
 
     window.exitSegment=(seg)=>[...st.pos].filter(p=>p.seg===seg).forEach(p=>exitPos(p.id,`EXIT ${seg}`));
     window.setPnlSeg=(s,b)=>{ st.pnlSeg=s; b.parentElement.querySelectorAll('.tab-btn').forEach(x=>x.classList.remove('active')); b.classList.add('active'); renderPnl(); };
-    window.setPnlTf=(t,b)=>{ st.pnlTf=t; b.parentElement.querySelectorAll('.tab-btn').forEach(x=>x.classList.remove('active')); b.classList.add('active'); renderPnl(); };
+    window.setAuditStatus=(s,b)=>{ st.auditStatus=s; b.parentElement.querySelectorAll('.tab-btn').forEach(x=>x.classList.remove('active')); b.classList.add('active'); renderPnl(); };
 
     function renderPnl(){
-      const filtered = st.hist.filter(h=>st.pnlSeg==='ALL'||h.seg===st.pnlSeg);
-      const liveNet = filtered.reduce((a,b)=>a+b.net,0), liveChg = filtered.reduce((a,b)=>a+b.chg,0);
-      const rows = st.pnlTf==='MONTH' ? ['Jul','Aug','Sep','Oct','Nov','Dec'].map((m,i)=>({l:m, v:i===5?liveNet:[4200,-1200,5800,3900,6400,0][i]}))
-        : st.pnlTf==='WEEK' ? [{l:'Wk 1',v:1850},{l:'Wk 2',v:-920},{l:'Wk 3',v:2410},{l:'This Wk',v:liveNet}]
-        : [{l:'28 Nov',v:1120},{l:'30 Nov',v:-480},{l:'01 Dec',v:1690},{l:'Today',v:liveNet}];
-      const totNet = rows.reduce((a,b)=>a+b.v,0), totChg = liveChg + (st.pnlTf==='MONTH'?2850:st.pnlTf==='WEEK'?640:280), totGross = totNet + totChg;
-      const nEl = document.getElementById('repNet'); nEl.textContent=(totNet>=0?'+':'')+'₹'+totNet.toFixed(0); nEl.className='val '+(totNet>=0?'green':'red');
-      const gEl = document.getElementById('repGross'); gEl.textContent=(totGross>=0?'+':'')+'₹'+totGross.toFixed(0); gEl.className='val '+(totGross>=0?'green':'red');
-      document.getElementById('repChg').textContent='₹'+totChg.toFixed(0);
-      document.getElementById('repWin').textContent=(st.trades?Math.round(st.wins/st.trades*100):72)+'%';
-      const mx=Math.max(500,...rows.map(r=>Math.abs(r.v)));
-      document.getElementById('pnlBars').innerHTML=rows.map(r=>`<div class="bar-col"><div class="bar-val ${r.v>=0?'green':'red'}">${r.v>=0?'+':''}₹${r.v.toFixed(0)}</div><div class="bar-fill" style="height:${Math.max(6,Math.round(Math.abs(r.v)/mx*95))}px;background:${r.v>=0?'var(--green)':'var(--red)'}"></div><div class="bar-lbl">${r.l}</div></div>`).join('');
-      document.getElementById('historyBody').innerHTML=filtered.length?filtered.map(h=>`<tr><td>${h.time}</td><td><span class="badge">${h.seg}</span></td><td><strong>${h.label}</strong></td><td>₹${h.entry.toFixed(1)}→₹${h.exit.toFixed(1)}</td><td class="${h.net>=0?'green':'red'}"><strong>${h.net>=0?'+':''}₹${h.net.toFixed(0)}</strong></td></tr>`).join(''):`<tr><td colspan="5" style="text-align:center;color:var(--muted);">No closed trades in this segment yet.</td></tr>`;
+      const filtered = st.hist.filter(h => (st.pnlSeg === 'ALL' || h.seg === st.pnlSeg) && (st.auditStatus === 'ALL' || (h.status || 'EXECUTED') === st.auditStatus));
+      const execList = st.hist.filter(h => (h.status || 'EXECUTED') === 'EXECUTED');
+      const rejList = st.hist.filter(h => h.status === 'REJECTED');
+
+      const execNet = SERVER_AUDIT_SUMMARY ? SERVER_AUDIT_SUMMARY.executed_pnl : execList.reduce((a,b)=>a+b.net,0);
+      const rejNet = SERVER_AUDIT_SUMMARY ? SERVER_AUDIT_SUMMARY.rejected_shadow_pnl : rejList.reduce((a,b)=>a+b.net,0);
+      const execCnt = SERVER_AUDIT_SUMMARY ? Math.max(SERVER_AUDIT_SUMMARY.executed_count, execList.length) : execList.length;
+      const rejCnt = SERVER_AUDIT_SUMMARY ? Math.max(SERVER_AUDIT_SUMMARY.rejected_count, rejList.length) : rejList.length;
+      const combNet = execNet + rejNet;
+      const totalCnt = execCnt + rejCnt;
+      const wins = st.hist.filter(h => h.net > 0).length;
+      const winPct = totalCnt ? Math.round((wins / Math.max(st.hist.length, 1)) * 100) : (SERVER_AUDIT_SUMMARY ? SERVER_AUDIT_SUMMARY.win_rate_pct : 0);
+      const daysTracked = Math.max(1, new Set(st.hist.map(h => h.date || getISTDateKey())).size);
+
+      document.getElementById('auditDaysBadge').textContent = `Day ${Math.min(7, daysTracked)} / 7`;
+      const eEl = document.getElementById('repExecNet'); eEl.textContent = (execNet>=0?'+':'') + '₹' + Math.round(execNet).toLocaleString('en-IN'); eEl.className = 'val ' + (execNet>=0?'green':'red');
+      document.getElementById('repExecCnt').textContent = `${execCnt} executed trades`;
+
+      const rEl = document.getElementById('repRejNet'); rEl.textContent = (rejNet>=0?'+':'') + '₹' + Math.round(rejNet).toLocaleString('en-IN'); rEl.className = 'val ' + (rejNet>=0?'gold':'red');
+      document.getElementById('repRejCnt').textContent = `${rejCnt} missed by funds`;
+
+      const cEl = document.getElementById('repCombNet'); cEl.textContent = (combNet>=0?'+':'') + '₹' + Math.round(combNet).toLocaleString('en-IN'); cEl.className = 'val ' + (combNet>=0?'green':'red');
+      document.getElementById('repWin').textContent = `${winPct}%`;
+      document.getElementById('repWinSub').textContent = `${wins}W / ${Math.max(0, st.hist.length - wins)}L`;
+
+      const avgDay = execNet / daysTracked, avgComb = combNet / daysTracked;
+      const aEl = document.getElementById('repAvgDay'); aEl.textContent = (avgDay>=0?'+':'') + '₹' + Math.round(avgDay).toLocaleString('en-IN') + '/d'; aEl.className = 'val ' + (avgDay>=0?'green':'red');
+      document.getElementById('repAvgComb').textContent = `Comb: ${avgComb>=0?'+':''}₹${Math.round(avgComb).toLocaleString('en-IN')}/d`;
+      document.getElementById('repChg').textContent = '₹' + Math.round(st.charges).toLocaleString('en-IN');
+
+      // Group P&L by Date for the 1-Week Bar Chart
+      const byDate = {};
+      filtered.forEach(h => { const k = (h.date || getISTDateKey()).slice(5); byDate[k] = (byDate[k] || 0) + h.net; });
+      const barEntries = Object.keys(byDate).length ? Object.entries(byDate).slice(-7).map(([l, v]) => ({ l, v })) : [{ l: getISTDateKey().slice(5), v: 0 }];
+      const mx = Math.max(500, ...barEntries.map(r => Math.abs(r.v)));
+      document.getElementById('pnlBars').innerHTML = barEntries.map(r => `<div class="bar-col"><div class="bar-val ${r.v>=0?'green':'red'}">${r.v>=0?'+':''}₹${Math.round(r.v)}</div><div class="bar-fill" style="height:${Math.max(6,Math.round(Math.abs(r.v)/mx*90))}px;background:${r.v>=0?'var(--green)':'var(--red)'}"></div><div class="bar-lbl">${r.l}</div></div>`).join('');
+
+      document.getElementById('historyBody').innerHTML = filtered.length ? filtered.map(h => {
+        const isRej = h.status === 'REJECTED';
+        return `<tr>
+          <td>${h.time}</td>
+          <td><span class="badge ${isRej ? 'badge-red' : 'badge-green'}">${isRej ? 'REJECTED' : 'EXECUTED'}</span></td>
+          <td><strong>${h.label}</strong><div style="font-size:9px;color:${isRej ? '#fca5a5' : 'var(--muted)'};">${isRej ? (h.rejectReason || 'Insufficient funds') : (h.rsn || 'EXIT')}</div></td>
+          <td>₹${Number(h.entry).toFixed(1)}→₹${Number(h.exit).toFixed(1)}</td>
+          <td class="${h.net>=0?'green':'red'}"><strong>${h.net>=0?'+':''}₹${Math.round(h.net).toLocaleString('en-IN')}</strong></td>
+        </tr>`;
+      }).join('') : `<tr><td colspan="5" style="text-align:center;color:var(--muted);">No closed executed or shadow trades recorded yet.</td></tr>`;
     }
 
     window.exportCSV=()=>{
-      const csv=['Time,Seg,Instrument,Qty,Entry,Exit,Net',...st.hist.map(h=>`${h.time},${h.seg},"${h.label}",${h.qty},${h.entry},${h.exit},${h.net.toFixed(2)}`)].join('\n');
-      const a=document.createElement('a'); a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv); a.download='HKY_AI_Trades.csv'; a.click();
+      const csv=['Date,Time,Status,Segment,Contract,Entry,Exit,Reason,Net_INR',...st.hist.map(h=>`${h.date||''},${h.time},${h.status||'EXECUTED'},${h.seg},"${h.label}",${h.entry},${h.exit},"${h.rejectReason||h.rsn||''}",${Number(h.net).toFixed(2)}`)].join('\n');
+      const a=document.createElement('a'); a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv); a.download='HKY_AI_1Week_DryRun_Audit.csv'; a.click();
     };
 
     document.getElementById('closeAllBtn').onclick=()=>[...st.pos].forEach(p=>exitPos(p.id,'EXIT ALL'));
@@ -1452,11 +1475,30 @@
 
     function renderPositionCard(p, cStats) {
       const pnl=(p.dir==='SHORT'?(p.entry-p.ltp):(p.ltp-p.entry))*(p.mult||p.qty);
-      const capUsed = Number(p.capitalUsed) || (p.seg === 'MCX' ? (p.qty * 15000) : (p.entry * p.qty));
-      const capPct = cStats.netAccount > 0 ? ((capUsed / cStats.netAccount) * 100).toFixed(1) : '0.0';
+      const capUsed = Number(p.capitalUsed) || (p.seg === 'MCX' ? (p.qty * 20000) : (p.entry * p.qty));
       const roiPct = capUsed > 0 ? ((pnl / capUsed) * 100).toFixed(1) : '0.0';
       const statusTag = p.runnerMode ? `<span class="badge badge-gold">RUNNER TRAIL</span>` : (p.floorStage >= 2 ? `<span class="badge badge-green">FLOOR LOCKED</span>` : (p.floorStage === 1 ? `<span class="badge badge-blue">BREAKEVEN</span>` : ''));
-      return `<div class="card-item ${pnl>=0?'bull':'bear'}"><div style="flex:1;min-width:200px;"><div><span class="badge">${p.seg}</span>${statusTag}<strong style="margin-left:4px;">${p.label}</strong></div><div class="pos-metrics"><span class="m-tag">Utilized: <strong class="gold">₹${Math.round(capUsed).toLocaleString('en-IN')}</strong> (${capPct}%)</span><span class="m-tag">Entry ₹${p.entry.toFixed(2)} → LTP ₹${p.ltp.toFixed(2)}</span><span class="m-tag">SL ₹${p.sl.toFixed(2)} • ${p.runnerMode ? 'Trailing Upside' : 'Min Tgt ₹' + p.tgt.toFixed(2)}</span></div></div><div style="text-align:right;"><div class="${pnl>=0?'green':'red'}" style="font-weight:700;font-size:14px;">${pnl>=0?'+':''}₹${pnl.toFixed(1)}</div><div class="${pnl>=0?'green':'red'}" style="font-size:10px;">${pnl>=0?'+':''}${roiPct}% ROI</div><button class="btn-red" style="margin-top:5px;padding:4px 9px;font-size:10px;" onclick="exitPos(${p.id})">Exit</button></div></div>`;
+      return `<div class="card-item ${pnl>=0?'bull':'bear'}"><div style="flex:1;min-width:200px;"><div><span class="badge badge-green">EXECUTED</span><span class="badge" style="margin-left:3px;">${p.seg}</span>${statusTag}<strong style="margin-left:4px;">${p.label}</strong></div><div class="pos-metrics"><span class="m-tag">Utilized: <strong class="gold">₹${Math.round(capUsed).toLocaleString('en-IN')}</strong></span><span class="m-tag">Entry ₹${p.entry.toFixed(2)} → LTP ₹${p.ltp.toFixed(2)}</span><span class="m-tag">SL ₹${p.sl.toFixed(2)} • ${p.runnerMode ? 'Trailing Upside' : 'Min Tgt ₹' + p.tgt.toFixed(2)}</span></div></div><div style="text-align:right;"><div class="${pnl>=0?'green':'red'}" style="font-weight:700;font-size:14px;">${pnl>=0?'+':''}₹${pnl.toFixed(1)}</div><div class="${pnl>=0?'green':'red'}" style="font-size:10px;">${pnl>=0?'+':''}${roiPct}% ROI</div><button class="btn-red" style="margin-top:5px;padding:4px 9px;font-size:10px;" onclick="exitPos(${p.id})">Exit</button></div></div>`;
+    }
+
+    function renderShadowRejectedCard(sp) {
+      const pnl = (sp.dir === 'SHORT' ? (sp.entry - sp.ltp) : (sp.ltp - sp.entry)) * (sp.mult || sp.qty || 1);
+      const roiPct = sp.reqCap > 0 ? ((pnl / sp.reqCap) * 100).toFixed(1) : '0.0';
+      return `<div class="card-item rejected">
+        <div style="flex:1;min-width:210px;">
+          <div><span class="badge badge-red">REJECTED</span><span class="badge" style="margin-left:4px;">${sp.seg}</span><strong style="margin-left:5px;">${sp.label}</strong></div>
+          <div class="reject-banner">⚠️ ${sp.rejectReason}</div>
+          <div class="pos-metrics">
+            <span class="m-tag">Entry ₹${Number(sp.entry).toFixed(2)} → Live ₹${Number(sp.ltp).toFixed(2)}</span>
+            <span class="m-tag">SL ₹${Number(sp.sl).toFixed(2)} • Tgt ₹${Number(sp.tgt).toFixed(2)}</span>
+          </div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:9px;color:var(--muted);">Shadow P&L</div>
+          <div class="${pnl>=0?'green':'red'}" style="font-weight:700;font-size:14px;">${pnl>=0?'+':''}₹${pnl.toFixed(1)}</div>
+          <div class="${pnl>=0?'green':'red'}" style="font-size:10px;">${pnl>=0?'+':''}${roiPct}%</div>
+        </div>
+      </div>`;
     }
 
     function renderCallCard(c) {
@@ -1483,9 +1525,9 @@
       const mPnlEl = document.getElementById('mcxPnlVal'); mPnlEl.textContent = (cStats.segPnl.MCX>=0?'+':'') + '₹' + cStats.segPnl.MCX.toFixed(1); mPnlEl.className = 'val ' + (cStats.segPnl.MCX>=0?'green':'red');
 
       document.getElementById('totAccVal').textContent = '₹' + Math.round(cStats.netAccount).toLocaleString('en-IN');
-      document.getElementById('totUsedVal').textContent = '₹' + Math.round(cStats.totalUtilized).toLocaleString('en-IN');
-      document.getElementById('totFreeVal').textContent = '₹' + Math.round(cStats.remainingBalance).toLocaleString('en-IN');
+      document.getElementById('totUsedFreeVal').textContent = `₹${Math.round(cStats.totalUtilized/1000)}k / ₹${Math.round(cStats.remainingBalance/1000)}k`;
       const tPnlEl = document.getElementById('totPnlVal'); tPnlEl.textContent = (cStats.totalPnl>=0?'+':'') + '₹' + cStats.totalPnl.toFixed(1); tPnlEl.className = 'val ' + (cStats.totalPnl>=0?'green':'red');
+      const sPnlEl = document.getElementById('totShadowLiveVal'); sPnlEl.textContent = (cStats.shadowLivePnl>=0?'+':'') + '₹' + cStats.shadowLivePnl.toFixed(1); sPnlEl.className = 'val ' + (cStats.shadowLivePnl>=0?'gold':'red');
 
       document.getElementById('fnoStrip').innerHTML = FNO.map(f => `<div class="scan-chip ${activeKey===f.id?'selected':''}" onclick="loadChart('${f.id}')"><div class="s-name"><span>${f.name}</span><span>${f.exp}</span></div><div class="s-ltp white">₹${f.ltp.toFixed(2)}</div></div>`).join('');
       document.getElementById('eqStrip').innerHTML = DYNAMIC_EQ.slice(0, 8).map(s => `<div class="scan-chip ${activeKey==='EQ_'+s.sym?'selected':''}" onclick="loadChart('EQ_${s.sym}')"><div class="s-name"><span>${s.sym}</span><span>₹${s.ltp.toFixed(0)}</span></div><div class="s-ltp ${s.chg>=0?'green':'red'}">${s.chg>=0?'+':''}${s.chg.toFixed(2)}%</div></div>`).join('');
@@ -1497,28 +1539,29 @@
       const mcxOpen = isMcxTradingWindowOpen();
       document.getElementById('mcxBody').innerHTML=MCX.map(m=>`<tr><td><strong>${m.name}</strong><div style="font-size:9px;color:var(--gold);">${m.exp} FUT</div></td><td><strong>₹${m.ltp.toLocaleString('en-IN',{maximumFractionDigits:1})}</strong></td><td style="font-size:10px;color:var(--sub);">₹${m.margin.toLocaleString('en-IN')}</td><td style="white-space:nowrap;"><button class="btn-ghost" style="padding:4px 7px;font-size:10px;" onclick="viewChart('${m.id}')">Chart</button> <button class="btn-green" style="padding:4px 7px;font-size:10px;${mcxOpen?'':'opacity:.4;'}" onclick="tradeMcx('${m.id}','BUY')">Buy</button> <button class="btn-red" style="padding:4px 7px;font-size:10px;${mcxOpen?'':'opacity:.4;'}" onclick="tradeMcx('${m.id}','SHORT')">Short</button></td></tr>`).join('');
 
-      const fnoPos = st.pos.filter(p => p.seg === 'FNO'), eqPos = st.pos.filter(p => p.seg === 'EQ'), mcxPos = st.pos.filter(p => p.seg === 'MCX');
-      const fnoHtml = fnoPos.length ? fnoPos.map(p => renderPositionCard(p, cStats)).join('') : `<div style="font-size:11px;color:var(--muted);">No open F&O positions. Free F&O Capital: ₹${Math.round(cStats.segFree.FNO).toLocaleString('en-IN')}</div>`;
-      const eqHtml = eqPos.length ? eqPos.map(p => renderPositionCard(p, cStats)).join('') : `<div style="font-size:11px;color:var(--muted);">No open Equity positions. Free Equity Capital: ₹${Math.round(cStats.segFree.EQ).toLocaleString('en-IN')}</div>`;
-      const mcxHtml = mcxPos.length ? mcxPos.map(p => renderPositionCard(p, cStats)).join('') : `<div style="font-size:11px;color:var(--muted);">No open Commodities positions. Free MCX Capital: ₹${Math.round(cStats.segFree.MCX).toLocaleString('en-IN')}</div>`;
+      // Render Dedicated Positions Screen (Rejected Insufficient Funds + Executed F&O / Equity / MCX)
+      document.getElementById('rejPosCnt').textContent = `${st.shadowPos.length} Rejected`;
+      document.getElementById('rejectedPosContainer').innerHTML = st.shadowPos.length
+        ? st.shadowPos.map(renderShadowRejectedCard).join('')
+        : `<div style="font-size:11px;color:var(--muted);">No insufficient-funds rejections right now. All qualified signals within pool limits execute automatically.</div>`;
 
-      document.getElementById('fnoOpenBadge').textContent = `${fnoPos.length} Open`; document.getElementById('posFnoCnt').textContent = `${fnoPos.length} Open`;
-      document.getElementById('fnoPosList').innerHTML = fnoHtml; document.getElementById('posFnoContainer').innerHTML = fnoHtml;
-      document.getElementById('eqOpenBadge').textContent = `${eqPos.length} Open`; document.getElementById('posEqCnt').textContent = `${eqPos.length} Open`;
-      document.getElementById('eqPosList').innerHTML = eqHtml; document.getElementById('posEqContainer').innerHTML = eqHtml;
-      document.getElementById('mcxOpenBadge').textContent = `${mcxPos.length} Open`; document.getElementById('posMcxCnt').textContent = `${mcxPos.length} Open`;
-      document.getElementById('mcxPosList').innerHTML = mcxHtml; document.getElementById('posMcxContainer').innerHTML = mcxHtml;
+      const fnoPos = st.pos.filter(p => p.seg === 'FNO'), eqPos = st.pos.filter(p => p.seg === 'EQ'), mcxPos = st.pos.filter(p => p.seg === 'MCX');
+      document.getElementById('posFnoCnt').textContent = `${fnoPos.length} Open`;
+      document.getElementById('posFnoContainer').innerHTML = fnoPos.length ? fnoPos.map(p => renderPositionCard(p, cStats)).join('') : `<div style="font-size:11px;color:var(--muted);">No open F&O positions. Free F&O Pool: ₹${Math.round(cStats.segFree.FNO).toLocaleString('en-IN')}</div>`;
+      document.getElementById('posEqCnt').textContent = `${eqPos.length} Open`;
+      document.getElementById('posEqContainer').innerHTML = eqPos.length ? eqPos.map(p => renderPositionCard(p, cStats)).join('') : `<div style="font-size:11px;color:var(--muted);">No open Equity positions. Free Equity Pool: ₹${Math.round(cStats.segFree.EQ).toLocaleString('en-IN')}</div>`;
+      document.getElementById('posMcxCnt').textContent = `${mcxPos.length} Open`;
+      document.getElementById('posMcxContainer').innerHTML = mcxPos.length ? mcxPos.map(p => renderPositionCard(p, cStats)).join('') : `<div style="font-size:11px;color:var(--muted);">No open MCX positions. Free MCX Pool: ₹${Math.round(cStats.segFree.MCX).toLocaleString('en-IN')}</div>`;
 
       const fnoCalls = st.calls.filter(c => c.seg === 'FNO' || c.ck.startsWith('OPT|'));
       const eqCalls = st.calls.filter(c => c.seg === 'EQ' || c.ck.startsWith('EQ_'));
       const mcxCalls = st.calls.filter(c => c.seg === 'MCX' || MCX.some(m => m.id === c.ck));
-
       document.getElementById('fnoCallBadge').textContent = `${fnoCalls.length} Calls`;
-      document.getElementById('fnoCallsList').innerHTML = fnoCalls.length ? fnoCalls.map(renderCallCard).join('') : `<div style="font-size:11px;color:var(--muted);">No F&O option signals yet.</div>`;
+      document.getElementById('fnoCallsList').innerHTML = fnoCalls.length ? fnoCalls.map(renderCallCard).join('') : `<div style="font-size:11px;color:var(--muted);">No F&O signals yet.</div>`;
       document.getElementById('eqCallBadge').textContent = `${eqCalls.length} Calls`;
       document.getElementById('eqCallsList').innerHTML = eqCalls.length ? eqCalls.map(renderCallCard).join('') : `<div style="font-size:11px;color:var(--muted);">No Equity signals yet.</div>`;
       document.getElementById('mcxCallBadge').textContent = `${mcxCalls.length} Calls`;
-      document.getElementById('mcxCallsList').innerHTML = mcxCalls.length ? mcxCalls.map(renderCallCard).join('') : `<div style="font-size:11px;color:var(--muted);">Commodities signals activate after NSE/BSE close at 15:30 IST.</div>`;
+      document.getElementById('mcxCallsList').innerHTML = mcxCalls.length ? mcxCalls.map(renderCallCard).join('') : `<div style="font-size:11px;color:var(--muted);">Commodities signals activate after 15:30 IST.</div>`;
     }
 
     syncInputsFromState();
@@ -1529,6 +1572,7 @@
     loadChart(activeKey);
     loadOptionChain();
     refreshNewsFeed();
+    refreshServerAudit();
     render();
     renderPnl();
     if ('wakeLock' in navigator) {
@@ -1539,7 +1583,7 @@
     connectWS();
     setInterval(runPreCloseAutoExit, 5000);
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') { runPreCloseAutoExit(); checkForAutoUpdate(false); }
+      if (document.visibilityState === 'visible') { runPreCloseAutoExit(); refreshServerAudit(); checkForAutoUpdate(false); }
     });
   </script>
 </body>
