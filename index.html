@@ -8,10 +8,10 @@
   <meta name="apple-mobile-web-app-title" content="HKY-AI" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <link rel="manifest" href="./manifest.json" />
-  <title>HKY-AI Pro — Neural Dry-Run & Shadow Audit Terminal</title>
+  <title>HKY-AI Pro — Neural Dry-Run & P&L Calendar Terminal</title>
   <script src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
   <style>
-    :root{--bg:#060913;--card:rgba(15,23,42,.78);--card-elev:rgba(30,41,59,.88);--border:rgba(148,163,184,.16);--gold:#f5b82e;--gold-soft:rgba(245,184,46,.14);--green:#10b981;--green-soft:rgba(16,185,129,.14);--red:#f43f5e;--red-soft:rgba(244,63,94,.14);--blue:#38bdf8;--blue-soft:rgba(56,189,248,.14);--text:#f8fafc;--sub:#94a3b8;--muted:#64748b;}
+    :root{--bg:#060913;--card:rgba(15,23,42,.78);--card-elev:rgba(30,41,59,.88);--border:rgba(148,163,184,.16);--gold:#f5b82e;--gold-soft:rgba(245,184,46,.14);--green:#10b981;--green-soft:rgba(16,185,129,.16);--red:#f43f5e;--red-soft:rgba(244,63,94,.16);--blue:#38bdf8;--blue-soft:rgba(56,189,248,.14);--text:#f8fafc;--sub:#94a3b8;--muted:#64748b;}
     *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter",sans-serif;}
     body{background:radial-gradient(circle at top right,#111d38 0%,#060913 55%,#04060d 100%);color:var(--text);padding:calc(10px + env(safe-area-inset-top)) 12px 94px 12px;min-height:100vh;-webkit-font-smoothing:antialiased;}
     .header{background:var(--card);backdrop-filter:blur(16px);border:1px solid var(--border);border-radius:16px;padding:11px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;box-shadow:0 8px 28px rgba(0,0,0,.35);}
@@ -82,11 +82,25 @@
     input[type="number"],input[type="text"],input[type="password"],select{background:rgba(6,9,19,.8);color:var(--text);border:1px solid var(--border);border-radius:9px;padding:8px 9px;font-size:12px;font-weight:500;width:100%;}
     .kpi-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px;}
     @media(min-width:700px){.kpi-grid{grid-template-columns:repeat(3,1fr);}}
-    .pnl-bars{display:flex;align-items:flex-end;gap:8px;height:140px;padding:18px 4px 4px 4px;overflow-x:auto;border-bottom:1px solid var(--border);margin-bottom:10px;}
-    .bar-col{display:flex;flex-direction:column;align-items:center;min-width:46px;flex:1;}
-    .bar-val{font-size:9px;font-weight:600;margin-bottom:4px;white-space:nowrap;}
-    .bar-fill{width:18px;border-radius:5px 5px 0 0;min-height:4px;}
-    .bar-lbl{font-size:9px;color:var(--muted);margin-top:5px;}
+    .cal-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;}
+    .cal-month-lbl{font-size:12px;font-weight:700;color:var(--text);}
+    .cal-weekdays,.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center;}
+    .cal-wd{font-size:9px;font-weight:700;color:var(--muted);padding:4px 0;text-transform:uppercase;}
+    .cal-day{background:rgba(6,9,19,.65);border:1px solid var(--border);border-radius:9px;min-height:48px;padding:4px 2px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;cursor:pointer;transition:all .12s;}
+    .cal-day.empty{background:transparent;border-color:transparent;cursor:default;}
+    .cal-day.profit{background:var(--green-soft);border-color:rgba(16,185,129,.45);}
+    .cal-day.loss{background:var(--red-soft);border-color:rgba(244,63,94,.45);}
+    .cal-day.selected{outline:2px solid var(--gold);outline-offset:-1px;}
+    .cal-num{font-size:10px;font-weight:700;color:var(--sub);}
+    .cal-day.profit .cal-num{color:#a7f3d0;} .cal-day.loss .cal-num{color:#fda4af;}
+    .cal-pnl{font-size:9px;font-weight:800;line-height:1.1;word-break:break-all;}
+    .cal-day.profit .cal-pnl{color:var(--green);} .cal-day.loss .cal-pnl{color:var(--red);}
+    .month-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;}
+    .m-card{background:rgba(6,9,19,.65);border:1px solid var(--border);border-radius:11px;padding:9px;text-align:center;cursor:pointer;}
+    .m-card.profit{background:var(--green-soft);border-color:rgba(16,185,129,.45);}
+    .m-card.loss{background:var(--red-soft);border-color:rgba(244,63,94,.45);}
+    .m-card .m-name{font-size:11px;font-weight:700;color:var(--sub);}
+    .m-card .m-val{font-size:13px;font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums;}
     .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:rgba(6,9,19,.94);backdrop-filter:blur(18px);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:7px 2px calc(9px + env(safe-area-inset-bottom)) 2px;z-index:999;}
     .nav-btn{background:none;border:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:9px;font-weight:600;padding:4px 2px;border-radius:8px;flex:1;}
     .nav-btn .ico{font-size:15px;} .nav-btn.active{color:var(--gold);}
@@ -345,11 +359,11 @@
     </div>
   </div>
 
-  <!-- WINDOW 5: DEDICATED 1-WEEK DRY-RUN P&L AUDIT SCREEN -->
+  <!-- WINDOW 5: DEDICATED P&L AUDIT & GROWW-STYLE P&L CALENDAR SCREEN -->
   <div id="scr-pnl" class="screen">
     <div class="win-banner">
       <div class="win-top">
-        <div class="win-title"><span>📊 1-Week Dry-Run P&L Audit</span><span class="badge badge-gold" id="auditDaysBadge">Day 1 / 7</span></div>
+        <div class="win-title"><span>📊 P&L Audit & Calendar</span><span class="badge badge-gold" id="auditDaysBadge">Booked P&L</span></div>
         <div style="display:flex;gap:6px;">
           <button class="btn-ghost" style="padding:5px 8px;font-size:10px;" onclick="refreshServerAudit()">Sync Audit</button>
           <button class="btn-primary" style="padding:5px 8px;font-size:10px;" onclick="exportCSV()">Export CSV</button>
@@ -366,12 +380,19 @@
     </div>
 
     <div class="panel">
-      <div class="panel-title"><span>Filter Audit Ledger</span></div>
+      <div class="panel-title">
+        <span>Booked P&L History View</span>
+        <span class="badge badge-green" id="selectedDateBadge" onclick="clearSelectedCalDate()" style="cursor:pointer;">All Dates (Tap day to filter)</span>
+      </div>
       <div class="tabs">
         <div class="tf-group">
-          <button class="tab-btn active" onclick="setAuditStatus('ALL',this)">All Orders</button>
-          <button class="tab-btn" onclick="setAuditStatus('EXECUTED',this)">✅ Executed Only</button>
-          <button class="tab-btn" onclick="setAuditStatus('REJECTED',this)">⚠️ Rejected (Funds)</button>
+          <button class="tab-btn active" id="btnViewDay" onclick="setCalViewMode('DAY',this)">Day-wise Calendar</button>
+          <button class="tab-btn" id="btnViewMonth" onclick="setCalViewMode('MONTH',this)">Month-wise</button>
+        </div>
+        <div class="tf-group">
+          <button class="tab-btn active" onclick="setAuditStatus('ALL',this)">All</button>
+          <button class="tab-btn" onclick="setAuditStatus('EXECUTED',this)">Executed</button>
+          <button class="tab-btn" onclick="setAuditStatus('REJECTED',this)">Rejected</button>
         </div>
       </div>
       <div class="tabs">
@@ -382,10 +403,35 @@
           <button class="tab-btn" onclick="setPnlSeg('MCX',this)">🪙 MCX</button>
         </div>
       </div>
-      <div class="pnl-bars" id="pnlBars"></div>
-      <div class="table-wrap" style="max-height:320px;">
+
+      <div id="dayCalBox">
+        <div class="cal-head">
+          <button class="btn-ghost" style="padding:4px 10px;" onclick="shiftCalMonth(-1)">◀ Prev</button>
+          <span class="cal-month-lbl" id="calMonthLabel">December 2026</span>
+          <button class="btn-ghost" style="padding:4px 10px;" onclick="shiftCalMonth(1)">Next ▶</button>
+        </div>
+        <div class="cal-weekdays">
+          <div class="cal-wd">Sun</div><div class="cal-wd">Mon</div><div class="cal-wd">Tue</div>
+          <div class="cal-wd">Wed</div><div class="cal-wd">Thu</div><div class="cal-wd">Fri</div><div class="cal-wd">Sat</div>
+        </div>
+        <div class="cal-grid" id="pnlCalGrid"></div>
+      </div>
+
+      <div id="monthGridBox" style="display:none;">
+        <div class="cal-head">
+          <button class="btn-ghost" style="padding:4px 10px;" onclick="shiftCalYear(-1)">◀ 2025</button>
+          <span class="cal-month-lbl" id="calYearLabel">2026 Monthly Booked P&L</span>
+          <button class="btn-ghost" style="padding:4px 10px;" onclick="shiftCalYear(1)">2027 ▶</button>
+        </div>
+        <div class="month-grid" id="pnlMonthGrid"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title"><span>Booked Trade Log</span><span class="badge" id="auditLogCnt">0 Trades</span></div>
+      <div class="table-wrap" style="max-height:300px;">
         <table>
-          <thead><tr><th>Time</th><th>Status</th><th>Contract & Reason</th><th>Entry→Exit</th><th>P&L ₹</th></tr></thead>
+          <thead><tr><th>Time</th><th>Status</th><th>Contract & Reason</th><th>Entry→Exit</th><th>Booked ₹</th></tr></thead>
           <tbody id="historyBody"></tbody>
         </table>
       </div>
@@ -467,7 +513,7 @@
   </nav>
 
   <script>
-    const KEY = 'hky_ai_v22_neural_audit';
+    const KEY = 'hky_ai_v22_calendar_audit';
     const IST_OFFSET_SEC = 19800;
     const toISTChartTime = (utcSec) => utcSec + IST_OFFSET_SEC;
 
@@ -506,6 +552,7 @@
     const getNext7AMTimestamp = () => { const ist = getISTDate(), t = new Date(ist); t.setHours(7,0,0,0); if(ist.getHours()>=7) t.setDate(t.getDate()+1); return Date.now() + (t.getTime() - ist.getTime()); };
 
     const MONTHS_UP = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+    const MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
     const FIXED_HOLIDAYS = new Set(['01-26','05-01','08-15','10-02','12-25']);
     const DATED_HOLIDAYS = new Set(['2026-12-25','2027-01-26','2027-03-08','2027-03-22','2027-03-26','2027-04-14','2027-04-15','2027-05-01','2027-08-15','2027-10-02','2027-10-29','2027-11-15','2027-12-25']);
 
@@ -652,8 +699,9 @@
     ];
 
     let sv={};
-    try{ sv = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem('hky_ai_v21_dryrun_shadow') || '{}'); }catch(e){}
+    try{ sv = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem('hky_ai_v22_neural_audit') || '{}'); }catch(e){}
     const FNO = (sv.customFno && sv.customFno.length) ? sv.customFno : DEFAULT_FNO;
+    const istNowInit = getISTDate();
 
     const st = {
       cap: Number(sv.cap) || 100000, maxTr: Number(sv.maxTr) || 25000, maxLoss: Number(sv.maxLoss) || 3500,
@@ -674,7 +722,8 @@
       calls: (sv.calls || []).filter(c => c.expiresAt > Date.now() && c.ck !== 'COPPERM'),
       customFno: FNO, id: sv.id || 1,
       wsUrl: sv.wsUrl || 'wss://hky-ai-free-backend.onrender.com/ws/live',
-      pnlSeg: 'ALL', auditStatus: 'ALL'
+      pnlSeg: 'ALL', auditStatus: 'ALL',
+      calViewMode: 'DAY', calYear: istNowInit.getFullYear(), calMonth: istNowInit.getMonth(), selectedDate: ''
     };
 
     let SERVER_AUDIT_SUMMARY = null;
@@ -799,7 +848,7 @@
       document.getElementById('wsUrl').value = st.wsUrl;
     }
 
-    const save = () => { try { localStorage.setItem(KEY, JSON.stringify({...st, customFno: FNO, hist: st.hist.slice(0,180), calls: st.calls.slice(0,60)})); } catch(e) {} };
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify({...st, customFno: FNO, hist: st.hist.slice(0,250), calls: st.calls.slice(0,60)})); } catch(e) {} };
     const getBackendHttpBase = () => st.wsUrl.replace('wss://','https://').replace('ws://','http://').replace('/ws/live','');
 
     function buildConfigPayload() {
@@ -1400,8 +1449,35 @@
     window.setPnlSeg=(s,b)=>{ st.pnlSeg=s; b.parentElement.querySelectorAll('.tab-btn').forEach(x=>x.classList.remove('active')); b.classList.add('active'); renderPnl(); };
     window.setAuditStatus=(s,b)=>{ st.auditStatus=s; b.parentElement.querySelectorAll('.tab-btn').forEach(x=>x.classList.remove('active')); b.classList.add('active'); renderPnl(); };
 
+    window.setCalViewMode=(mode,btn)=>{
+      st.calViewMode=mode;
+      document.getElementById('btnViewDay').classList.toggle('active', mode==='DAY');
+      document.getElementById('btnViewMonth').classList.toggle('active', mode==='MONTH');
+      document.getElementById('dayCalBox').style.display = mode==='DAY' ? 'block' : 'none';
+      document.getElementById('monthGridBox').style.display = mode==='MONTH' ? 'block' : 'none';
+      renderPnl();
+    };
+
+    window.shiftCalMonth=(delta)=>{
+      let m = st.calMonth + delta, y = st.calYear;
+      if (m < 0) { m = 11; y--; } else if (m > 11) { m = 0; y++; }
+      st.calMonth = m; st.calYear = y; st.selectedDate = '';
+      renderPnl();
+    };
+
+    window.shiftCalYear=(delta)=>{ st.calYear += delta; st.selectedDate = ''; renderPnl(); };
+    window.selectCalDate=(ds)=>{ st.selectedDate = (st.selectedDate === ds) ? '' : ds; renderPnl(); };
+    window.clearSelectedCalDate=()=>{ st.selectedDate = ''; renderPnl(); };
+
+    function fmtShortINR(v) {
+      const n = Math.round(v), sign = n > 0 ? '+' : (n < 0 ? '-' : ''), abs = Math.abs(n);
+      if (abs >= 100000) return `${sign}₹${(abs/100000).toFixed(1)}L`;
+      if (abs >= 1000) return `${sign}₹${(abs/1000).toFixed(1)}k`;
+      return `${sign}₹${abs}`;
+    }
+
     function renderPnl(){
-      const filtered = st.hist.filter(h => (st.pnlSeg === 'ALL' || h.seg === st.pnlSeg) && (st.auditStatus === 'ALL' || (h.status || 'EXECUTED') === st.auditStatus));
+      const baseFiltered = st.hist.filter(h => (st.pnlSeg === 'ALL' || h.seg === st.pnlSeg) && (st.auditStatus === 'ALL' || (h.status || 'EXECUTED') === st.auditStatus));
       const execList = st.hist.filter(h => (h.status || 'EXECUTED') === 'EXECUTED');
       const rejList = st.hist.filter(h => h.status === 'REJECTED');
 
@@ -1414,7 +1490,7 @@
       const winPct = totalCnt ? Math.round((wins / Math.max(st.hist.length, 1)) * 100) : (SERVER_AUDIT_SUMMARY ? SERVER_AUDIT_SUMMARY.win_rate_pct : 0);
       const daysTracked = Math.max(1, new Set(st.hist.map(h => h.date || getISTDateKey())).size);
 
-      document.getElementById('auditDaysBadge').textContent = `Day ${Math.min(7, daysTracked)} / 7`;
+      document.getElementById('auditDaysBadge').textContent = `${daysTracked} Day${daysTracked>1?'s':''} Booked`;
       const eEl = document.getElementById('repExecNet'); eEl.textContent = (execNet>=0?'+':'') + '₹' + Math.round(execNet).toLocaleString('en-IN'); eEl.className = 'val ' + (execNet>=0?'green':'red');
       document.getElementById('repExecCnt').textContent = `${execCnt} executed trades`;
 
@@ -1430,27 +1506,67 @@
       document.getElementById('repAvgComb').textContent = `Comb: ${avgComb>=0?'+':''}₹${Math.round(avgComb).toLocaleString('en-IN')}/d`;
       document.getElementById('repChg').textContent = '₹' + Math.round(st.charges).toLocaleString('en-IN');
 
-      const byDate = {};
-      filtered.forEach(h => { const k = (h.date || getISTDateKey()).slice(5); byDate[k] = (byDate[k] || 0) + h.net; });
-      const barEntries = Object.keys(byDate).length ? Object.entries(byDate).slice(-7).map(([l, v]) => ({ l, v })) : [{ l: getISTDateKey().slice(5), v: 0 }];
-      const mx = Math.max(500, ...barEntries.map(r => Math.abs(r.v)));
-      document.getElementById('pnlBars').innerHTML = barEntries.map(r => `<div class="bar-col"><div class="bar-val ${r.v>=0?'green':'red'}">${r.v>=0?'+':''}₹${Math.round(r.v)}</div><div class="bar-fill" style="height:${Math.max(6,Math.round(Math.abs(r.v)/mx*90))}px;background:${r.v>=0?'var(--green)':'var(--red)'}"></div><div class="bar-lbl">${r.l}</div></div>`).join('');
+      // Map booked P&L by YYYY-MM-DD and YYYY-MM
+      const dayPnlMap = {}, monthPnlMap = {};
+      baseFiltered.forEach(h => {
+        const dk = h.date || getISTDateKey();
+        dayPnlMap[dk] = (dayPnlMap[dk] || 0) + Number(h.net || 0);
+        const mk = dk.slice(0, 7);
+        monthPnlMap[mk] = (monthPnlMap[mk] || 0) + Number(h.net || 0);
+      });
 
-      document.getElementById('historyBody').innerHTML = filtered.length ? filtered.map(h => {
+      // Render Day-wise Calendar Grid
+      document.getElementById('calMonthLabel').textContent = `${MONTH_NAMES[st.calMonth]} ${st.calYear}`;
+      const firstDay = new Date(st.calYear, st.calMonth, 1).getDay();
+      const totalDays = new Date(st.calYear, st.calMonth + 1, 0).getDate();
+      let calHtml = '';
+      for (let i = 0; i < firstDay; i++) calHtml += `<div class="cal-day empty"></div>`;
+      for (let d = 1; d <= totalDays; d++) {
+        const ds = `${st.calYear}-${String(st.calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+        const hasVal = Object.prototype.hasOwnProperty.call(dayPnlMap, ds);
+        const val = hasVal ? dayPnlMap[ds] : 0;
+        const cls = hasVal ? (val > 0 ? 'profit' : (val < 0 ? 'loss' : '')) : '';
+        const selCls = st.selectedDate === ds ? ' selected' : '';
+        calHtml += `<div class="cal-day ${cls}${selCls}" onclick="selectCalDate('${ds}')"><span class="cal-num">${d}</span><span class="cal-pnl">${hasVal ? fmtShortINR(val) : '—'}</span></div>`;
+      }
+      document.getElementById('pnlCalGrid').innerHTML = calHtml;
+
+      // Render Month-wise Grid
+      document.getElementById('calYearLabel').textContent = `${st.calYear} Monthly Booked P&L`;
+      document.getElementById('pnlMonthGrid').innerHTML = MONTH_NAMES.map((mn, idx) => {
+        const mk = `${st.calYear}-${String(idx+1).padStart(2,'0')}`;
+        const hasVal = Object.prototype.hasOwnProperty.call(monthPnlMap, mk);
+        const val = hasVal ? monthPnlMap[mk] : 0;
+        const cls = hasVal ? (val > 0 ? 'profit' : (val < 0 ? 'loss' : '')) : '';
+        return `<div class="m-card ${cls}"><div class="m-name">${mn.slice(0,3)} ${String(st.calYear).slice(2)}</div><div class="m-val ${val>0?'green':(val<0?'red':'')}">${hasVal ? ((val>=0?'+':'')+'₹'+Math.round(val).toLocaleString('en-IN')) : '₹0'}</div></div>`;
+      }).join('');
+
+      const selBadge = document.getElementById('selectedDateBadge');
+      if (st.selectedDate) {
+        selBadge.textContent = `Filtered: ${st.selectedDate} (Clear ✕)`;
+        selBadge.className = 'badge badge-gold';
+      } else {
+        selBadge.textContent = 'All Dates (Tap day to filter)';
+        selBadge.className = 'badge badge-green';
+      }
+
+      const tableRows = st.selectedDate ? baseFiltered.filter(h => (h.date || getISTDateKey()) === st.selectedDate) : baseFiltered;
+      document.getElementById('auditLogCnt').textContent = `${tableRows.length} Trades`;
+      document.getElementById('historyBody').innerHTML = tableRows.length ? tableRows.map(h => {
         const isRej = h.status === 'REJECTED';
         return `<tr>
-          <td>${h.time}</td>
+          <td>${h.date ? h.date.slice(5) + ' ' : ''}${h.time}</td>
           <td><span class="badge ${isRej ? 'badge-red' : 'badge-green'}">${isRej ? 'REJECTED' : 'EXECUTED'}</span></td>
           <td><strong>${h.label}</strong><div style="font-size:9px;color:${isRej ? '#fda4af' : 'var(--muted)'};">${isRej ? (h.rejectReason || 'Insufficient funds') : (h.rsn || 'EXIT')}</div></td>
           <td>₹${Number(h.entry).toFixed(1)}→₹${Number(h.exit).toFixed(1)}</td>
           <td class="${h.net>=0?'green':'red'}"><strong>${h.net>=0?'+':''}₹${Math.round(h.net).toLocaleString('en-IN')}</strong></td>
         </tr>`;
-      }).join('') : `<tr><td colspan="5" style="text-align:center;color:var(--muted);">No closed executed or shadow trades recorded yet.</td></tr>`;
+      }).join('') : `<tr><td colspan="5" style="text-align:center;color:var(--muted);">No booked trades for this selection yet.</td></tr>`;
     }
 
     window.exportCSV=()=>{
       const csv=['Date,Time,Status,Segment,Contract,Entry,Exit,Reason,Net_INR',...st.hist.map(h=>`${h.date||''},${h.time},${h.status||'EXECUTED'},${h.seg},"${h.label}",${h.entry},${h.exit},"${h.rejectReason||h.rsn||''}",${Number(h.net).toFixed(2)}`)].join('\n');
-      const a=document.createElement('a'); a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv); a.download='HKY_AI_1Week_DryRun_Audit.csv'; a.click();
+      const a=document.createElement('a'); a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv); a.download='HKY_AI_PNL_Audit.csv'; a.click();
     };
 
     document.getElementById('closeAllBtn').onclick=()=>[...st.pos].forEach(p=>exitPos(p.id,'EXIT ALL'));
