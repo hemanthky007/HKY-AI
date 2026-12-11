@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="HKY-AI" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <link rel="manifest" href="./manifest.json" />
-  <title>HKY-AI Pro v26 — Neural Trading & P&amp;L Terminal</title>
+  <title>HKY-AI Pro v27 — Hybrid Angel One Data &amp; Groww Execution</title>
   <script src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
   <style>
     :root{
@@ -138,7 +138,7 @@
   </div>
 
   <div class="sent-bar">
-    <div class="sent-item"><span>Mode:</span><strong class="gold">v26 PRO</strong></div>
+    <div class="sent-item"><span>Mode:</span><strong class="gold">v27 PRO</strong></div>
     <div class="sent-item"><span>Macro:</span><strong id="sentLabel">SCANNING</strong></div>
     <div class="sent-item"><span>VIX:</span><strong id="sentVix">15.0%</strong></div>
     <div class="sent-item"><span>PCR:</span><strong id="pcrVal">0.90</strong></div>
@@ -450,7 +450,17 @@
   <!-- WINDOW 6: AI BRAIN -->
   <div id="scr-ai" class="screen">
     <div class="panel">
-      <div class="panel-title"><span>Telegram &amp; Groww API Keys</span><span class="badge badge-green">Server Synced</span></div>
+      <div class="panel-title"><span>Angel One SmartAPI (Live Data • ₹0)</span><span class="badge badge-gold" id="angelStatusBadge">LOGIN NEEDED</span></div>
+      <div class="ctrl-grid">
+        <div class="field"><label>Angel API Key</label><input type="password" id="angelApiKeyIn" placeholder="SmartAPI App Key" /></div>
+        <div class="field"><label>Angel Client ID</label><input type="text" id="angelClientIdIn" placeholder="e.g. A123456" /></div>
+        <div class="field"><label>Angel 4-Digit MPIN</label><input type="password" id="angelMpinIn" placeholder="4-digit PIN" /></div>
+        <div class="field"><label>Angel TOTP Secret</label><input type="password" id="angelTotpSecIn" placeholder="From Enable TOTP" /></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title"><span>Telegram &amp; Groww Execution (Free Trial)</span><span class="badge badge-green">Dry-Run Mode</span></div>
       <div class="ctrl-grid">
         <div class="field"><label>Telegram Bot Token</label><input type="password" id="tgTokenIn" placeholder="123456:AAH..." /></div>
         <div class="field"><label>Telegram Chat ID</label><input type="text" id="tgChatIn" placeholder="e.g. 8595814383" /></div>
@@ -459,7 +469,7 @@
         <div class="field"><label>Groww TOTP Secret</label><input type="password" id="growwTotpSecIn" placeholder="Auto 6:05 AM refresh" /></div>
       </div>
       <div style="display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap;">
-        <button class="btn-primary" onclick="flashBtn(this);testTelegramAlert()">Save &amp; Sync Server</button>
+        <button class="btn-primary" onclick="flashBtn(this);testTelegramAlert()">Save &amp; Sync All Keys</button>
         <span id="tgToast" style="font-size:11px;color:var(--green);font-weight:600;"></span>
       </div>
     </div>
@@ -487,7 +497,7 @@
     </div>
 
     <div class="panel">
-      <div class="panel-title"><span>AI Confluence &amp; Controls</span><span class="badge badge-gold">v26 Pro</span></div>
+      <div class="panel-title"><span>AI Confluence &amp; Controls</span><span class="badge badge-gold">v27 Pro</span></div>
       <div class="ctrl-grid">
         <div class="field"><label>F&amp;O / Eq Min Score (%)</label><input type="number" id="minScoreIn" min="50" max="95" step="2" /></div>
         <div class="field"><label>MCX Min Score (%)</label><input type="number" id="mcxScoreIn" min="50" max="95" step="2" /></div>
@@ -559,7 +569,7 @@
         const html = await res.text();
         if (!html.includes('HKY-AI PRO') || !html.includes('</html>')) return;
         const sig = html.length + '_' + html.slice(0, 200) + '_' + html.slice(-200), saved = localStorage.getItem('hky_html_sig');
-        if (!saved) { localStorage.setItem('hky_html_sig', sig); if (manual) showToast('Up to date (v26 PRO)'); return; }
+        if (!saved) { localStorage.setItem('hky_html_sig', sig); if (manual) showToast('Up to date (v27 PRO)'); return; }
         if (saved !== sig) {
           localStorage.setItem('hky_html_sig', sig); sessionStorage.setItem('hky_last_reload', String(Date.now()));
           document.getElementById('updBanner').style.display = 'block';
@@ -567,7 +577,7 @@
           setTimeout(() => window.location.replace(window.location.pathname + '?upd=' + Date.now()), 600);
         } else if (manual) {
           refreshServerAudit();
-          showToast('Synced (v26 PRO)');
+          showToast('Synced (v27 PRO)');
         }
       } catch (e) {}
     }
@@ -658,7 +668,7 @@
       cap: Number(sv.cap) || 100000, maxTr: Number(sv.maxTr) || 25000, maxLoss: Number(sv.maxLoss) || 3500,
       fnoP: sv.fnoP !== undefined ? Number(sv.fnoP) : 50, eqP: sv.eqP !== undefined ? Number(sv.eqP) : 25, mcxP: sv.mcxP !== undefined ? Number(sv.mcxP) : 25,
       nseExit: sv.nseExit || '15:15', mcxExit: sv.mcxExit || '23:40',
-      tgToken: sv.tgToken || '', tgChat: sv.tgChat || '', growwToken: sv.growwToken || '', growwTotpTok: sv.growwTotpTok || '', growwTotpSec: sv.growwTotpSec || '',
+      tgToken: sv.tgToken || '', tgChat: sv.tgChat || '', angelApiKey: sv.angelApiKey || '', angelClientId: sv.angelClientId || '', angelMpin: sv.angelMpin || '', angelTotpSec: sv.angelTotpSec || '', growwToken: sv.growwToken || '', growwTotpTok: sv.growwTotpTok || '', growwTotpSec: sv.growwTotpSec || '',
       minScore: Number(sv.minScore) || 76, mcxMinScore: Number(sv.mcxMinScore) || 74,
       mcxAfterClose: sv.mcxAfterClose !== undefined ? Boolean(sv.mcxAfterClose) : true,
       pos: (sv.pos || []).filter(p => p.ref !== 'COPPERM'),
@@ -739,6 +749,14 @@
       const banner = document.getElementById('mcxGateBanner'), txt = document.getElementById('mcxGateText'), tmr = document.getElementById('mcxGateTimer');
       if (isMcxTradingWindowOpen(ist)) { banner.className = 'gate-bar open'; txt.textContent = '🟢 MCX Evening Auto-Trading ACTIVE'; tmr.textContent = 'Exit 23:40 IST'; }
       else { banner.className = 'gate-bar locked'; txt.textContent = '🔒 MCX Window Standby (15:30 – 23:35 IST)'; tmr.textContent = '23:40 IST Guard'; }
+      const curMin = ist.getHours() * 60 + ist.getMinutes(), todayKey = getISTDateKey(ist);
+      if (typeof st !== 'undefined' && Array.isArray(st.pos) && st.pos.length) {
+        [...st.pos].forEach(p => {
+          const isMcx = p.seg === 'MCX';
+          if (!isMcx && (curMin >= 915 || (p.entryDate && p.entryDate !== todayKey))) exitPos(p.id, 'AUTO 15:15 EXIT');
+          else if (isMcx && (curMin >= 1420 || (p.entryDate && p.entryDate !== todayKey))) exitPos(p.id, 'AUTO 23:40 EXIT');
+        });
+      }
     }
     setInterval(updateTimersAndMcxGate, 1000); updateTimersAndMcxGate();
 
@@ -767,26 +785,32 @@
       document.getElementById('fnoPctIn').value = st.fnoP; document.getElementById('eqPctIn').value = st.eqP; document.getElementById('mcxPctIn').value = st.mcxP;
       document.getElementById('nseExitIn').value = st.nseExit; document.getElementById('mcxExitIn').value = st.mcxExit;
       document.getElementById('tgTokenIn').value = st.tgToken; document.getElementById('tgChatIn').value = st.tgChat;
+      document.getElementById('angelApiKeyIn').value = st.angelApiKey; document.getElementById('angelClientIdIn').value = st.angelClientId; document.getElementById('angelMpinIn').value = st.angelMpin; document.getElementById('angelTotpSecIn').value = st.angelTotpSec;
       document.getElementById('growwTokenIn').value = st.growwToken; document.getElementById('growwTotpTokIn').value = st.growwTotpTok; document.getElementById('growwTotpSecIn').value = st.growwTotpSec;
       document.getElementById('minScoreIn').value = st.minScore; document.getElementById('mcxScoreIn').value = st.mcxMinScore;
       document.getElementById('mcxAfterCloseChk').checked = st.mcxAfterClose; document.getElementById('wsUrl').value = st.wsUrl;
     }
 
     function buildConfigPayload() {
-      return { token: st.tgToken, chat_id: st.tgChat, min_score: st.minScore, mcx_min_score: st.mcxMinScore, mcx_after_close_only: st.mcxAfterClose, groww_token: st.growwToken, groww_totp_token: st.growwTotpTok, groww_totp_secret: st.growwTotpSec, capital: st.cap, max_trade_cap: st.maxTr, fno_pct: st.fnoP, eq_pct: st.eqP, mcx_pct: st.mcxP, daily_max_loss: st.maxLoss, live_orders: false };
+      return { token: st.tgToken, chat_id: st.tgChat, min_score: st.minScore, mcx_min_score: st.mcxMinScore, mcx_after_close_only: st.mcxAfterClose, angel_api_key: st.angelApiKey, angel_client_id: st.angelClientId, angel_mpin: st.angelMpin, angel_totp_secret: st.angelTotpSec, groww_token: st.growwToken, groww_totp_token: st.growwTotpTok, groww_totp_secret: st.growwTotpSec, capital: st.cap, max_trade_cap: st.maxTr, fno_pct: st.fnoP, eq_pct: st.eqP, mcx_pct: st.mcxP, daily_max_loss: st.maxLoss, live_orders: false };
     }
 
     window.testTelegramAlert = async () => {
       st.tgToken = document.getElementById('tgTokenIn').value.trim(); st.tgChat = document.getElementById('tgChatIn').value.trim();
+      st.angelApiKey = document.getElementById('angelApiKeyIn').value.trim(); st.angelClientId = document.getElementById('angelClientIdIn').value.trim();
+      st.angelMpin = document.getElementById('angelMpinIn').value.trim(); st.angelTotpSec = document.getElementById('angelTotpSecIn').value.trim();
       st.growwToken = document.getElementById('growwTokenIn').value.trim(); st.growwTotpTok = document.getElementById('growwTotpTokIn').value.trim(); st.growwTotpSec = document.getElementById('growwTotpSecIn').value.trim();
       save(); const payload = buildConfigPayload();
       if (ws && ws.readyState === 1) ws.send(JSON.stringify({ telegram: payload }));
-      const toast = document.getElementById('tgToast'); toast.textContent = 'Syncing...';
+      const toast = document.getElementById('tgToast'); toast.textContent = 'Connecting Angel One & Syncing...';
       try {
         const res = await fetch(`${getBackendHttpBase()}/telegram/test`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
         const data = await res.json();
-        toast.textContent = data.ok ? '✓ Synced' : ('Error: ' + (data.error || 'Check Keys'));
-        showToast(data.ok ? 'Server Synced' : 'Check Telegram Keys');
+        const aOk = data.angel && data.angel.ok;
+        const ab = document.getElementById('angelStatusBadge');
+        if (ab) { ab.textContent = aOk ? 'ANGEL LIVE' : (data.angel && data.angel.error ? data.angel.error.slice(0,22) : 'LOGIN NEEDED'); ab.className = 'badge ' + (aOk ? 'badge-green' : 'badge-gold'); }
+        toast.textContent = aOk ? '✓ Angel One LIVE + Synced' : (data.ok ? '✓ Synced (Angel Pending)' : ('Error: ' + (data.error || 'Check Keys')));
+        showToast(aOk ? 'Angel One Connected!' : 'Keys Synced');
       } catch (e) { toast.textContent = 'Server waking up — retry in 15s.'; }
     };
 
@@ -978,7 +1002,7 @@
         const sym = item.symbol || item.name, stTag = item.status || 'EXECUTED';
         const uid = `${item.date}_${sym}_${stTag}_${Number(item.entry).toFixed(1)}_${Number(item.exit).toFixed(1)}`;
         if (!st.hist.some(h => h.uid === uid || (h.date === item.date && h.ref === sym && (h.status || 'EXECUTED') === stTag && Math.abs(Number(h.entry) - Number(item.entry)) < 0.5))) {
-          st.hist.unshift({ uid, ref: sym, date: item.date, time: item.time, seg: item.segment, status: stTag, rejectReason: item.reject_reason || '', label: item.name || sym, entry: item.entry, exit: item.exit, chg: stTag === 'REJECTED' ? 0 : 45, net: Number(item.net_inr || 0), rsn: item.exit_reason || 'EXIT' });
+          st.hist.unshift({ uid, ref: sym, date: item.date, time: item.time, entryTime: item.entry_time || '', exitTime: item.exit_time || '', src: item.price_source || 'ANGEL LIVE', seg: item.segment, status: stTag, rejectReason: item.reject_reason || '', label: item.name || sym, entry: item.entry, exit: item.exit, chg: stTag === 'REJECTED' ? 0 : 45, net: Number(item.net_inr || 0), rsn: item.exit_reason || 'EXIT' });
         }
         if (stTag === 'EXECUTED') { const idx = st.pos.findIndex(p => p.ref === sym && p.entryDate === item.date); if (idx >= 0) st.pos.splice(idx, 1); }
       });
@@ -987,6 +1011,8 @@
     function syncServerPositions(serverPositions) {
       if (!Array.isArray(serverPositions)) return;
       const ist = getISTDate(), curM = ist.getHours() * 60 + ist.getMinutes();
+      const serverExecRefs = new Set(serverPositions.filter(sp => !sp.is_shadow && sp.status !== 'REJECTED' && sp.symbol).map(sp => sp.symbol));
+      st.pos = st.pos.filter(p => serverExecRefs.has(p.ref) || (p.localOpenedAt && (Date.now() - p.localOpenedAt) < 15000));
       st.shadowPos = serverPositions.filter(sp => sp.is_shadow || sp.status === 'REJECTED').map(sp => ({
         ref: sp.symbol, seg: sp.segment, label: sp.name || sp.symbol, dir: sp.action === 'SHORT' ? 'SHORT' : 'LONG',
         execTime: sp.exec_time_ist || (sp.entry_ts ? getISTTimeStr(getISTDateFromEpoch(sp.entry_ts)) : getISTTimeStr(ist)),
@@ -998,6 +1024,7 @@
         if (!sym) return;
         const existing = st.pos.find(p => p.ref === sym);
         if (existing) {
+          if (sp.entry > 0) existing.entry = sp.entry;
           if (sp.ltp > 0) existing.ltp = sp.ltp;
           if (sp.sl > 0) existing.sl = sp.sl;
           if (sp.target > 0) existing.tgt = sp.target;
@@ -1009,10 +1036,12 @@
         if (seg === 'MCX' && (!document.getElementById('swMcx').checked || !isMcxTradingWindowOpen(ist))) return;
         const execTime = sp.exec_time_ist || (sp.entry_ts ? getISTTimeStr(getISTDateFromEpoch(sp.entry_ts)) : getISTTimeStr(ist));
         if (seg === 'FNO') {
-          if (!FNO.some(x => x.id === sym)) { const p = sym.split('|'); FNO.unshift({ id: sym, bs: p[1], name: `${p[1]} ${p[3]} ${p[4]}`, exp: p[2], strike: Number(p[3]), lot: getLotJS(p[1]), ltp: sp.entry, dir: p[4], isAtm: false }); }
-          tradeFno(sym, sp.sl, sp.target, execTime);
-        } else if (seg === 'MCX') tradeMcx(sym, sp.action, sp.sl, sp.target, execTime);
-        else if (seg === 'EQ') tradeEq(sym.slice(3), sp.action, sp.sl, sp.target, execTime);
+          const fMatch = FNO.find(x => x.id === sym);
+          if (!fMatch) { const p = sym.split('|'); FNO.unshift({ id: sym, bs: p[1], name: `${p[1]} ${p[3]} ${p[4]}`, exp: p[2], strike: Number(p[3]), lot: getLotJS(p[1]), ltp: sp.ltp || sp.entry, dir: p[4], isAtm: false }); }
+          else if (sp.ltp > 0) { fMatch.ltp = sp.ltp; }
+          tradeFno(sym, sp.sl, sp.target, execTime, sp.entry);
+        } else if (seg === 'MCX') tradeMcx(sym, sp.action, sp.sl, sp.target, execTime, sp.entry);
+        else if (seg === 'EQ') tradeEq(sym.slice(3), sp.action, sp.sl, sp.target, execTime, sp.entry);
       });
     }
 
@@ -1021,7 +1050,14 @@
       if (d.vix) LIVE_VIX = d.vix;
       if (d.sentiment) updateSentimentBar(d.sentiment);
       if (d.news) updateNewsUI(d.news);
-      if (d.feed_source) document.getElementById('feedBadge').textContent = d.feed_source;
+      if (d.feed_source) {
+        const fb = document.getElementById('feedBadge'); fb.textContent = d.feed_source;
+        fb.className = 'badge ' + (d.feed_source.includes('LIVE') ? 'badge-green' : 'badge-gold');
+      }
+      if (d.angel_connected !== undefined) {
+        const ab = document.getElementById('angelStatusBadge');
+        if (ab) { ab.textContent = d.angel_connected ? 'ANGEL LIVE' : 'LOGIN NEEDED'; ab.className = 'badge ' + (d.angel_connected ? 'badge-green' : 'badge-gold'); }
+      }
       if (d.metrics) Object.assign(metricsMap, d.metrics);
       if (d.movers && d.movers.length) DYNAMIC_EQ = d.movers.map(m => ({ sym: m.symbol, ltp: m.ltp, chg: m.chg_pct }));
       if (d.atm_options && d.atm_options.length) {
@@ -1122,33 +1158,36 @@
     window.selectCalDate = (ds) => { st.selectedDate = (st.selectedDate === ds) ? '' : ds; renderPnl(); };
     window.clearSelectedCalDate = () => { st.selectedDate = ''; renderPnl(); };
 
-    window.tradeFno = (id, customSl = 0, customTgt = 0, execTime = getISTTimeStr()) => {
+    window.tradeFno = (id, customSl = 0, customTgt = 0, execTime = getISTTimeStr(), entryOverride = 0) => {
       const f = FNO.find(x => x.id === id); if (!f || st.pos.some(p => p.ref === id)) return;
-      if (f.ltp < 10) { showToast('Blocked: Premium < ₹10'); return; }
-      const cStats = getCapitalStats(), lotCost = f.ltp * f.lot;
+      const px = entryOverride > 0 ? Number(entryOverride) : f.ltp;
+      if (px < 10) { showToast('Blocked: Premium < ₹10'); return; }
+      const cStats = getCapitalStats(), lotCost = px * f.lot;
       const budget = Math.min(Math.max(st.maxTr, lotCost), cStats.segFree.FNO, cStats.remainingBalance);
       if (budget < lotCost) { showToast('Insufficient F&O Pool'); return; }
       const lots = Math.max(1, Math.floor(budget / lotCost)), qty = lots * f.lot;
-      st.pos.push({ id: st.id++, seg: 'FNO', ref: id, label: `${f.name} (${f.exp} • ${lots}L)`, dir: f.dir, qty, lots, capitalUsed: +(f.ltp * qty).toFixed(2), entryDate: getISTDateKey(), execTime, entry: f.ltp, ltp: f.ltp, sl: customSl || +(f.ltp * 0.86).toFixed(2), tgt: customTgt || +(f.ltp * 1.12).toFixed(2) });
+      st.pos.push({ id: st.id++, seg: 'FNO', ref: id, label: `${f.name} (${f.exp} • ${lots}L)`, dir: f.dir, qty, lots, capitalUsed: +(px * qty).toFixed(2), entryDate: getISTDateKey(), localOpenedAt: Date.now(), execTime, entry: px, ltp: f.ltp > 0 ? f.ltp : px, sl: customSl || +(px * 0.86).toFixed(2), tgt: customTgt || +(px * 1.12).toFixed(2) });
       save(); render(); showToast(`Bought ${f.name}`);
     };
 
-    window.tradeEq = (sym, dir, customSl = 0, customTgt = 0, execTime = getISTTimeStr()) => {
+    window.tradeEq = (sym, dir, customSl = 0, customTgt = 0, execTime = getISTTimeStr(), entryOverride = 0) => {
       const s = DYNAMIC_EQ.find(x => x.sym === sym); if (!s || st.pos.some(p => p.ref === 'EQ_' + sym)) return;
+      const px = entryOverride > 0 ? Number(entryOverride) : s.ltp;
       const cStats = getCapitalStats(), budget = Math.min(st.maxTr, cStats.segFree.EQ, cStats.remainingBalance);
-      if (budget < s.ltp) { showToast('Insufficient Equity Pool'); return; }
-      const qty = Math.max(1, Math.floor(budget / s.ltp));
-      st.pos.push({ id: st.id++, seg: 'EQ', ref: 'EQ_' + sym, label: `${sym} (${dir} • ${qty} sh)`, dir: dir === 'BUY' ? 'LONG' : 'SHORT', qty, capitalUsed: +(s.ltp * qty).toFixed(2), entryDate: getISTDateKey(), execTime, entry: s.ltp, ltp: s.ltp, sl: customSl || +(dir==='BUY'?s.ltp*0.99:s.ltp*1.01).toFixed(2), tgt: customTgt || +(dir==='BUY'?s.ltp*1.012:s.ltp*0.988).toFixed(2) });
+      if (budget < px) { showToast('Insufficient Equity Pool'); return; }
+      const qty = Math.max(1, Math.floor(budget / px));
+      st.pos.push({ id: st.id++, seg: 'EQ', ref: 'EQ_' + sym, label: `${sym} (${dir} • ${qty} sh)`, dir: dir === 'BUY' ? 'LONG' : 'SHORT', qty, capitalUsed: +(px * qty).toFixed(2), entryDate: getISTDateKey(), localOpenedAt: Date.now(), execTime, entry: px, ltp: s.ltp > 0 ? s.ltp : px, sl: customSl || +(dir==='BUY'?px*0.99:px*1.01).toFixed(2), tgt: customTgt || +(dir==='BUY'?px*1.012:px*0.988).toFixed(2) });
       save(); render(); showToast(`${dir} ${sym}`);
     };
 
-    window.tradeMcx = (id, dir, customSl = 0, customTgt = 0, execTime = getISTTimeStr()) => {
+    window.tradeMcx = (id, dir, customSl = 0, customTgt = 0, execTime = getISTTimeStr(), entryOverride = 0) => {
       if (!isMcxTradingWindowOpen()) { showToast('MCX Active 15:30–23:35 IST'); return; }
       const m = MCX.find(x => x.id === id); if (!m || st.pos.some(p => p.ref === id)) return;
+      const px = entryOverride > 0 ? Number(entryOverride) : m.ltp;
       const cStats = getCapitalStats(), lotMargin = m.margin || 20000, budget = Math.min(Math.max(st.maxTr, lotMargin), cStats.segFree.MCX, cStats.remainingBalance);
       if (budget < lotMargin) { showToast('Insufficient MCX Margin'); return; }
       const lots = Math.max(1, Math.floor(budget / lotMargin));
-      st.pos.push({ id: st.id++, seg: 'MCX', ref: id, label: `${m.name} (${m.exp} • ${dir} • ${lots}L)`, dir: dir === 'BUY' ? 'LONG' : 'SHORT', qty: lots, lots, mult: m.tick * lots, capitalUsed: +(lotMargin * lots).toFixed(2), entryDate: getISTDateKey(), execTime, entry: m.ltp, ltp: m.ltp, sl: customSl || +(dir==='BUY'?m.ltp*0.991:m.ltp*1.009).toFixed(2), tgt: customTgt || +(dir==='BUY'?m.ltp*1.012:m.ltp*0.988).toFixed(2) });
+      st.pos.push({ id: st.id++, seg: 'MCX', ref: id, label: `${m.name} (${m.exp} • ${dir} • ${lots}L)`, dir: dir === 'BUY' ? 'LONG' : 'SHORT', qty: lots, lots, mult: m.tick * lots, capitalUsed: +(lotMargin * lots).toFixed(2), entryDate: getISTDateKey(), localOpenedAt: Date.now(), execTime, entry: px, ltp: m.ltp > 0 ? m.ltp : px, sl: customSl || +(dir==='BUY'?px*0.991:px*1.009).toFixed(2), tgt: customTgt || +(dir==='BUY'?px*1.012:px*0.988).toFixed(2) });
       save(); render(); showToast(`${dir} ${m.id}`);
     };
 
@@ -1169,7 +1208,7 @@
       list.forEach(p => exitPos(p.id, `EXIT ${seg}`));
     };
     document.getElementById('closeAllBtn').onclick = () => exitSegment('ALL');
-    document.getElementById('resetBtn').onclick = () => { localStorage.removeItem(KEY); location.reload(); };
+    document.getElementById('resetBtn').onclick = () => { Object.keys(localStorage).forEach(k => { if (k.startsWith('hky_')) localStorage.removeItem(k); }); location.reload(); };
     document.getElementById('eqSearch').oninput = () => render();
 
     function fmtShortINR(v) {
@@ -1227,12 +1266,12 @@
 
       const rows = st.selectedDate ? base.filter(h => (h.date || getISTDateKey()) === st.selectedDate) : base;
       document.getElementById('auditLogCnt').textContent = `${rows.length} Trades`;
-      document.getElementById('historyBody').innerHTML = rows.length ? rows.map(h => `<tr><td>${h.date?h.date.slice(5)+' ':''}${h.time}</td><td><strong>${h.label}</strong><div style="font-size:9px;color:${!isExec?'#fda4af':'var(--muted)'};">${!isExec?(h.rejectReason||'Insufficient funds'):(h.rsn||'EXIT')}</div></td><td>₹${Number(h.entry).toFixed(1)}→₹${Number(h.exit).toFixed(1)}</td><td class="${h.net>=0?'green':'red'}"><strong>${h.net>=0?'+':''}₹${Math.round(h.net).toLocaleString('en-IN')}</strong></td></tr>`).join('') : `<tr><td colspan="4" style="text-align:center;color:var(--muted);">No booked ${isExec?'executed':'rejected'} trades yet.</td></tr>`;
+      document.getElementById('historyBody').innerHTML = rows.length ? rows.map(h => `<tr><td>${h.date?h.date.slice(5)+' ':''}${h.time}<div style="font-size:8px;color:var(--green);">${h.src||''}</div></td><td><strong>${h.label}</strong><div style="font-size:9px;color:${!isExec?'#fda4af':'var(--muted)'};">${!isExec?(h.rejectReason||'Insufficient funds'):(h.rsn||'EXIT')}${h.entryTime?' • '+h.entryTime.replace(' IST',''):''}</div></td><td>₹${Number(h.entry).toFixed(1)}→₹${Number(h.exit).toFixed(1)}</td><td class="${h.net>=0?'green':'red'}"><strong>${h.net>=0?'+':''}₹${Math.round(h.net).toLocaleString('en-IN')}</strong></td></tr>`).join('') : `<tr><td colspan="4" style="text-align:center;color:var(--muted);">No booked ${isExec?'executed':'rejected'} trades yet.</td></tr>`;
     }
 
     window.exportCSV = () => {
       const csv = ['Date,Time,Status,Segment,Contract,Entry,Exit,Reason,Net_INR', ...st.hist.map(h => `${h.date||''},${h.time},${h.status||'EXECUTED'},${h.seg},"${h.label}",${h.entry},${h.exit},"${h.rejectReason||h.rsn||''}",${Number(h.net).toFixed(2)}`)].join('\n');
-      const a = document.createElement('a'); a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv); a.download = 'HKY_AI_v26_Audit.csv'; a.click();
+      const a = document.createElement('a'); a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv); a.download = 'HKY_AI_v27_Audit.csv'; a.click();
       showToast('CSV Exported');
     };
 
