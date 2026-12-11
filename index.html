@@ -138,7 +138,7 @@
   </div>
 
   <div class="sent-bar">
-    <div class="sent-item"><span>Mode:</span><strong class="gold">v27 PRO</strong></div>
+    <div class="sent-item"><span>Mode:</span><strong class="gold">v27.1 PRO</strong></div>
     <div class="sent-item"><span>Macro:</span><strong id="sentLabel">SCANNING</strong></div>
     <div class="sent-item"><span>VIX:</span><strong id="sentVix">15.0%</strong></div>
     <div class="sent-item"><span>PCR:</span><strong id="pcrVal">0.90</strong></div>
@@ -569,7 +569,7 @@
         const html = await res.text();
         if (!html.includes('HKY-AI PRO') || !html.includes('</html>')) return;
         const sig = html.length + '_' + html.slice(0, 200) + '_' + html.slice(-200), saved = localStorage.getItem('hky_html_sig');
-        if (!saved) { localStorage.setItem('hky_html_sig', sig); if (manual) showToast('Up to date (v27 PRO)'); return; }
+        if (!saved) { localStorage.setItem('hky_html_sig', sig); if (manual) showToast('Up to date (v27.1 PRO)'); return; }
         if (saved !== sig) {
           localStorage.setItem('hky_html_sig', sig); sessionStorage.setItem('hky_last_reload', String(Date.now()));
           document.getElementById('updBanner').style.display = 'block';
@@ -577,7 +577,7 @@
           setTimeout(() => window.location.replace(window.location.pathname + '?upd=' + Date.now()), 600);
         } else if (manual) {
           refreshServerAudit();
-          showToast('Synced (v27 PRO)');
+          showToast('Synced (v27.1 PRO)');
         }
       } catch (e) {}
     }
@@ -749,16 +749,17 @@
       const banner = document.getElementById('mcxGateBanner'), txt = document.getElementById('mcxGateText'), tmr = document.getElementById('mcxGateTimer');
       if (isMcxTradingWindowOpen(ist)) { banner.className = 'gate-bar open'; txt.textContent = '🟢 MCX Evening Auto-Trading ACTIVE'; tmr.textContent = 'Exit 23:40 IST'; }
       else { banner.className = 'gate-bar locked'; txt.textContent = '🔒 MCX Window Standby (15:30 – 23:35 IST)'; tmr.textContent = '23:40 IST Guard'; }
-      const curMin = ist.getHours() * 60 + ist.getMinutes(), todayKey = getISTDateKey(ist);
-      if (typeof st !== 'undefined' && Array.isArray(st.pos) && st.pos.length) {
-        [...st.pos].forEach(p => {
-          const isMcx = p.seg === 'MCX';
-          if (!isMcx && (curMin >= 915 || (p.entryDate && p.entryDate !== todayKey))) exitPos(p.id, 'AUTO 15:15 EXIT');
-          else if (isMcx && (curMin >= 1420 || (p.entryDate && p.entryDate !== todayKey))) exitPos(p.id, 'AUTO 23:40 EXIT');
-        });
-      }
+      try {
+        const curMin = ist.getHours() * 60 + ist.getMinutes(), todayKey = getISTDateKey(ist);
+        if (typeof window.exitPos === 'function' && typeof st !== 'undefined' && Array.isArray(st.pos) && st.pos.length) {
+          [...st.pos].forEach(p => {
+            const isMcx = p.seg === 'MCX';
+            if (!isMcx && (curMin >= 915 || (p.entryDate && p.entryDate !== todayKey))) window.exitPos(p.id, 'AUTO 15:15 EXIT');
+            else if (isMcx && (curMin >= 1420 || (p.entryDate && p.entryDate !== todayKey))) window.exitPos(p.id, 'AUTO 23:40 EXIT');
+          });
+        }
+      } catch (e) {}
     }
-    setInterval(updateTimersAndMcxGate, 1000); updateTimersAndMcxGate();
 
     function updateOhlcDisplay(c) {
       if (!c) return;
@@ -1346,6 +1347,7 @@
       document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { reqWake(); refreshServerAudit(); checkForAutoUpdate(false); } });
     }
     syncInputsFromState(); onOptionUnderlyingChange(); dockChartToWindow('fno'); populateSelectorForWindow('fno');
+    updateTimersAndMcxGate(); setInterval(updateTimersAndMcxGate, 1000);
     loadChart(activeKey); loadOptionChain(); refreshNewsFeed(); refreshServerAudit(); render(); renderPnl(); connectWS();
   </script>
 </body>
