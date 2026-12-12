@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="HKY-AI" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <link rel="manifest" href="./manifest.json" />
-  <title>HKY-AI Pro v28.1 — Hybrid Angel One Data &amp; Groww Execution</title>
+  <title>HKY-AI Pro v28.2 — Hybrid Angel One Data &amp; Groww Execution</title>
   <script src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
   <style>
     :root{
@@ -149,7 +149,7 @@
   </div>
 
   <div class="sent-bar">
-    <div class="sent-item"><span>Mode:</span><strong class="gold">v28.1 PRO</strong></div>
+    <div class="sent-item"><span>Mode:</span><strong class="gold">v28.2 PRO</strong></div>
     <div class="sent-item"><span>Macro:</span><strong id="sentLabel">SCANNING</strong></div>
     <div class="sent-item"><span>VIX:</span><strong id="sentVix">15.0%</strong></div>
     <div class="sent-item"><span>PCR:</span><strong id="pcrVal">0.90</strong></div>
@@ -165,6 +165,7 @@
     <div class="panel-title">
       <span id="chartWindowTitle">⚡ F&amp;O Option Chart</span>
       <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
+        <span id="chartLoadStatus" class="badge badge-gold">READY</span>
         <button id="zoneDirBtn" class="btn-ghost" style="padding:4px 8px;font-size:10px;" onclick="flashBtn(this);toggleZoneSide()" title="Toggle Long / Short Zone">Zone: AUTO</button>
         <button class="btn-ghost" style="padding:4px 8px;font-size:10px;" onclick="flashBtn(this);resetChartView()">⟲ Reset</button>
         <button id="fullScreenBtn" class="btn-primary" style="padding:4px 9px;font-size:10px;" onclick="flashBtn(this);toggleFullScreenChart()">⛶ Full</button>
@@ -524,7 +525,7 @@
     </div>
 
     <div class="panel">
-      <div class="panel-title"><span>AI Confluence &amp; Controls</span><span class="badge badge-gold">v28.1 Pro</span></div>
+      <div class="panel-title"><span>AI Confluence &amp; Controls</span><span class="badge badge-gold">v28.2 Pro</span></div>
       <div class="ctrl-grid">
         <div class="field"><label>F&amp;O / Eq Min Score (%)</label><input type="number" id="minScoreIn" min="50" max="95" step="2" /></div>
         <div class="field"><label>MCX Min Score (%)</label><input type="number" id="mcxScoreIn" min="50" max="95" step="2" /></div>
@@ -596,7 +597,7 @@
         const html = await res.text();
         if (!html.includes('HKY-AI PRO') || !html.includes('</html>')) return;
         const sig = html.length + '_' + html.slice(0, 200) + '_' + html.slice(-200), saved = localStorage.getItem('hky_html_sig');
-        if (!saved) { localStorage.setItem('hky_html_sig', sig); if (manual) showToast('Up to date (v28.1 PRO)'); return; }
+        if (!saved) { localStorage.setItem('hky_html_sig', sig); if (manual) showToast('Up to date (v28.2 PRO)'); return; }
         if (saved !== sig) {
           localStorage.setItem('hky_html_sig', sig); sessionStorage.setItem('hky_last_reload', String(Date.now()));
           document.getElementById('updBanner').style.display = 'block';
@@ -604,7 +605,7 @@
           setTimeout(() => window.location.replace(window.location.pathname + '?upd=' + Date.now()), 600);
         } else if (manual) {
           refreshServerAudit();
-          showToast('Synced (v28.1 PRO)');
+          showToast('Synced (v28.2 PRO)');
         }
       } catch (e) {}
     }
@@ -756,8 +757,17 @@
     chart.priceScale('vol').applyOptions({scaleMargins:{top:0.80,bottom:0.0}});
 
     let isFullScreenChart = false;
-    let zoneSideOverride = 'AUTO'; // AUTO | BUY | SHORT
+    let zoneSideOverride = 'AUTO';
     let activeZoneLevels = null;
+    let chartAbortCtrl = null;
+    let chartLoadSeq = 0;
+
+    function setChartLoadBadge(txt, cls = 'badge-gold') {
+      const el = document.getElementById('chartLoadStatus');
+      if (!el) return;
+      el.textContent = txt;
+      el.className = `badge ${cls}`;
+    }
 
     function resizeChartAndOverlay() {
       const w = chartWrap.clientWidth || 320;
@@ -792,13 +802,11 @@
       showToast('Chart Reset to Live View');
     };
 
-    // Time-bounded Call Zone Rectangles (Auto-closes when TGT or SL hits)
     function buildTimeBoundedZoneBoxes(arr) {
       if (!arr || !arr.length) return [];
       const step = tfSec[activeTF] || 300;
       const boxes = [];
 
-      // 1. Collect all AI calls for activeKey
       const symCalls = st.calls.filter(c => c.ck === activeKey).slice().reverse();
       symCalls.forEach((c, idx) => {
         const startSnap = c.candleTime ? (c.candleTime - (c.candleTime % step)) : arr[arr.length - 1].time;
@@ -813,7 +821,6 @@
         });
       });
 
-      // 2. Include active executed/shadow position if not already represented
       const openPos = st.pos.find(p => p.ref === activeKey) || st.shadowPos.find(p => p.ref === activeKey);
       if (openPos && !boxes.some(b => Math.abs(b.entry - Number(openPos.entry)) < 0.5)) {
         const startSec = openPos.localOpenedAt
@@ -830,7 +837,6 @@
         });
       }
 
-      // 3. Fallback compact 10-candle live setup preview if no calls/positions exist
       if (!boxes.length && activeZoneLevels) {
         const previewIdx = Math.max(0, arr.length - 10);
         boxes.push({
@@ -844,7 +850,6 @@
         });
       }
 
-      // Resolve exact start candle and scan forward to close box on TGT or SL hit
       return boxes.map(box => {
         let startIdx = arr.findIndex(c => c.time >= box.startTime);
         if (startIdx < 0) startIdx = arr.length - 1;
@@ -905,7 +910,6 @@
         if (x2 === null && visRange && box.endCandleTime > visRange.to) x2 = plotW;
         if (x1 === null || x2 === null) return;
 
-        // Give single-candle active/hit boxes a clean minimum visible width
         const boxLeft = Math.max(0, Math.min(x1, x2));
         const boxRight = Math.min(plotW, Math.max(boxLeft + 24, Math.max(x1, x2) + 6));
         const boxW = boxRight - boxLeft;
@@ -916,7 +920,6 @@
         const ySl = cSeries.priceToCoordinate(box.sl);
         if (yEntry == null || yTgt == null || ySl == null) return;
 
-        // 1. Green Target Rectangle (Entry -> TGT)
         const pTop = Math.min(yEntry, yTgt), pH = Math.max(2, Math.abs(yTgt - yEntry));
         ctx.fillStyle = box.status === 'TGT HIT ✓' ? 'rgba(16, 185, 129, 0.28)' : 'rgba(16, 185, 129, 0.18)';
         ctx.fillRect(boxLeft, pTop, boxW, pH);
@@ -924,7 +927,6 @@
         ctx.lineWidth = 1;
         ctx.strokeRect(boxLeft + 0.5, pTop + 0.5, boxW - 1, pH - 1);
 
-        // 2. Red Stop-Loss Rectangle (Entry -> SL)
         const sTop = Math.min(yEntry, ySl), sH = Math.max(2, Math.abs(ySl - yEntry));
         ctx.fillStyle = box.status === 'SL HIT ✕' ? 'rgba(244, 63, 94, 0.30)' : 'rgba(244, 63, 94, 0.18)';
         ctx.fillRect(boxLeft, sTop, boxW, sH);
@@ -932,7 +934,6 @@
         ctx.lineWidth = 1;
         ctx.strokeRect(boxLeft + 0.5, sTop + 0.5, boxW - 1, sH - 1);
 
-        // 3. Entry Midline
         ctx.strokeStyle = '#38bdf8';
         ctx.lineWidth = 1.5;
         ctx.beginPath();
@@ -940,7 +941,6 @@
         ctx.lineTo(boxRight, yEntry);
         ctx.stroke();
 
-        // 4. Compact Status Pill on Top-Left of Box
         const tagTxt = `${box.label} • ${box.status}`;
         ctx.font = '700 9px -apple-system, BlinkMacSystemFont, sans-serif';
         const tw = ctx.measureText(tagTxt).width + 10;
@@ -1253,23 +1253,75 @@
       if (k.startsWith('OPT|')) activeBySeg.fno = k; else if (k.startsWith('EQ_')) activeBySeg.eq = k; else activeBySeg.mcx = k;
       populateSelectorForWindow(currentWindow);
       const inst = getInst(k), ck = k + '_' + activeTF;
-      if (cache[ck]) renderSeriesData(cache[ck], inst);
+      const shortSym = k.startsWith('EQ_') ? k.slice(3) : (k.startsWith('OPT|') ? k.split('|').slice(1,4).join(' ') : k);
+
+      if (chartAbortCtrl) {
+        try { chartAbortCtrl.abort(); } catch (e) {}
+      }
+      chartAbortCtrl = new AbortController();
+      const seq = ++chartLoadSeq;
+
+      if (cache[ck] && cache[ck].length) {
+        renderSeriesData(cache[ck], inst);
+        setChartLoadBadge(cache[ck].cached ? 'CACHED' : 'LIVE', 'badge-green');
+      } else {
+        setChartLoadBadge(`LOADING ${shortSym}...`, 'badge-gold');
+      }
       render();
+
       try {
-        const res = await fetch(`${getBackendHttpBase()}/history?symbol=${encodeURIComponent(k)}&interval=${activeTF}`);
+        const res = await fetch(`${getBackendHttpBase()}/history?symbol=${encodeURIComponent(k)}&interval=${activeTF}`, { signal: chartAbortCtrl.signal });
+        if (seq !== chartLoadSeq || activeKey !== k) return;
         const json = await res.json();
+        if (seq !== chartLoadSeq || activeKey !== k) return;
         if (json.india_vix) LIVE_VIX = json.india_vix;
         if (json.sentiment) updateSentimentBar(json.sentiment);
         if (json.news) updateNewsUI(json.news);
         if (json.metrics) metricsMap[k] = json.metrics;
         if (json.candles && json.candles.length > 5 && activeKey === k) {
-          cache[ck] = json.candles.map(c => ({ ...c, time: toISTChartTime(c.time) }));
-          const lastC = cache[ck][cache[ck].length - 1];
+          const mapped = json.candles.map(c => ({ ...c, time: toISTChartTime(c.time) }));
+          mapped.cached = Boolean(json.cached);
+          cache[ck] = mapped;
+          const lastC = mapped[mapped.length - 1];
           const fObj = FNO.find(x => x.id === k); if (fObj) fObj.ltp = lastC.close;
-          renderSeriesData(cache[ck], { k, ltp: lastC.close, pct: inst.pct }); render();
+          renderSeriesData(mapped, { k, ltp: lastC.close, pct: inst.pct });
+          setChartLoadBadge(json.cached ? 'FAST CACHE' : 'SYNCED', 'badge-green');
+          render();
+        } else {
+          setChartLoadBadge('NO DATA', 'badge-red');
         }
-      } catch (e) {}
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+        if (seq === chartLoadSeq) setChartLoadBadge('RETRYING', 'badge-gold');
+      }
       if (ws && ws.readyState === 1) ws.send(JSON.stringify({ symbol: k, options: FNO.map(x => x.id) }));
+    }
+
+    function warmupTopCharts() {
+      const topKeys = [
+        ...FNO.slice(0, 2).map(f => f.id),
+        ...DYNAMIC_EQ.slice(0, 3).map(s => 'EQ_' + s.sym),
+        ...MCX.slice(0, 2).map(m => m.id)
+      ].filter(k => k !== activeKey);
+      let idx = 0;
+      const stepWarm = async () => {
+        if (idx >= topKeys.length) return;
+        const k = topKeys[idx++], ck = k + '_' + activeTF;
+        if (!cache[ck]) {
+          try {
+            const res = await fetch(`${getBackendHttpBase()}/history?symbol=${encodeURIComponent(k)}&interval=${activeTF}`);
+            const json = await res.json();
+            if (json.metrics) metricsMap[k] = json.metrics;
+            if (json.candles && json.candles.length > 5 && !cache[ck]) {
+              const mapped = json.candles.map(c => ({ ...c, time: toISTChartTime(c.time) }));
+              mapped.cached = true;
+              cache[ck] = mapped;
+            }
+          } catch (e) {}
+        }
+        setTimeout(stepWarm, 900);
+      };
+      setTimeout(stepWarm, 1500);
     }
 
     window.setTF = (tf, btn) => { activeTF = tf; document.querySelectorAll('#tfTabs .tab-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); loadChart(activeKey); };
@@ -1590,7 +1642,7 @@
 
     window.exportCSV = () => {
       const csv = ['Date,Time,Status,Segment,Contract,Entry,Exit,Reason,Net_INR', ...st.hist.map(h => `${h.date||''},${h.time},${h.status||'EXECUTED'},${h.seg},"${h.label}",${h.entry},${h.exit},"${h.rejectReason||h.rsn||''}",${Number(h.net).toFixed(2)}`)].join('\n');
-      const a = document.createElement('a'); a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv); a.download = 'HKY_AI_v28_1_Audit.csv'; a.click();
+      const a = document.createElement('a'); a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv); a.download = 'HKY_AI_v28_2_Audit.csv'; a.click();
       showToast('CSV Exported');
     };
 
@@ -1666,7 +1718,7 @@
     }
     syncInputsFromState(); onOptionUnderlyingChange(); dockChartToWindow('fno'); populateSelectorForWindow('fno');
     updateTimersAndMcxGate(); setInterval(updateTimersAndMcxGate, 1000);
-    loadChart(activeKey); loadOptionChain(); refreshNewsFeed(); refreshServerAudit(); render(); renderPnl(); connectWS();
+    loadChart(activeKey); warmupTopCharts(); loadOptionChain(); refreshNewsFeed(); refreshServerAudit(); render(); renderPnl(); connectWS();
   </script>
 </body>
 </html>
