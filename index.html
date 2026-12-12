@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="HKY-AI" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <link rel="manifest" href="./manifest.json" />
-  <title>HKY-AI Pro v28 — Hybrid Angel One Data &amp; Groww Execution</title>
+  <title>HKY-AI Pro v28.1 — Hybrid Angel One Data &amp; Groww Execution</title>
   <script src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
   <style>
     :root{
@@ -149,7 +149,7 @@
   </div>
 
   <div class="sent-bar">
-    <div class="sent-item"><span>Mode:</span><strong class="gold">v28 PRO</strong></div>
+    <div class="sent-item"><span>Mode:</span><strong class="gold">v28.1 PRO</strong></div>
     <div class="sent-item"><span>Macro:</span><strong id="sentLabel">SCANNING</strong></div>
     <div class="sent-item"><span>VIX:</span><strong id="sentVix">15.0%</strong></div>
     <div class="sent-item"><span>PCR:</span><strong id="pcrVal">0.90</strong></div>
@@ -212,7 +212,7 @@
         <span class="badge">R2: <strong id="srR2">—</strong></span>
         <span class="badge badge-gold" id="srBiasBadge">NEXT SESSION: RANGE</span>
       </div>
-      <div id="srRoadmapTxt" style="font-size:10px;color:var(--sub);">Tap any candle to inspect exact LOHC &amp; Volume. Green = Profit Zone, Red = Stop-Loss Zone.</div>
+      <div id="srRoadmapTxt" style="font-size:10px;color:var(--sub);">Call zones start at signal candle and auto-close when TGT or SL hits.</div>
     </div>
   </div>
 
@@ -524,7 +524,7 @@
     </div>
 
     <div class="panel">
-      <div class="panel-title"><span>AI Confluence &amp; Controls</span><span class="badge badge-gold">v28 Pro</span></div>
+      <div class="panel-title"><span>AI Confluence &amp; Controls</span><span class="badge badge-gold">v28.1 Pro</span></div>
       <div class="ctrl-grid">
         <div class="field"><label>F&amp;O / Eq Min Score (%)</label><input type="number" id="minScoreIn" min="50" max="95" step="2" /></div>
         <div class="field"><label>MCX Min Score (%)</label><input type="number" id="mcxScoreIn" min="50" max="95" step="2" /></div>
@@ -596,7 +596,7 @@
         const html = await res.text();
         if (!html.includes('HKY-AI PRO') || !html.includes('</html>')) return;
         const sig = html.length + '_' + html.slice(0, 200) + '_' + html.slice(-200), saved = localStorage.getItem('hky_html_sig');
-        if (!saved) { localStorage.setItem('hky_html_sig', sig); if (manual) showToast('Up to date (v28 PRO)'); return; }
+        if (!saved) { localStorage.setItem('hky_html_sig', sig); if (manual) showToast('Up to date (v28.1 PRO)'); return; }
         if (saved !== sig) {
           localStorage.setItem('hky_html_sig', sig); sessionStorage.setItem('hky_last_reload', String(Date.now()));
           document.getElementById('updBanner').style.display = 'block';
@@ -604,7 +604,7 @@
           setTimeout(() => window.location.replace(window.location.pathname + '?upd=' + Date.now()), 600);
         } else if (manual) {
           refreshServerAudit();
-          showToast('Synced (v28 PRO)');
+          showToast('Synced (v28.1 PRO)');
         }
       } catch (e) {}
     }
@@ -792,6 +792,88 @@
       showToast('Chart Reset to Live View');
     };
 
+    // Time-bounded Call Zone Rectangles (Auto-closes when TGT or SL hits)
+    function buildTimeBoundedZoneBoxes(arr) {
+      if (!arr || !arr.length) return [];
+      const step = tfSec[activeTF] || 300;
+      const boxes = [];
+
+      // 1. Collect all AI calls for activeKey
+      const symCalls = st.calls.filter(c => c.ck === activeKey).slice().reverse();
+      symCalls.forEach((c, idx) => {
+        const startSnap = c.candleTime ? (c.candleTime - (c.candleTime % step)) : arr[arr.length - 1].time;
+        boxes.push({
+          label: `#${idx + 1} ${c.act}`,
+          side: c.act === 'SHORT' ? 'SHORT' : 'BUY',
+          entry: Number(c.p),
+          tgt: Number(c.tg),
+          sl: Number(c.sl),
+          startTime: startSnap,
+          isPreview: false
+        });
+      });
+
+      // 2. Include active executed/shadow position if not already represented
+      const openPos = st.pos.find(p => p.ref === activeKey) || st.shadowPos.find(p => p.ref === activeKey);
+      if (openPos && !boxes.some(b => Math.abs(b.entry - Number(openPos.entry)) < 0.5)) {
+        const startSec = openPos.localOpenedAt
+          ? toISTChartTime(Math.floor(openPos.localOpenedAt / 1000))
+          : arr[Math.max(0, arr.length - 8)].time;
+        boxes.push({
+          label: openPos.dir === 'SHORT' ? 'POS SHORT' : 'POS BUY',
+          side: openPos.dir === 'SHORT' ? 'SHORT' : 'BUY',
+          entry: Number(openPos.entry),
+          tgt: Number(openPos.tgt),
+          sl: Number(openPos.sl),
+          startTime: startSec - (startSec % step),
+          isPreview: false
+        });
+      }
+
+      // 3. Fallback compact 10-candle live setup preview if no calls/positions exist
+      if (!boxes.length && activeZoneLevels) {
+        const previewIdx = Math.max(0, arr.length - 10);
+        boxes.push({
+          label: `${activeZoneLevels.side} SETUP`,
+          side: activeZoneLevels.side,
+          entry: activeZoneLevels.entry,
+          tgt: activeZoneLevels.tgt,
+          sl: activeZoneLevels.sl,
+          startTime: arr[previewIdx].time,
+          isPreview: true
+        });
+      }
+
+      // Resolve exact start candle and scan forward to close box on TGT or SL hit
+      return boxes.map(box => {
+        let startIdx = arr.findIndex(c => c.time >= box.startTime);
+        if (startIdx < 0) startIdx = arr.length - 1;
+
+        let endIdx = arr.length - 1;
+        let status = box.isPreview ? 'SETUP' : 'ACTIVE';
+
+        if (!box.isPreview) {
+          for (let i = startIdx; i < arr.length; i++) {
+            const bar = arr[i];
+            if (box.side === 'BUY') {
+              if (bar.high >= box.tgt) { endIdx = i; status = 'TGT HIT ✓'; break; }
+              if (bar.low <= box.sl) { endIdx = i; status = 'SL HIT ✕'; break; }
+            } else {
+              if (bar.low <= box.tgt) { endIdx = i; status = 'TGT HIT ✓'; break; }
+              if (bar.high >= box.sl) { endIdx = i; status = 'SL HIT ✕'; break; }
+            }
+          }
+        }
+
+        return {
+          ...box,
+          startCandleTime: arr[startIdx].time,
+          endCandleTime: arr[endIdx].time,
+          status
+        };
+      });
+    }
+
     function drawZoneOverlay() {
       const ctx = zoneCanvas.getContext('2d');
       const w = chartWrap.clientWidth || 320, h = chartWrap.clientHeight || 285;
@@ -800,26 +882,80 @@
       zoneCanvas.height = Math.floor(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
-      if (!activeZoneLevels) return;
 
-      const yEntry = cSeries.priceToCoordinate(activeZoneLevels.entry);
-      const yTgt = cSeries.priceToCoordinate(activeZoneLevels.tgt);
-      const ySl = cSeries.priceToCoordinate(activeZoneLevels.sl);
-      if (yEntry == null || yTgt == null || ySl == null) return;
+      const arr = cache[activeKey + '_' + activeTF] || [];
+      if (!arr.length) return;
 
       const plotW = Math.max(40, w - 58);
-      // Green Profit Zone (Entry -> Target)
-      const pTop = Math.min(yEntry, yTgt), pH = Math.abs(yTgt - yEntry);
-      if (pH > 1) {
-        ctx.fillStyle = 'rgba(16, 185, 129, 0.14)';
-        ctx.fillRect(0, pTop, plotW, pH);
-      }
-      // Red Stop-Loss Zone (Entry -> SL)
-      const sTop = Math.min(yEntry, ySl), sH = Math.abs(ySl - yEntry);
-      if (sH > 1) {
-        ctx.fillStyle = 'rgba(244, 63, 94, 0.15)';
-        ctx.fillRect(0, sTop, plotW, sH);
-      }
+      const timeScale = chart.timeScale();
+      const visRange = timeScale.getVisibleRange();
+      const boxes = buildTimeBoundedZoneBoxes(arr);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, plotW, h);
+      ctx.clip();
+
+      boxes.forEach(box => {
+        if (visRange && (box.endCandleTime < visRange.from || box.startCandleTime > visRange.to)) return;
+
+        let x1 = timeScale.timeToCoordinate(box.startCandleTime);
+        let x2 = timeScale.timeToCoordinate(box.endCandleTime);
+        if (x1 === null && visRange && box.startCandleTime < visRange.from) x1 = 0;
+        if (x2 === null && visRange && box.endCandleTime > visRange.to) x2 = plotW;
+        if (x1 === null || x2 === null) return;
+
+        // Give single-candle active/hit boxes a clean minimum visible width
+        const boxLeft = Math.max(0, Math.min(x1, x2));
+        const boxRight = Math.min(plotW, Math.max(boxLeft + 24, Math.max(x1, x2) + 6));
+        const boxW = boxRight - boxLeft;
+        if (boxW <= 2) return;
+
+        const yEntry = cSeries.priceToCoordinate(box.entry);
+        const yTgt = cSeries.priceToCoordinate(box.tgt);
+        const ySl = cSeries.priceToCoordinate(box.sl);
+        if (yEntry == null || yTgt == null || ySl == null) return;
+
+        // 1. Green Target Rectangle (Entry -> TGT)
+        const pTop = Math.min(yEntry, yTgt), pH = Math.max(2, Math.abs(yTgt - yEntry));
+        ctx.fillStyle = box.status === 'TGT HIT ✓' ? 'rgba(16, 185, 129, 0.28)' : 'rgba(16, 185, 129, 0.18)';
+        ctx.fillRect(boxLeft, pTop, boxW, pH);
+        ctx.strokeStyle = 'rgba(16, 185, 129, 0.75)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(boxLeft + 0.5, pTop + 0.5, boxW - 1, pH - 1);
+
+        // 2. Red Stop-Loss Rectangle (Entry -> SL)
+        const sTop = Math.min(yEntry, ySl), sH = Math.max(2, Math.abs(ySl - yEntry));
+        ctx.fillStyle = box.status === 'SL HIT ✕' ? 'rgba(244, 63, 94, 0.30)' : 'rgba(244, 63, 94, 0.18)';
+        ctx.fillRect(boxLeft, sTop, boxW, sH);
+        ctx.strokeStyle = 'rgba(244, 63, 94, 0.75)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(boxLeft + 0.5, sTop + 0.5, boxW - 1, sH - 1);
+
+        // 3. Entry Midline
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(boxLeft, yEntry);
+        ctx.lineTo(boxRight, yEntry);
+        ctx.stroke();
+
+        // 4. Compact Status Pill on Top-Left of Box
+        const tagTxt = `${box.label} • ${box.status}`;
+        ctx.font = '700 9px -apple-system, BlinkMacSystemFont, sans-serif';
+        const tw = ctx.measureText(tagTxt).width + 10;
+        const pillY = Math.max(4, Math.min(pTop, sTop) - 16);
+        const pillX = Math.min(boxLeft, Math.max(2, plotW - tw - 2));
+        ctx.fillStyle = box.status === 'TGT HIT ✓' ? '#059669' : (box.status === 'SL HIT ✕' ? '#e11d48' : 'rgba(15, 23, 42, 0.92)');
+        ctx.fillRect(pillX, pillY, tw, 14);
+        ctx.strokeStyle = box.status === 'TGT HIT ✓' ? '#34d399' : (box.status === 'SL HIT ✕' ? '#fb7185' : '#38bdf8');
+        ctx.lineWidth = 1;
+        ctx.strokeRect(pillX + 0.5, pillY + 0.5, tw - 1, 13);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillText(tagTxt, pillX + 5, pillY + 10);
+      });
+
+      ctx.restore();
     }
 
     chart.timeScale().subscribeVisibleLogicalRangeChange(() => requestAnimationFrame(drawZoneOverlay));
@@ -979,7 +1115,7 @@
       } catch (e) {}
     };
 
-    window.clearExpiredCalls = (force = false) => { st.calls = force ? [] : st.calls.filter(c => c.expiresAt > Date.now()); save(); render(); applyChartMarkers(); if (force) showToast('Calls Cleared'); };
+    window.clearExpiredCalls = (force = false) => { st.calls = force ? [] : st.calls.filter(c => c.expiresAt > Date.now()); save(); render(); applyChartMarkers(); drawZoneOverlay(); if (force) showToast('Calls Cleared'); };
 
     function populateSelectorForWindow(winName = currentWindow) {
       const sel = document.getElementById('chartSelector');
@@ -1069,9 +1205,9 @@
 
       activeZoneLevels = { side, entry, tgt, sl };
 
-      pLines.push(cSeries.createPriceLine({ price: entry, color: '#38bdf8', lineWidth: 2, lineStyle: 0, title: `${side} ₹${entry.toFixed(1)}` }));
-      pLines.push(cSeries.createPriceLine({ price: tgt, color: '#10b981', lineWidth: 2, lineStyle: 2, title: `TGT ₹${tgt.toFixed(1)}` }));
-      pLines.push(cSeries.createPriceLine({ price: sl, color: '#f43f5e', lineWidth: 2, lineStyle: 2, title: `SL ₹${sl.toFixed(1)}` }));
+      pLines.push(cSeries.createPriceLine({ price: entry, color: '#38bdf8', lineWidth: 1, lineStyle: 2, title: `${side} ₹${entry.toFixed(1)}` }));
+      pLines.push(cSeries.createPriceLine({ price: tgt, color: '#10b981', lineWidth: 1, lineStyle: 2, title: `TGT ₹${tgt.toFixed(1)}` }));
+      pLines.push(cSeries.createPriceLine({ price: sl, color: '#f43f5e', lineWidth: 1, lineStyle: 2, title: `SL ₹${sl.toFixed(1)}` }));
 
       document.getElementById('cLtp').textContent = '₹' + ltp.toLocaleString('en-IN', { maximumFractionDigits: 2 });
       document.getElementById('zEntry').textContent = `${side} ₹${entry.toFixed(1)}`;
@@ -1176,6 +1312,7 @@
         st.calls.unshift({ seq: st.calls.filter(c => c.ck === sym).length + 1, seg, candleTime: istCandleSec, expiresAt: getNext7AMTimestamp(), t: ist.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), lbl, act: seg === 'FNO' ? 'BUY' : sig.action, pat: sig.pattern || 'AI Signal', p: sig.price, sl: sig.sl, tg: sig.target, score: sig.score || 75, ck: sym, fn });
       });
       applyChartMarkers();
+      drawZoneOverlay();
     }
 
     function mergeServerClosedAudit(closedList) {
@@ -1349,7 +1486,7 @@
       if (budget < lotCost) { showToast('Insufficient F&O Pool'); return; }
       const lots = Math.max(1, Math.floor(budget / lotCost)), qty = lots * f.lot;
       st.pos.push({ id: st.id++, seg: 'FNO', ref: id, label: `${f.name} (${f.exp} • ${lots}L)`, dir: f.dir, qty, lots, capitalUsed: +(px * qty).toFixed(2), entryDate: getISTDateKey(), localOpenedAt: Date.now(), execTime, entry: px, ltp: f.ltp > 0 ? f.ltp : px, sl: customSl || +(px * 0.86).toFixed(2), tgt: customTgt || +(px * 1.12).toFixed(2) });
-      save(); render(); showToast(`Bought ${f.name}`);
+      save(); render(); drawZoneOverlay(); showToast(`Bought ${f.name}`);
     };
 
     window.tradeEq = (sym, dir, customSl = 0, customTgt = 0, execTime = getISTTimeStr(), entryOverride = 0) => {
@@ -1359,7 +1496,7 @@
       if (budget < px) { showToast('Insufficient Equity Pool'); return; }
       const qty = Math.max(1, Math.floor(budget / px));
       st.pos.push({ id: st.id++, seg: 'EQ', ref: 'EQ_' + sym, label: `${sym} (${dir} • ${qty} sh)`, dir: dir === 'BUY' ? 'LONG' : 'SHORT', qty, capitalUsed: +(px * qty).toFixed(2), entryDate: getISTDateKey(), localOpenedAt: Date.now(), execTime, entry: px, ltp: s.ltp > 0 ? s.ltp : px, sl: customSl || +(dir==='BUY'?px*0.99:px*1.01).toFixed(2), tgt: customTgt || +(dir==='BUY'?px*1.012:px*0.988).toFixed(2) });
-      save(); render(); showToast(`${dir} ${sym}`);
+      save(); render(); drawZoneOverlay(); showToast(`${dir} ${sym}`);
     };
 
     window.tradeMcx = (id, dir, customSl = 0, customTgt = 0, execTime = getISTTimeStr(), entryOverride = 0) => {
@@ -1370,7 +1507,7 @@
       if (budget < lotMargin) { showToast('Insufficient MCX Margin'); return; }
       const lots = Math.max(1, Math.floor(budget / lotMargin));
       st.pos.push({ id: st.id++, seg: 'MCX', ref: id, label: `${m.name} (${m.exp} • ${dir} • ${lots}L)`, dir: dir === 'BUY' ? 'LONG' : 'SHORT', qty: lots, lots, mult: m.tick * lots, capitalUsed: +(lotMargin * lots).toFixed(2), entryDate: getISTDateKey(), localOpenedAt: Date.now(), execTime, entry: px, ltp: m.ltp > 0 ? m.ltp : px, sl: customSl || +(dir==='BUY'?px*0.991:px*1.009).toFixed(2), tgt: customTgt || +(dir==='BUY'?px*1.012:px*0.988).toFixed(2) });
-      save(); render(); showToast(`${dir} ${m.id}`);
+      save(); render(); drawZoneOverlay(); showToast(`${dir} ${m.id}`);
     };
 
     window.exitPos = (id, rsn = 'MANUAL EXIT') => {
@@ -1381,7 +1518,7 @@
       if (!st.hist.some(h => h.uid === uid)) {
         st.hist.unshift({ uid, ref: p.ref, date: dKey, time: getISTDate().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), seg: p.seg, status: 'EXECUTED', rejectReason: '', label: p.label, entry: p.entry, exit: p.ltp, chg, net, rsn });
       }
-      st.pos.splice(i, 1); save(); render(); renderPnl(); showToast(`Exited ${p.label}`);
+      st.pos.splice(i, 1); save(); render(); renderPnl(); drawZoneOverlay(); showToast(`Exited ${p.label}`);
     };
 
     window.exitSegment = (seg) => {
@@ -1453,7 +1590,7 @@
 
     window.exportCSV = () => {
       const csv = ['Date,Time,Status,Segment,Contract,Entry,Exit,Reason,Net_INR', ...st.hist.map(h => `${h.date||''},${h.time},${h.status||'EXECUTED'},${h.seg},"${h.label}",${h.entry},${h.exit},"${h.rejectReason||h.rsn||''}",${Number(h.net).toFixed(2)}`)].join('\n');
-      const a = document.createElement('a'); a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv); a.download = 'HKY_AI_v28_Audit.csv'; a.click();
+      const a = document.createElement('a'); a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv); a.download = 'HKY_AI_v28_1_Audit.csv'; a.click();
       showToast('CSV Exported');
     };
 
